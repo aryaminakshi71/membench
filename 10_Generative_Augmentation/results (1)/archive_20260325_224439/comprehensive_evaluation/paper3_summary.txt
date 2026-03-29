@@ -1,0 +1,12 @@
+=================================================================
+PAPER 3: Generative Augmentation for Blood Cell Classification
+=================================================================
+
+Dataset: all_idb
+  Accuracy:  1.0000 ± 0.0000  95%CI=[1.0, 1.0]
+  Macro F1:  1.0000 ± 0.0000
+
+--- Paper-specific ---
+  IS: 1.0404167413711547 ± 0.00777924559543192
+  FID: nan
+  Classification gain (all_idb): 0.0000

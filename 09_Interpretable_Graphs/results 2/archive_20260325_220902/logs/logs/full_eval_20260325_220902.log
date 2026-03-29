@@ -1,0 +1,118 @@
+2026-03-26 03:38:45,703 [WARNING] 09_Interpretable_Graphs_Eval — torch-geometric not available — GNN model will use CNN proxy.
+2026-03-26 03:38:46,071 [WARNING] 09_Interpretable_Graphs_Eval — Hierarchical graph model import failed: No module named 'torch_geometric'
+2026-03-26 03:38:46,074 [INFO] 09_Interpretable_Graphs_Eval — Paper 2 — Interpretable Graph Neural Networks evaluation
+2026-03-26 03:38:46,074 [INFO] 09_Interpretable_Graphs_Eval — Datasets: ['multi_cancer']
+2026-03-26 03:38:49,072 [INFO] 09_Interpretable_Graphs_Eval — Loaded 'multi_cancer': 130002 images, 1 classes: ['Multi Cancer']
+2026-03-26 03:38:49,073 [INFO] 09_Interpretable_Graphs_Eval — 
+============================================================
+Evaluating 'multi_cancer' — main GNN model
+============================================================
+2026-03-26 03:38:49,081 [INFO] 09_Interpretable_Graphs_Eval —   Seed=42, Fold=1/5
+2026-03-26 07:04:48,911 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 07:04:48,912 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through2026-03-26 07:38:22,739 [INFO] 09_Interpretable_Graphs_Eval —   Seed=123, Fold=1/5
+2026-03-26 09:05:48,82026-03-26 10:28:14,372 [WARNING] ComprehensiveMedicalEvaluator 2026-03-26 10:34:15,074 [INFO] 09_Interpretable_Graphs_Eval —   Seed=123, Fold=3/5
+2026-03-26 12:01:49,819 [INFO] 09_Interpretable_Graphs_Eval —   Seed=123, Fold=4/5
+2026-03-26 13:29:09,781 [INFO] 09_Interpretable_Graphs_Eval —   Seed=123, Fold=5/5
+2026-03-26 14:56:52,864 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=1/5
+2026-03-26 16:24:33,448 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=2/5
+2026-03-26 17:52:51,167 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=3/5
+2026-03-26 19:21:05,930 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=4/5
+2026-03-26 20:48:35,556 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=5/5
+2026-03-26 22:17:00,122 [INFO] 09_Interpretable_Graphs_Eval —   aml: acc=0.9164 ± 0.0026
+2026-03-26 22:17:00,122 [INFO] 09_Interpretable_Graphs_Eval — 
+=== Baselines ===
+
+2026-03-26 17:19:00,902 [WARNING] 2026-03-26 17:53:32,799 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 17:53:32,961 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-27 04:42:10,063 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/convnext_tiny.in12k_ft_in1k)
+2026-03-27 04:42:10,319 [INFO] timm.models._hub — [timm/convnext_tiny.in12k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-27 11:47:15,446 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/swin_tiny_patch4_window7_224.ms_in1k)
+2026-03-27 11:47:15,601 [INFO] timm.models._hub — [timm/swin_tiny_patch4_window7_224.ms_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-27 20:10:34,796 [INFO] 09_Interpretable_Graphs_Eval — 
+=== Ablations ===
+2026-03-27 20:10:34,796 [INFO] 09_Interpretable_Graphs_Eval —   Ablation 'flat_cnn' on 'cnmc'
+2026-03-28 00:41:06,779 [INFO] 09_Interpretable_Graphs_Eval —   Ablation 'graph_no_attention' on 'cnmc'
+2026-03-28 05:11:21,438 [INFO] 09_Interpretable_Graphs_Eval —   Ablation 'graph_with_attention' on 'cnmc'
+2026-03-28 09:42:22,139 [INFO] 09_Interpretable_Graphs_Eval —   Ablation 'full' on 'cnmc'
+2026-03-28 14:14:25,216 [INFO] 09_Interpretable_Graphs_Eval — 
+=== Paper-specific metrics ===
+2026-03-28 14:14:25,216 [INFO] 09_Interpretable_Graphs_Eval —   Computing graph structure metrics...
+2026-03-28 14:14:27,088 [INFO] 09_Interpretable_Graphs_Eval —   Training model for interpretability metrics...
+2026-03-28 14:20:24,287 [INFO] 09_Interpretable_Graphs_Eval —   Computing feature attribution score...
+2026-03-28 14:20:24,919 [INFO] 09_Interpretable_Graphs_Eval —   Computing explanation stability...
+2026-03-28 14:20:28,827 [INFO] 09_Interpretable_Graphs_Eval —   Computing faithfulness...
+2026-03-28 14:20:43,074 [INFO] 09_Interpretable_Graphs_Eval — Statistical comparisons computed for 1 datasets
+2026-03-28 14:20:43,082 [INFO] 09_Interpretable_Graphs_Eval — 
+Results saved to /mmfs1/scratch/minakshi.arya/LLMResearch/09_Interpretable_Graphs/results/comprehensive_evaluation/paper2_interpretable_graphs_results.json
+2026-03-28 14:20:43,236 [INFO] 09_Interpretable_Graphs_Eval — Saved accuracy/F1 bar chart to /mmfs1/scratch/minakshi.arya/LLMResearch/09_Interpretable_Graphs/results/comprehensive_evaluation/figures/accuracy_f1_comparison.png
+2026-03-28 14:20:43,407 [INFO] 09_Interpretable_Graphs_Eval — Saved confusion matrix for cnmc
+2026-03-28 14:20:43,411 [INFO] 09_Interpretable_Graphs_Eval — Evaluation complete.
+
+============================================================
+SANITY CHECK REPORT: 09_Interpretable_Graphs
+============================================================
+  All checks passed. No issues found.
+
+Result: PASSED
+
+9,148 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=1/5
+2026-03-27 16:59:35,692 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-27 16:59:35,693 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-27 16:59:35,696 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=2/5
+2026-03-27 20:21:57,809 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-27 20:21:57,810 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-27 20:21:57,812 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=3/5
+2026-03-27 23:43:57,525 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-27 23:43:57,526 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-27 23:43:57,528 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=4/5
+2026-03-28 03:06:06,863 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-28 03:06:06,864 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-28 03:06:06,866 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=5/5
+2026-03-28 06:28:58,862 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-28 06:28:58,863 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-28 06:28:58,902 [INFO] 09_Interpretable_Graphs_Eval —   multi_cancer: acc=1.0000 ± 0.0000
+2026-03-28 06:28:58,902 [INFO] 09_Interpretable_Graphs_Eval — 
+=== Baselines ===
+NFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 07:14:43,326 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 11:47:37,046 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/convnext_tiny.in12k_ft_in1k)
+2026-03-26 11:47:37,138 [INFO] timm.models._hub — [timm/convnext_tiny.in12k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 14:50:55,020 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/swin_tiny_patch4_window7_224.ms_in1k)
+'(ReadTimeoutError("HTTPSConnectionPool(host='huggingface.co', port=443): Read timed out. (read timeout=10)"), '(Request ID: 3cb19bd5-6bbb-448e-8bfa-8e7b7e28b730)')' thrown while requesting HEAD https://huggingface.co/timm/swin_tiny_patch4_window7_224.ms_in1k/resolve/main/model.safetensors
+2026-03-26 14:51:05,127 [WARNING] huggingface_hub.utils._http — '(ReadTimeoutError("HTTPSConnectionPool(host='huggingface.co', port=443): Read timed out. (read timeout=10)"), '(Request ID: 3cb19bd5-6bbb-448e-8bfa-8e7b7e28b730)')' thrown while requesting HEAD https://huggingface.co/timm/swin_tiny_patch4_window7_224.ms_in1k/resolve/main/model.safetensors
+Retrying in 1s [Retry 1/5].
+2026-03-26 14:51:05,127 [WARNING] huggingface_hub.utils._http — Retrying in 1s [Retry 1/5].
+2026-03-26 14:51:06,210 [INFO] timm.models._hub — [timm/swin_tiny_patch4_window7_224.ms_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 17:15:49,890 [ERROR] 09_Interpretable_Graphs_Eval — SVM/bmc: The number of classes has to be greater than one; got 1 class
+2026-03-26 17:15:49,891 [INFO] 09_Interpretable_Graphs_Eval — 
+=== Ablations ===
+2026-03-26 17:15:49,891 [INFO] 09_Interpretable_Graphs_Eval —   Ablation 'flat_cnn' on 'bmc'
+2026-03-26 19:19:45,460 [INFO] 09_Interpretable_Graphs_Eval —   Ablation 'graph_no_attention' on 'bmc'
+2026-03-26 21:30:20,126 [INFO] 09_Interpretable_Graphs_Eval —   Ablation 'graph_with_attention' on 'bmc'
+2026-03-26 23:46:15,078 [INFO] 09_Interpretable_Graphs_Eval —   Ablation 'full' on 'bmc'
+2026-03-27 02:04:32,104 [INFO] 09_Interpretable_Graphs_Eval — 
+=== Paper-specific metrics ===
+2026-03-27 02:04:32,104 [INFO] 09_Interpretable_Graphs_Eval —   Computing graph structure metrics...
+2026-03-27 02:04:34,055 [INFO] 09_Interpretable_Graphs_Eval —   Training model for interpretability metrics...
+2026-03-27 02:07:30,106 [INFO] 09_Interpretable_Graphs_Eval —   Computing feature attribution score...
+2026-03-27 02:07:30,659 [INFO] 09_Interpretable_Graphs_Eval —   Computing explanation stability...
+2026-03-27 02:07:32,339 [INFO] 09_Interpretable_Graphs_Eval —   Computing faithfulness...
+2026-03-27 02:07:37,283 [WARNING] SanityChecker — [WARN][09_Interpretable_Graphs] bmc.accuracy=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+2026-03-27 02:07:37,283 [WARNING] SanityChecker — [WARN][09_Interpretable_Graphs] bmc.macro_f1=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+2026-03-27 02:07:37,315 [INFO] 09_Interpretable_Graphs_Eval — Statistical comparisons computed for 1 datasets
+2026-03-27 02:07:37,319 [INFO] 09_Interpretable_Graphs_Eval — 
+Results saved to /mmfs1/scratch/minakshi.arya/LLMResearch/09_Interpretable_Graphs/results/comprehensive_evaluation/paper2_interpretable_graphs_results.json
+2026-03-27 02:07:37,459 [INFO] 09_Interpretable_Graphs_Eval — Saved accuracy/F1 bar chart to /mmfs1/scratch/minakshi.arya/LLMResearch/09_Interpretable_Graphs/results/comprehensive_evaluation/figures/accuracy_f1_comparison.png
+2026-03-27 02:07:37,646 [INFO] 09_Interpretable_Graphs_Eval — Saved confusion matrix for bmc
+2026-03-27 02:07:37,649 [INFO] 09_Interpretable_Graphs_Eval — Evaluation complete.
+
+============================================================
+SANITY CHECK REPORT: 09_Interpretable_Graphs
+============================================================
+
+[WARNINGS] 2 warning(s):
+  [WARN][09_Interpretable_Graphs] bmc.accuracy=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+  [WARN][09_Interpretable_Graphs] bmc.macro_f1=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+
+Result: PASSED
+

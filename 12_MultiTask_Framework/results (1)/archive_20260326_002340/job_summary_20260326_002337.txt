@@ -1,0 +1,16 @@
+TRAINING_STATUS=SUCCESS
+FULL_EVAL_STATUS=SUCCESS
+============================================================
+  JOB SUMMARY: MiCAAAI Paper5 - Multi-Task Framework
+============================================================
+  Job ID         : 614443.bright04
+  Node           : /cm/local/apps/openpbs/var/spool/aux/614443.bright04
+  End time       : Fri Mar 27 05:20:26 AM CDT 2026
+  Paper dir      : /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework
+  Checkpoint dir : /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/checkpoints
+  Results dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/results
+  Archive dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/results/archive_20260326_002337
+  Eval datasets  : bmc
+  Training exit  : 0
+  Eval exit      : 0
+============================================================

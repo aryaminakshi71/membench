@@ -1,0 +1,15 @@
+=================================================================
+PAPER 4: Federated Learning for Clinical Deployment
+=================================================================
+
+Dataset: bmc
+  Accuracy:  1.0000 ± 0.0000  95%CI=[1.0, 1.0]
+  Macro F1:  1.0000 ± 0.0000
+
+--- Federated Learning ---
+  centralized_upper_bound: acc=1.0
+  fedavg: acc=1.0
+  fedprox: acc=1.0
+  scaffold: acc=1.0
+--- Robustness ---
+  bmc: clean=1.0000, adv=1.0000, gap=0.0000

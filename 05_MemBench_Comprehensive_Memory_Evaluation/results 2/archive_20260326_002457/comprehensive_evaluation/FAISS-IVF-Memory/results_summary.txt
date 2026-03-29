@@ -1,0 +1,18 @@
+=== FAISS-IVF-Memory — Evaluation Summary ===
+Timestamp: 2026-03-26T08:26:01.573093Z
+Seeds: [42, 123, 456]
+Bootstrap iterations: 1000
+
+--- MS_MARCO (n_queries=1000, n_memories=1000) ---
+  MRR:        0.8383 ± 0.0000  95%CI=(0.8254938504538473, 0.8498044968919074)
+  MAP:        0.8383 ± 0.0000
+  P@1  :      0.7970 ± 0.0000  R@1=0.7970  NDCG@1=0.7970
+  P@5  :      0.1778 ± 0.0000  R@5=0.8890  NDCG@5=0.8492
+  P@10 :      0.0901 ± 0.0000  R@10=0.9010  NDCG@10=0.8530
+  P@20 :      0.0457 ± 0.0000  R@20=0.9130  NDCG@20=0.8561
+  Latency:    5.16ms (p95=5.26ms, p99=5.32ms)
+  QPS:        193.8
+  Index size: 0.00 MB
+
+=== Sanity Check Log ===
+WARNING: MS_MARCO MRR is identical across all seeds ([0.8383233601593575, 0.8383233601593575, 0.8383233601593575]) — check if seeds are applied

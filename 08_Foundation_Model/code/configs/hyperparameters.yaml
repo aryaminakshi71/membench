@@ -1,0 +1,101 @@
+# hyperparameters.yaml
+# Paper: MiCAAAI-01 — Foundation Model
+# All hyperparameters documented with value, search range, selection method, and description.
+
+model:
+  backbone:
+    value: "swin_base_patch4_window7_224"
+    range_searched: ["resnet50", "vit_base_patch16_224", "swin_base_patch4_window7_224", "convnext_base"]
+    selection_method: "grid_search"
+    description: "Pretrained timm backbone architecture used as the image feature extractor."
+  input_size:
+    value: 224
+    range_searched: [224, 384, 512]
+    selection_method: "grid_search"
+    description: "Spatial resolution of input images after resizing; larger sizes increase GPU memory."
+
+training:
+  batch_size:
+    value: 32
+    range_searched: [8, 16, 32, 64]
+    selection_method: "grid_search"
+    description: "Number of images per gradient update step."
+  lr_backbone:
+    value: 1.0e-4
+    range_searched: [1.0e-5, 5.0e-5, 1.0e-4, 5.0e-4]
+    selection_method: "grid_search"
+    description: "Learning rate applied to pretrained backbone layers (typically 10x smaller than head)."
+  lr_head:
+    value: 1.0e-3
+    range_searched: [1.0e-4, 5.0e-4, 1.0e-3, 5.0e-3]
+    selection_method: "grid_search"
+    description: "Learning rate for the randomly initialised classification/segmentation head."
+  epochs:
+    value: 100
+    range_searched: [50, 100, 150, 200]
+    selection_method: "manual"
+    description: "Total training epochs; early stopping with patience=20 applies."
+  optimizer:
+    value: "AdamW"
+    range_searched: ["Adam", "AdamW", "SGD"]
+    selection_method: "grid_search"
+    description: "Optimisation algorithm; AdamW decouples weight decay from gradient updates."
+  weight_decay:
+    value: 1.0e-4
+    range_searched: [1.0e-5, 1.0e-4, 1.0e-3]
+    selection_method: "grid_search"
+    description: "L2 regularisation coefficient applied to all non-bias, non-norm parameters."
+  scheduler:
+    value: "cosine_annealing"
+    range_searched: ["step_lr", "cosine_annealing", "reduce_on_plateau", "one_cycle"]
+    selection_method: "grid_search"
+    description: "Learning rate schedule; cosine annealing provides smooth decay without manual steps."
+
+augmentation:
+  random_horizontal_flip:
+    value: true
+    range_searched: [true, false]
+    selection_method: "manual"
+    description: "Apply random horizontal flipping with p=0.5 during training."
+  random_vertical_flip:
+    value: false
+    range_searched: [true, false]
+    selection_method: "manual"
+    description: "Random vertical flip; disabled as orientation is clinically meaningful."
+  random_rotation_degrees:
+    value: 15
+    range_searched: [0, 10, 15, 30, 45]
+    selection_method: "grid_search"
+    description: "Maximum rotation angle (degrees) for random rotation augmentation."
+  color_jitter_brightness:
+    value: 0.2
+    range_searched: [0.0, 0.1, 0.2, 0.4]
+    selection_method: "grid_search"
+    description: "Brightness jitter factor for simulating imaging condition variability."
+  color_jitter_contrast:
+    value: 0.2
+    range_searched: [0.0, 0.1, 0.2, 0.4]
+    selection_method: "grid_search"
+    description: "Contrast jitter factor; important for medical image intensity normalisation robustness."
+  random_crop_scale:
+    value: [0.8, 1.0]
+    range_searched: [[0.7, 1.0], [0.8, 1.0], [0.9, 1.0]]
+    selection_method: "grid_search"
+    description: "Scale range for random resized crop; prevents the model from relying on absolute scale."
+  mixup_alpha:
+    value: 0.2
+    range_searched: [0.0, 0.1, 0.2, 0.4]
+    selection_method: "grid_search"
+    description: "Beta distribution alpha for Mixup regularisation; 0.0 disables Mixup."
+
+reproducibility:
+  n_folds:
+    value: 5
+    range_searched: [3, 5, 10]
+    selection_method: "manual"
+    description: "Stratified k-fold cross-validation folds preserving class balance across splits."
+  seeds:
+    value: [42, 123, 456, 789, 1024]
+    range_searched: null
+    selection_method: "manual"
+    description: "Random seeds for weight initialisation, data splitting, and augmentation sampling."

@@ -1,0 +1,18 @@
+=== BM25+Dense-RRF — Evaluation Summary ===
+Timestamp: 2026-03-29T01:12:07.648057Z
+Seeds: [42, 123, 456]
+Bootstrap iterations: 1000
+
+--- NaturalQuestions (n_queries=500, n_memories=500) ---
+  MRR:        0.3755 ± 0.0000  95%CI=(0.35254992123640627, 0.39858946497575715)
+  MAP:        0.3755 ± 0.0000
+  P@1  :      0.3140 ± 0.0000  R@1=0.3140  NDCG@1=0.3140
+  P@5  :      0.0868 ± 0.0000  R@5=0.4340  NDCG@5=0.3813
+  P@10 :      0.0488 ± 0.0000  R@10=0.4880  NDCG@10=0.3989
+  P@20 :      0.0267 ± 0.0000  R@20=0.5340  NDCG@20=0.4105
+  Latency:    0.85ms (p95=1.17ms, p99=1.39ms)
+  QPS:        1170.4
+  Index size: 0.00 MB
+
+=== Sanity Check Log ===
+WARNING: NaturalQuestions MRR is identical across all seeds ([0.37554885237179897, 0.37554885237179897, 0.37554885237179897]) — check if seeds are applied

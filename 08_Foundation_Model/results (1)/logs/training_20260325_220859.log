@@ -1,0 +1,233 @@
+⚠️  Optimizations not available, using standard mode
+Using device: cuda
+
+Loading dataset: cnmc
+Loaded 8528 C-NMC samples (train)
+Loaded 2133 C-NMC samples (test)
+Train samples: 8528, Test samples: 2133
+Number of classes: 2
+
+Initializing model...
+Total parameters: 106,585,353
+Trainable parameters: 106,585,353
+Using uniform LR: 1.00e-03
+Using warmup scheduler: 5 warmup epochs
+
+Starting enhanced training for 100 epochs...
+Epoch 1: Train Acc=75.09%, Test Acc=61.84%
+  LR: 4.00e-04
+  → Saved best model (Acc: 61.84%)
+Epoch 2: Train Acc=77.49%, Test Acc=43.69%
+  LR: 6.00e-04
+Epoch 3: Train Acc=77.24%, Test Acc=47.30%
+  LR: 8.00e-04
+Epoch 4: Train Acc=78.26%, Test Acc=72.90%
+  LR: 1.00e-03
+  → Saved best model (Acc: 72.90%)
+Epoch 5: Train Acc=78.41%, Test Acc=73.46%
+  LR: 1.00e-03
+  → Saved best model (Acc: 73.46%)
+Epoch 6: Train Acc=77.70%, Test Acc=55.84%
+  LR: 1.00e-03
+Epoch 7: Train Acc=79.20%, Test Acc=66.43%
+  LR: 9.99e-04
+Epoch 8: Train Acc=79.54%, Test Acc=75.95%
+  LR: 9.98e-04
+  → Saved best model (Acc: 75.95%)
+Epoch 9: Train Acc=79.82%, Test Acc=79.37%
+  LR: 9.96e-04
+  → Saved best model (Acc: 79.37%)
+Epoch 10: Train Acc=80.10%, Test Acc=58.32%
+  LR: 9.93e-04
+Epoch 11: Train Acc=80.58%, Test Acc=46.55%
+  LR: 9.90e-04
+Epoch 12: Train Acc=80.38%, Test Acc=64.23%
+  LR: 9.87e-04
+Epoch 13: Train Acc=80.38%, Test Acc=70.51%
+  LR: 9.83e-04
+Epoch 14: Train Acc=80.02%, Test Acc=68.35%
+  LR: 9.78e-04
+Epoch 15: Train Acc=80.38%, Test Acc=75.25%
+  LR: 9.73e-04
+Epoch 16: Train Acc=80.78%, Test Acc=67.84%
+  LR: 9.67e-04
+Epoch 17: Train Acc=80.41%, Test Acc=76.00%
+  LR: 9.61e-04
+Epoch 18: Train Acc=80.84%, Test Acc=80.92%
+  LR: 9.55e-04
+  → Saved best model (Acc: 80.92%)
+Epoch 19: Train Acc=80.61%, Test Acc=66.39%
+  LR: 9.47e-04
+Epoch 20: Train Acc=81.24%, Test Acc=48.85%
+  LR: 9.40e-04
+Epoch 21: Train Acc=81.20%, Test Acc=47.73%
+  LR: 9.32e-04
+Epoch 22: Train Acc=81.46%, Test Acc=37.13%
+  LR: 9.23e-04
+Epoch 23: Train Acc=81.36%, Test Acc=77.82%
+  LR: 9.14e-04
+Epoch 24: Train Acc=81.36%, Test Acc=54.48%
+  LR: 9.05e-04
+Epoch 25: Train Acc=81.81%, Test Acc=40.23%
+  LR: 8.95e-04
+Epoch 26: Train Acc=81.29%, Test Acc=80.40%
+  LR: 8.84e-04
+Epoch 27: Train Acc=81.54%, Test Acc=81.34%
+  LR: 8.74e-04
+  → Saved best model (Acc: 81.34%)
+Epoch 28: Train Acc=81.61%, Test Acc=70.84%
+  LR: 8.62e-04
+Epoch 29: Train Acc=81.74%, Test Acc=37.37%
+  LR: 8.51e-04
+Epoch 30: Train Acc=82.22%, Test Acc=82.47%
+  LR: 8.39e-04
+  → Saved best model (Acc: 82.47%)
+Epoch 31: Train Acc=82.21%, Test Acc=43.08%
+  LR: 8.26e-04
+Epoch 32: Train Acc=82.15%, Test Acc=44.59%
+  LR: 8.14e-04
+Epoch 33: Train Acc=82.14%, Test Acc=57.81%
+  LR: 8.01e-04
+Epoch 34: Train Acc=82.15%, Test Acc=82.42%
+  LR: 7.87e-04
+Epoch 35: Train Acc=81.86%, Test Acc=53.54%
+  LR: 7.74e-04
+Epoch 36: Train Acc=82.27%, Test Acc=39.01%
+  LR: 7.60e-04
+Epoch 37: Train Acc=82.54%, Test Acc=81.53%
+  LR: 7.45e-04
+Epoch 38: Train Acc=82.53%, Test Acc=78.39%
+  LR: 7.31e-04
+Epoch 39: Train Acc=82.70%, Test Acc=82.51%
+  LR: 7.16e-04
+  → Saved best model (Acc: 82.51%)
+Epoch 40: Train Acc=82.66%, Test Acc=82.04%
+  LR: 7.01e-04
+Epoch 41: Train Acc=83.21%, Test Acc=82.42%
+  LR: 6.86e-04
+Epoch 42: Train Acc=83.24%, Test Acc=45.71%
+  LR: 6.70e-04
+Epoch 43: Train Acc=82.92%, Test Acc=77.07%
+  LR: 6.55e-04
+Epoch 44: Train Acc=83.16%, Test Acc=76.56%
+  LR: 6.39e-04
+Epoch 45: Train Acc=83.06%, Test Acc=74.26%
+  LR: 6.23e-04
+Epoch 46: Train Acc=83.22%, Test Acc=64.60%
+  LR: 6.07e-04
+Epoch 47: Train Acc=83.37%, Test Acc=71.07%
+  LR: 5.91e-04
+Epoch 48: Train Acc=83.83%, Test Acc=83.83%
+  LR: 5.75e-04
+  → Saved best model (Acc: 83.83%)
+Epoch 49: Train Acc=83.20%, Test Acc=64.09%
+  LR: 5.58e-04
+Epoch 50: Train Acc=83.29%, Test Acc=83.78%
+  LR: 5.42e-04
+Epoch 51: Train Acc=83.42%, Test Acc=46.65%
+  LR: 5.25e-04
+Epoch 52: Train Acc=83.37%, Test Acc=54.34%
+  LR: 5.09e-04
+Epoch 53: Train Acc=83.77%, Test Acc=71.50%
+  LR: 4.92e-04
+Epoch 54: Train Acc=83.57%, Test Acc=72.48%
+  LR: 4.76e-04
+Epoch 55: Train Acc=84.13%, Test Acc=65.92%
+  LR: 4.59e-04
+Epoch 56: Train Acc=83.77%, Test Acc=67.32%
+  LR: 4.43e-04
+Epoch 57: Train Acc=83.99%, Test Acc=85.04%
+  LR: 4.26e-04
+  → Saved best model (Acc: 85.04%)
+Epoch 58: Train Acc=84.29%, Test Acc=85.28%
+  LR: 4.10e-04
+  → Saved best model (Acc: 85.28%)
+Epoch 59: Train Acc=84.45%, Test Acc=64.98%
+  LR: 3.94e-04
+Epoch 60: Train Acc=84.20%, Test Acc=75.29%
+  LR: 3.78e-04
+Epoch 61: Train Acc=84.01%, Test Acc=67.60%
+  LR: 3.62e-04
+Epoch 62: Train Acc=84.38%, Test Acc=68.64%
+  LR: 3.46e-04
+Epoch 63: Train Acc=84.45%, Test Acc=70.42%
+  LR: 3.31e-04
+Epoch 64: Train Acc=84.74%, Test Acc=60.20%
+  LR: 3.15e-04
+Epoch 65: Train Acc=84.45%, Test Acc=71.92%
+  LR: 3.00e-04
+Epoch 66: Train Acc=84.40%, Test Acc=49.98%
+  LR: 2.85e-04
+Epoch 67: Train Acc=84.89%, Test Acc=78.81%
+  LR: 2.70e-04
+Epoch 68: Train Acc=85.27%, Test Acc=49.27%
+  LR: 2.56e-04
+Epoch 69: Train Acc=84.49%, Test Acc=74.78%
+  LR: 2.41e-04
+Epoch 70: Train Acc=84.97%, Test Acc=61.13%
+  LR: 2.27e-04
+Epoch 71: Train Acc=85.18%, Test Acc=46.88%
+  LR: 2.14e-04
+Epoch 72: Train Acc=85.28%, Test Acc=62.78%
+  LR: 2.00e-04
+Epoch 73: Train Acc=85.06%, Test Acc=66.06%
+  LR: 1.87e-04
+Epoch 74: Train Acc=85.17%, Test Acc=68.35%
+  LR: 1.75e-04
+Epoch 75: Train Acc=85.38%, Test Acc=70.28%
+  LR: 1.62e-04
+Epoch 76: Train Acc=85.79%, Test Acc=76.98%
+  LR: 1.50e-04
+Epoch 77: Train Acc=85.46%, Test Acc=70.00%
+  LR: 1.39e-04
+Epoch 78: Train Acc=85.82%, Test Acc=67.89%
+  LR: 1.27e-04
+Epoch 79: Train Acc=85.78%, Test Acc=75.20%
+  LR: 1.17e-04
+Epoch 80: Train Acc=85.64%, Test Acc=65.26%
+  LR: 1.06e-04
+Epoch 81: Train Acc=85.34%, Test Acc=76.56%
+  LR: 9.64e-05
+Epoch 82: Train Acc=85.75%, Test Acc=68.21%
+  LR: 8.69e-05
+Epoch 83: Train Acc=85.73%, Test Acc=79.09%
+  LR: 7.79e-05
+Epoch 84: Train Acc=85.83%, Test Acc=58.51%
+  LR: 6.93e-05
+Epoch 85: Train Acc=85.83%, Test Acc=61.74%
+  LR: 6.12e-05
+Epoch 86: Train Acc=85.94%, Test Acc=76.56%
+  LR: 5.36e-05
+Epoch 87: Train Acc=86.53%, Test Acc=62.63%
+  LR: 4.65e-05
+Epoch 88: Train Acc=86.14%, Test Acc=70.04%
+  LR: 3.98e-05
+Epoch 89: Train Acc=86.17%, Test Acc=78.39%
+  LR: 3.37e-05
+Epoch 90: Train Acc=85.95%, Test Acc=65.78%
+  LR: 2.81e-05
+Epoch 91: Train Acc=86.27%, Test Acc=76.28%
+  LR: 2.30e-05
+Epoch 92: Train Acc=86.25%, Test Acc=71.07%
+  LR: 1.84e-05
+Epoch 93: Train Acc=85.98%, Test Acc=72.34%
+  LR: 1.43e-05
+Epoch 94: Train Acc=86.44%, Test Acc=73.56%
+  LR: 1.08e-05
+Epoch 95: Train Acc=86.26%, Test Acc=71.59%
+  LR: 7.81e-06
+Epoch 96: Train Acc=86.23%, Test Acc=71.54%
+  LR: 5.36e-06
+Epoch 97: Train Acc=86.53%, Test Acc=71.50%
+  LR: 3.46e-06
+Epoch 98: Train Acc=86.46%, Test Acc=75.34%
+  LR: 2.09e-06
+Epoch 99: Train Acc=86.61%, Test Acc=71.87%
+  LR: 1.27e-06
+Epoch 100: Train Acc=86.66%, Test Acc=71.68%
+  LR: 1.00e-06
+
+✅ Training complete! Best accuracy: 85.28%
+Total time: 374.2 minutes
+lete! Best accuracy: 98.62%
+Total time: 110.0 minutes

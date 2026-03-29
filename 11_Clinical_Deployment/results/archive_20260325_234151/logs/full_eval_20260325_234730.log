@@ -1,0 +1,17 @@
+2026-03-26 02:20:50,547 [INFO] 11_Clinical_Deployment_Eval — Paper 4 — Federated Learning for Clinical Deployment evaluation
+2026-03-26 02:20:50,547 [INFO] 11_Clinical_Deployment_Eval — Datasets: ['blood_cell_all']
+2026-03-26 02:20:51,284 [INFO] 11_Clinical_Deployment_Eval — Loaded 'blood_cell_all': 3242 images, 4 classes
+2026-03-26 02:20:51,284 [INFO] 11_Clinical_Deployment_Eval — 
+============================================================
+Evaluating 'blood_cell_all' — centralized model
+============================================================
+2026-03-26 02:20:51,285 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=1/5
+2026-03-26 04:55:27,077 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=2/5
+2026-03-26 07:29:53,672 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=3/5
+2026-03-26 10:04:34,627 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=4/5
+2026-03-26 12:39:06,906 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=5/5
+2026-03-26 15:13:34,202 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=1/5
+2026-03-26 17:47:58,914 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=2/5
+2026-03-26 20:22:20,975 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=3/5
+2026-03-26 22:56:47,192 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=4/5
+2026-03-27 01:31:19,846 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=5/5

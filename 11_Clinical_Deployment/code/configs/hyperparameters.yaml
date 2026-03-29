@@ -1,0 +1,113 @@
+# hyperparameters.yaml
+# Paper: MiCAAAI-04 — Clinical Deployment
+# All hyperparameters documented with value, search range, selection method, and description.
+
+model:
+  backbone:
+    value: "efficientnet_b3"
+    range_searched: ["resnet50", "efficientnet_b0", "efficientnet_b3", "swin_base_patch4_window7_224"]
+    selection_method: "grid_search"
+    description: "Backbone chosen for inference efficiency on clinical-grade GPU hardware."
+  input_size:
+    value: 300
+    range_searched: [224, 300, 384]
+    selection_method: "grid_search"
+    description: "Native EfficientNet-B3 resolution; balances accuracy and inference latency."
+
+training:
+  batch_size:
+    value: 32
+    range_searched: [8, 16, 32, 64]
+    selection_method: "grid_search"
+    description: "Training batch size optimised for clinical GPU (single NVIDIA V100)."
+  lr_backbone:
+    value: 5.0e-5
+    range_searched: [1.0e-5, 5.0e-5, 1.0e-4, 5.0e-4]
+    selection_method: "grid_search"
+    description: "Conservative backbone LR to preserve ImageNet pretrained features."
+  lr_head:
+    value: 5.0e-4
+    range_searched: [1.0e-4, 5.0e-4, 1.0e-3]
+    selection_method: "grid_search"
+    description: "Classification head learning rate; higher LR for faster clinical task adaptation."
+  epochs:
+    value: 80
+    range_searched: [50, 80, 100, 150]
+    selection_method: "manual"
+    description: "Training epochs; shorter schedule selected to reduce clinical deployment iteration time."
+  optimizer:
+    value: "AdamW"
+    range_searched: ["Adam", "AdamW", "SGD"]
+    selection_method: "grid_search"
+    description: "AdamW optimiser with decoupled weight decay for stable clinical model training."
+  weight_decay:
+    value: 1.0e-4
+    range_searched: [1.0e-5, 1.0e-4, 1.0e-3]
+    selection_method: "grid_search"
+    description: "Weight decay regularisation; tuned to avoid overfitting on limited clinical datasets."
+  scheduler:
+    value: "cosine_annealing"
+    range_searched: ["step_lr", "cosine_annealing", "reduce_on_plateau", "warmup_cosine"]
+    selection_method: "grid_search"
+    description: "Cosine annealing for predictable LR decay; avoids manual step scheduling."
+
+deployment:
+  quantisation:
+    value: "int8"
+    range_searched: ["fp32", "fp16", "int8"]
+    selection_method: "manual"
+    description: "Post-training quantisation level for clinical deployment on edge hardware."
+  tta_n_augments:
+    value: 5
+    range_searched: [1, 3, 5, 10]
+    selection_method: "grid_search"
+    description: "Number of test-time augmentation passes for uncertainty estimation at inference."
+
+augmentation:
+  random_horizontal_flip:
+    value: true
+    range_searched: [true, false]
+    selection_method: "manual"
+    description: "Horizontal flip used during training; disabled at inference (TTA handles this)."
+  random_vertical_flip:
+    value: false
+    range_searched: [true, false]
+    selection_method: "manual"
+    description: "Vertical flip disabled; clinical images have fixed patient orientation."
+  random_rotation_degrees:
+    value: 10
+    range_searched: [0, 5, 10, 15]
+    selection_method: "grid_search"
+    description: "Small rotation range mimicking patient positioning variation in clinical scans."
+  color_jitter_brightness:
+    value: 0.1
+    range_searched: [0.0, 0.1, 0.2]
+    selection_method: "grid_search"
+    description: "Mild brightness jitter simulating scanner-to-scanner intensity variability."
+  color_jitter_contrast:
+    value: 0.1
+    range_searched: [0.0, 0.1, 0.2]
+    selection_method: "grid_search"
+    description: "Mild contrast jitter for robustness to image acquisition protocol differences."
+  random_crop_scale:
+    value: [0.9, 1.0]
+    range_searched: [[0.8, 1.0], [0.85, 1.0], [0.9, 1.0]]
+    selection_method: "grid_search"
+    description: "Tight crop scale to avoid removing diagnostically relevant anatomical structures."
+  mixup_alpha:
+    value: 0.1
+    range_searched: [0.0, 0.1, 0.2]
+    selection_method: "grid_search"
+    description: "Light Mixup regularisation improving calibration of clinical confidence scores."
+
+reproducibility:
+  n_folds:
+    value: 5
+    range_searched: [3, 5, 10]
+    selection_method: "manual"
+    description: "Patient-stratified 5-fold cross-validation for clinical performance estimation."
+  seeds:
+    value: [42, 123, 456, 789, 1024]
+    range_searched: null
+    selection_method: "manual"
+    description: "Seeds for training, TTA sampling, and clinical data splitting."

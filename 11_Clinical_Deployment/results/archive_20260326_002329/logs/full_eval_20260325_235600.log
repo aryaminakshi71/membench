@@ -1,0 +1,10 @@
+2026-03-26 00:23:02,878 [INFO] 11_Clinical_Deployment_Eval — Paper 4 — Federated Learning for Clinical Deployment evaluation
+2026-03-26 00:23:02,878 [INFO] 11_Clinical_Deployment_Eval — Datasets: ['cnmc']
+2026-03-26 00:23:04,382 [INFO] 11_Clinical_Deployment_Eval — Loaded 'cnmc': 15114 images, 3 classes
+2026-03-26 00:23:04,382 [INFO] 11_Clinical_Deployment_Eval — 
+============================================================
+Evaluating 'cnmc' — centralized model
+============================================================
+2026-03-26 00:23:04,385 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=1/5
+2026-03-26 01:03:29,274 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=2/5
+2026-03-26 01:43:34,533 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=3/5

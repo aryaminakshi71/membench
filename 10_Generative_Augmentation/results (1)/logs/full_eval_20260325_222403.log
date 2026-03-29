@@ -1,0 +1,35 @@
+2026-03-25 22:50:12,356 [WARNING] 10_Generative_Augmentation_Eval — pytorch-fid not installed — FID score will be skipped.
+2026-03-25 22:50:12,855 [INFO] 10_Generative_Augmentation_Eval — Paper 3 — Generative Augmentation evaluation
+2026-03-25 22:50:12,855 [INFO] 10_Generative_Augmentation_Eval — Datasets: ['cnmc']
+2026-03-25 22:50:14,226 [INFO] 10_Generative_Augmentation_Eval — Loaded 'cnmc': 15114 images, 3 classes: ['testing_data', 'training_data', 'validation_data']
+2026-03-25 22:50:14,227 [INFO] 10_Generative_Augmentation_Eval — 
+============================================================
+Evaluating 'cnmc' — generative augmentation model
+============================================================
+2026-03-25 22:50:14,233 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=1/5
+2026-03-25 23:34:31,924 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=2/5
+2026-03-26 00:18:04,305 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=3/5
+2026-03-26 01:01:44,073 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=4/5
+2026-03-26 01:45:14,885 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=5/5
+2026-03-26 02:28:22,640 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=1/5
+2026-03-26 03:11:17,140 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=2/5
+2026-03-26 03:54:13,640 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=3/5
+2026-03-26 04:37:36,659 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=4/5
+2026-03-26 05:20:42,840 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=5/5
+2026-03-26 06:03:33,974 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=1/5
+2026-03-26 06:46:12,128 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=2/5
+2026-03-26 07:29:31,563 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=3/5
+2026-03-26 08:13:29,526 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=4/5
+2026-03-26 08:56:58,099 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=5/5
+2026-03-26 09:40:20,018 [INFO] 10_Generative_Augmentation_Eval —   cnmc: acc=0.8839 ± 0.0076
+2026-03-26 09:40:20,018 [INFO] 10_Generative_Augmentation_Eval — 
+=== Baselines ===
+2026-03-26 22:42:35,692 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 22:42:35,804 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-27 07:37:11,642 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/convnext_tiny.in12k_ft_in1k)
+2026-03-27 07:37:11,808 [INFO] timm.models._hub — [timm/convnext_tiny.in12k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-27 12:55:31,907 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/swin_tiny_patch4_window7_224.ms_in1k)
+2026-03-27 12:55:32,063 [INFO] timm.models._hub — [timm/swin_tiny_patch4_window7_224.ms_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-27 20:09:41,503 [INFO] 10_Generative_Augmentation_Eval — 
+=== Ablations ===
+2026-03-27 20:09:41,503 [INFO] 10_Generative_Augmentation_Eval —   Ablation 'no_augmentation' on 'cnmc'

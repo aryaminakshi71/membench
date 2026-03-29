@@ -1,0 +1,3 @@
+SANITY CHECK REPORT: MemBench.BM25-Memory
+Result: PASSED
+

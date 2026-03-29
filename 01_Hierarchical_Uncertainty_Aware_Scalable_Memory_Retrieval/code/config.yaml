@@ -1,0 +1,88 @@
+# Configuration file for experiments
+# CPU-only setup (no API keys required)
+
+# API Keys - Leave empty for CPU-only operation
+api_keys:
+  openai: ""  # Not needed for local embeddings
+  anthropic: ""  # Not needed for local embeddings
+
+# Model settings - Using BAAI/bge-large-en-v1.5 for embeddings (compatible with current Transformers version)
+models:
+  embedding: "BAAI/bge-large-en-v1.5"  # 1024-dimensional embeddings, compatible with Transformers
+  llm: ""  # Not needed for retrieval-only research
+
+# Multiple embedding models for comparison (makes experiments rigorous)
+# Run experiments with each model to prove method is model-agnostic
+comparison_models:
+  - name: "bge-small"
+    model: "BAAI/bge-small-en-v1.5"
+    dim: 384
+    description: "Fast, lightweight BGE model"
+  - name: "bge-large"
+    model: "BAAI/bge-large-en-v1.5"
+    dim: 1024
+    description: "High-quality BGE model (current default)"
+  - name: "e5-large"
+    model: "intfloat/multilingual-e5-large-instruct"
+    dim: 1024
+    description: "Latest E5 model with instruction tuning"
+  - name: "miniLM"
+    model: "sentence-transformers/all-MiniLM-L6-v2"
+    dim: 384
+    description: "Very fast, CPU-friendly model"
+  
+# Database settings
+database:
+  type: "chromadb"  # Local, no API
+  path: "./data/database"
+  
+# Experiment settings
+experiment:
+  batch_size: 32  # For bge-large-en-v1.5
+  num_epochs: 10
+  learning_rate: 1e-4
+  retrieval_k: 10
+  fast_mode: false  # Set to true for quick testing
+  max_per_dataset: 10000  # Max memories per dataset
+  max_memories_total: 40000  # Total limit for 4 datasets
+  
+# Hierarchical index settings
+hierarchical:
+  n_levels: 4
+  abstraction_method: "clustering"  # "clustering", "sampling", "averaging"
+  index_type: "flat"  # "flat", "ivf", "hnsw"
+  
+# LSH settings
+lsh:
+  enabled: true
+  n_tables: 10
+  n_bits: 16
+  
+# Bloom filter settings
+bloom:
+  enabled: true
+  capacity: 100000  # Increased for better FPR
+  error_rate: 0.05  # 5% target FPR (optimized from 71.89%)
+  
+# Reranking settings (for improved retrieval relevance)
+reranking:
+  enabled: true
+  rerank_top_k: 50  # Rerank top 50 candidates
+  method: "hybrid"  # "cross_encoder", "bm25", "hybrid"
+  uncertainty_weight: 0.1
+  diversity_weight: 0.05
+  
+# Uncertainty estimation settings
+uncertainty:
+  method: "ensemble"  # "ensemble", "distance", "gmm"
+  n_components: 5  # For GMM method
+  epochs: 10  # For ensemble method
+  batch_size: 32
+  
+# Dataset paths (3 datasets tested)
+datasets:
+  ms_marco: "../../shared_datasets/ms_marco"
+  narrativeqa: "../../shared_datasets/narrativeqa"
+  natural_questions: "../../shared_datasets/natural_questions"
+  persona_chat: "../../shared_datasets/persona_chat"
+  triviaqa: "../../shared_datasets/triviaqa"

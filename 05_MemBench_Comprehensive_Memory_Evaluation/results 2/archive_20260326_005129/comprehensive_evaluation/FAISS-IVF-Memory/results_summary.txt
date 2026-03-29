@@ -1,0 +1,18 @@
+=== FAISS-IVF-Memory — Evaluation Summary ===
+Timestamp: 2026-03-29T01:06:51.814078Z
+Seeds: [42, 123, 456]
+Bootstrap iterations: 1000
+
+--- NaturalQuestions (n_queries=500, n_memories=500) ---
+  MRR:        0.9003 ± 0.0000  95%CI=(0.8862786675699779, 0.9135997684521736)
+  MAP:        0.9003 ± 0.0000
+  P@1  :      0.8640 ± 0.0000  R@1=0.8640  NDCG@1=0.8640
+  P@5  :      0.1888 ± 0.0000  R@5=0.9440  NDCG@5=0.9103
+  P@10 :      0.0950 ± 0.0000  R@10=0.9500  NDCG@10=0.9122
+  P@20 :      0.0476 ± 0.0000  R@20=0.9520  NDCG@20=0.9128
+  Latency:    8.08ms (p95=8.47ms, p99=8.72ms)
+  QPS:        123.7
+  Index size: 0.00 MB
+
+=== Sanity Check Log ===
+WARNING: NaturalQuestions MRR is identical across all seeds ([0.9002921845587362, 0.9002921845587362, 0.9002921845587362]) — check if seeds are applied

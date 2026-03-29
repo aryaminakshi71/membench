@@ -1,0 +1,17 @@
+=================================================================
+PAPER 1: Foundation Model for Blood Cell Analysis
+Evaluation Summary
+=================================================================
+
+Dataset: all_idb  (n=150, classes=3)
+  Accuracy:    1.0000 ± 0.0000  95%CI=[1.0, 1.0]
+  Macro F1:    1.0000 ± 0.0000
+  Macro AUC:   1.0000 ± 0.0000
+
+--- Paper-specific ---
+Linear probe accuracy (all_idb): 1.0
+Stain invariance (acc std across datasets): nan
+  Few-shot K=1: 0.9093
+  Few-shot K=5: 0.9926
+  Few-shot K=10: 0.9972
+  Few-shot K=50: N/A

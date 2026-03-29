@@ -1,0 +1,516 @@
+============================================================
+  PBS JOB: MiCAAAI Paper1 - Foundation Model
+============================================================
+  Job ID        : 614418.bright04
+  Node          : /cm/local/apps/openpbs/var/spool/aux/614418.bright04
+  Working dir   : /mmfs1/scratch/minakshi.arya/LLMResearch
+  Paper dir     : /mmfs1/scratch/minakshi.arya/LLMResearch/08_Foundation_Model
+  Datasets      : idb
+  Start time    : Wed Mar 25 10:09:01 PM CDT 2026
+  Timestamp     : 20260325_220901
+============================================================
+conda ()
+{ 
+    \local cmd="${1-__missing__}";
+    case "$cmd" in 
+        activate | deactivate)
+            __conda_activate "$@"
+        ;;
+        install | update | upgrade | remove | uninstall)
+            __conda_exe "$@" || \return;
+            __conda_reactivate
+        ;;
+        *)
+            __conda_exe "$@"
+        ;;
+    esac
+}
+INFO: Activated shared llm_research venv
+INFO: Python = /mmfs1/scratch/minakshi.arya/LLMResearch/venv/bin/python (Python 3.9.12)
+INFO: Verifying and installing required packages...
+INFO: CUDA_VISIBLE_DEVICES=GPU-ceedd921-5e38-8f2d-114a-aa04b2902328
+INFO: PyTorch 2.5.1+cu121 | CUDA: True
+INFO: GPU: NVIDIA L4 | Mem: 23.7 GB
+
+============================================================
+  PHASE 1: TRAINING - python code/training/train.py
+============================================================
+INFO: Running: python code/training/train.py
+⚠️  Optimizations not available, using standard mode
+Using device: cuda
+
+Loading dataset: idb
+Loaded 207 samples from idb (train)
+Loaded 53 samples from idb (test)
+Train samples: 207, Test samples: 53
+Number of classes: 2
+
+Initializing model...
+Total parameters: 106,585,353
+Trainable parameters: 106,585,353
+Using uniform LR: 1.00e-03
+Using warmup scheduler: 5 warmup epochs
+
+Starting enhanced training for 100 epochs...
+Epoch 1: Train Acc=49.28%, Test Acc=54.72%
+  LR: 4.00e-04
+  → Saved best model (Acc: 54.72%)
+Epoch 2: Train Acc=54.59%, Test Acc=77.36%
+  LR: 6.00e-04
+  → Saved best model (Acc: 77.36%)
+Epoch 3: Train Acc=71.50%, Test Acc=77.36%
+  LR: 8.00e-04
+  → Saved best model (Acc: 77.36%)
+Epoch 4: Train Acc=63.29%, Test Acc=79.25%
+  LR: 1.00e-03
+  → Saved best model (Acc: 79.25%)
+Epoch 5: Train Acc=74.88%, Test Acc=83.02%
+  LR: 1.00e-03
+  → Saved best model (Acc: 83.02%)
+Epoch 6: Train Acc=75.36%, Test Acc=84.91%
+  LR: 1.00e-03
+  → Saved best model (Acc: 84.91%)
+Epoch 7: Train Acc=79.71%, Test Acc=86.79%
+  LR: 9.99e-04
+  → Saved best model (Acc: 86.79%)
+Epoch 8: Train Acc=79.71%, Test Acc=86.79%
+  LR: 9.98e-04
+  → Saved best model (Acc: 86.79%)
+Epoch 9: Train Acc=83.09%, Test Acc=88.68%
+  LR: 9.96e-04
+  → Saved best model (Acc: 88.68%)
+Epoch 10: Train Acc=79.23%, Test Acc=56.60%
+  LR: 9.93e-04
+Epoch 11: Train Acc=71.50%, Test Acc=71.70%
+  LR: 9.90e-04
+Epoch 12: Train Acc=79.71%, Test Acc=77.36%
+  LR: 9.87e-04
+Epoch 13: Train Acc=77.29%, Test Acc=86.79%
+  LR: 9.83e-04
+Epoch 14: Train Acc=83.57%, Test Acc=88.68%
+  LR: 9.78e-04
+  → Saved best model (Acc: 88.68%)
+Epoch 15: Train Acc=85.51%, Test Acc=90.57%
+  LR: 9.73e-04
+  → Saved best model (Acc: 90.57%)
+Epoch 16: Train Acc=78.74%, Test Acc=88.68%
+  LR: 9.67e-04
+Epoch 17: Train Acc=83.09%, Test Acc=90.57%
+  LR: 9.61e-04
+  → Saved best model (Acc: 90.57%)
+Epoch 18: Train Acc=82.61%, Test Acc=81.13%
+  LR: 9.55e-04
+Epoch 19: Train Acc=80.19%, Test Acc=86.79%
+  LR: 9.47e-04
+Epoch 20: Train Acc=82.61%, Test Acc=86.79%
+  LR: 9.40e-04
+Epoch 21: Train Acc=82.13%, Test Acc=88.68%
+  LR: 9.32e-04
+Epoch 22: Train Acc=86.47%, Test Acc=92.45%
+  LR: 9.23e-04
+  → Saved best model (Acc: 92.45%)
+Epoch 23: Train Acc=86.96%, Test Acc=84.91%
+  LR: 9.14e-04
+Epoch 24: Train Acc=75.36%, Test Acc=88.68%
+  LR: 9.05e-04
+Epoch 25: Train Acc=85.99%, Test Acc=88.68%
+  LR: 8.95e-04
+Epoch 26: Train Acc=85.99%, Test Acc=90.57%
+  LR: 8.84e-04
+Epoch 27: Train Acc=83.57%, Test Acc=88.68%
+  LR: 8.74e-04
+Epoch 28: Train Acc=85.51%, Test Acc=84.91%
+  LR: 8.62e-04
+Epoch 29: Train Acc=84.54%, Test Acc=88.68%
+  LR: 8.51e-04
+Epoch 30: Train Acc=80.68%, Test Acc=92.45%
+  LR: 8.39e-04
+  → Saved best model (Acc: 92.45%)
+Epoch 31: Train Acc=80.19%, Test Acc=90.57%
+  LR: 8.26e-04
+Epoch 32: Train Acc=84.06%, Test Acc=90.57%
+  LR: 8.14e-04
+Epoch 33: Train Acc=85.51%, Test Acc=90.57%
+  LR: 8.01e-04
+Epoch 34: Train Acc=85.02%, Test Acc=90.57%
+  LR: 7.87e-04
+Epoch 35: Train Acc=86.47%, Test Acc=90.57%
+  LR: 7.74e-04
+Epoch 36: Train Acc=87.44%, Test Acc=90.57%
+  LR: 7.60e-04
+Epoch 37: Train Acc=86.96%, Test Acc=84.91%
+  LR: 7.45e-04
+Epoch 38: Train Acc=82.61%, Test Acc=88.68%
+  LR: 7.31e-04
+Epoch 39: Train Acc=83.57%, Test Acc=92.45%
+  LR: 7.16e-04
+  → Saved best model (Acc: 92.45%)
+Epoch 40: Train Acc=86.96%, Test Acc=86.79%
+  LR: 7.01e-04
+Epoch 41: Train Acc=86.47%, Test Acc=86.79%
+  LR: 6.86e-04
+Epoch 42: Train Acc=86.96%, Test Acc=86.79%
+  LR: 6.70e-04
+Epoch 43: Train Acc=87.44%, Test Acc=88.68%
+  LR: 6.55e-04
+Epoch 44: Train Acc=79.23%, Test Acc=94.34%
+  LR: 6.39e-04
+  → Saved best model (Acc: 94.34%)
+Epoch 45: Train Acc=86.96%, Test Acc=90.57%
+  LR: 6.23e-04
+Epoch 46: Train Acc=87.44%, Test Acc=90.57%
+  LR: 6.07e-04
+Epoch 47: Train Acc=84.54%, Test Acc=88.68%
+  LR: 5.91e-04
+Epoch 48: Train Acc=86.47%, Test Acc=90.57%
+  LR: 5.75e-04
+Epoch 49: Train Acc=89.86%, Test Acc=92.45%
+  LR: 5.58e-04
+Epoch 50: Train Acc=87.44%, Test Acc=90.57%
+  LR: 5.42e-04
+Epoch 51: Train Acc=87.44%, Test Acc=90.57%
+  LR: 5.25e-04
+Epoch 52: Train Acc=86.96%, Test Acc=94.34%
+  LR: 5.09e-04
+  → Saved best model (Acc: 94.34%)
+Epoch 53: Train Acc=89.37%, Test Acc=90.57%
+  LR: 4.92e-04
+Epoch 54: Train Acc=89.37%, Test Acc=92.45%
+  LR: 4.76e-04
+Epoch 55: Train Acc=85.51%, Test Acc=90.57%
+  LR: 4.59e-04
+Epoch 56: Train Acc=89.86%, Test Acc=86.79%
+  LR: 4.43e-04
+Epoch 57: Train Acc=85.51%, Test Acc=92.45%
+  LR: 4.26e-04
+Epoch 58: Train Acc=89.37%, Test Acc=90.57%
+  LR: 4.10e-04
+Epoch 59: Train Acc=90.34%, Test Acc=92.45%
+  LR: 3.94e-04
+Epoch 60: Train Acc=89.86%, Test Acc=92.45%
+  LR: 3.78e-04
+Epoch 61: Train Acc=88.89%, Test Acc=92.45%
+  LR: 3.62e-04
+Epoch 62: Train Acc=89.37%, Test Acc=92.45%
+  LR: 3.46e-04
+Epoch 63: Train Acc=88.89%, Test Acc=96.23%
+  LR: 3.31e-04
+  → Saved best model (Acc: 96.23%)
+Epoch 64: Train Acc=89.37%, Test Acc=83.02%
+  LR: 3.15e-04
+Epoch 65: Train Acc=85.99%, Test Acc=92.45%
+  LR: 3.00e-04
+Epoch 66: Train Acc=85.51%, Test Acc=94.34%
+  LR: 2.85e-04
+Epoch 67: Train Acc=91.30%, Test Acc=90.57%
+  LR: 2.70e-04
+Epoch 68: Train Acc=90.82%, Test Acc=92.45%
+  LR: 2.56e-04
+Epoch 69: Train Acc=90.34%, Test Acc=92.45%
+  LR: 2.41e-04
+Epoch 70: Train Acc=87.92%, Test Acc=90.57%
+  LR: 2.27e-04
+Epoch 71: Train Acc=88.41%, Test Acc=90.57%
+  LR: 2.14e-04
+Epoch 72: Train Acc=88.89%, Test Acc=92.45%
+  LR: 2.00e-04
+Epoch 73: Train Acc=92.27%, Test Acc=96.23%
+  LR: 1.87e-04
+  → Saved best model (Acc: 96.23%)
+Epoch 74: Train Acc=91.30%, Test Acc=92.45%
+  LR: 1.75e-04
+Epoch 75: Train Acc=86.96%, Test Acc=92.45%
+  LR: 1.62e-04
+Epoch 76: Train Acc=92.27%, Test Acc=92.45%
+  LR: 1.50e-04
+Epoch 77: Train Acc=92.27%, Test Acc=96.23%
+  LR: 1.39e-04
+  → Saved best model (Acc: 96.23%)
+Epoch 78: Train Acc=92.75%, Test Acc=94.34%
+  LR: 1.27e-04
+Epoch 79: Train Acc=90.82%, Test Acc=92.45%
+  LR: 1.17e-04
+Epoch 80: Train Acc=91.30%, Test Acc=94.34%
+  LR: 1.06e-04
+Epoch 81: Train Acc=93.24%, Test Acc=94.34%
+  LR: 9.64e-05
+Epoch 82: Train Acc=92.75%, Test Acc=94.34%
+  LR: 8.69e-05
+Epoch 83: Train Acc=91.30%, Test Acc=92.45%
+  LR: 7.79e-05
+Epoch 84: Train Acc=87.92%, Test Acc=96.23%
+  LR: 6.93e-05
+  → Saved best model (Acc: 96.23%)
+Epoch 85: Train Acc=93.24%, Test Acc=94.34%
+  LR: 6.12e-05
+Epoch 86: Train Acc=88.41%, Test Acc=94.34%
+  LR: 5.36e-05
+Epoch 87: Train Acc=92.75%, Test Acc=94.34%
+  LR: 4.65e-05
+Epoch 88: Train Acc=89.37%, Test Acc=94.34%
+  LR: 3.98e-05
+Epoch 89: Train Acc=91.30%, Test Acc=94.34%
+  LR: 3.37e-05
+Epoch 90: Train Acc=89.86%, Test Acc=94.34%
+  LR: 2.81e-05
+Epoch 91: Train Acc=91.30%, Test Acc=94.34%
+  LR: 2.30e-05
+Epoch 92: Train Acc=93.24%, Test Acc=94.34%
+  LR: 1.84e-05
+Epoch 93: Train Acc=89.37%, Test Acc=94.34%
+  LR: 1.43e-05
+Epoch 94: Train Acc=93.24%, Test Acc=94.34%
+  LR: 1.08e-05
+Epoch 95: Train Acc=92.75%, Test Acc=94.34%
+  LR: 7.81e-06
+Epoch 96: Train Acc=92.27%, Test Acc=94.34%
+  LR: 5.36e-06
+Epoch 97: Train Acc=93.24%, Test Acc=94.34%
+  LR: 3.46e-06
+Epoch 98: Train Acc=93.72%, Test Acc=94.34%
+  LR: 2.09e-06
+Epoch 99: Train Acc=91.30%, Test Acc=94.34%
+  LR: 1.27e-06
+Epoch 100: Train Acc=91.79%, Test Acc=94.34%
+  LR: 1.00e-06
+
+✅ Training complete! Best accuracy: 96.23%
+Total time: 17.2 minutes
+INFO: GPU memory cleared after Phase 1 training
+
+============================================================
+  PHASE 2: COMPREHENSIVE PUBLICATION EVALUATION
+  Datasets: idb
+============================================================
+INFO: Running full publication evaluation...
+2026-03-25 22:26:44,516 [INFO] 08_Foundation_Model_Eval — Paper 1 — Foundation Model evaluation
+2026-03-25 22:26:44,516 [INFO] 08_Foundation_Model_Eval — Datasets: ['idb']
+2026-03-25 22:26:44,516 [INFO] 08_Foundation_Model_Eval — Output dir: /mmfs1/scratch/minakshi.arya/LLMResearch/08_Foundation_Model/results/comprehensive_evaluation
+2026-03-25 22:26:45,140 [INFO] 08_Foundation_Model_Eval — Loaded 'idb': 260 images, 2 classes: ['disease', 'healthy']
+2026-03-25 22:26:45,140 [INFO] 08_Foundation_Model_Eval — 
+============================================================
+Evaluating 'idb' — main model
+============================================================
+2026-03-25 22:26:45,141 [INFO] 08_Foundation_Model_Eval —   Seed=42, Fold=1/5
+2026-03-25 22:26:46,131 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 22:26:46,259 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 22:29:03,005 [INFO] 08_Foundation_Model_Eval —   Seed=42, Fold=2/5
+2026-03-25 22:29:03,902 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 22:29:03,959 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 22:31:19,313 [INFO] 08_Foundation_Model_Eval —   Seed=42, Fold=3/5
+2026-03-25 22:31:20,157 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 22:31:20,219 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 22:33:36,550 [INFO] 08_Foundation_Model_Eval —   Seed=42, Fold=4/5
+2026-03-25 22:33:37,445 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 22:33:37,506 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 22:35:53,854 [INFO] 08_Foundation_Model_Eval —   Seed=42, Fold=5/5
+2026-03-25 22:35:54,673 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 22:35:54,733 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 22:38:10,891 [INFO] 08_Foundation_Model_Eval —   Seed=123, Fold=1/5
+2026-03-25 22:38:11,728 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 22:38:11,789 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 22:40:27,029 [INFO] 08_Foundation_Model_Eval —   Seed=123, Fold=2/5
+2026-03-25 22:40:27,855 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 22:40:27,923 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 22:42:43,677 [INFO] 08_Foundation_Model_Eval —   Seed=123, Fold=3/5
+2026-03-25 22:42:44,523 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 22:42:44,581 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 22:45:00,137 [INFO] 08_Foundation_Model_Eval —   Seed=123, Fold=4/5
+2026-03-25 22:45:00,981 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 22:45:01,035 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 22:47:17,072 [INFO] 08_Foundation_Model_Eval —   Seed=123, Fold=5/5
+2026-03-25 22:47:17,969 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 22:47:18,032 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 22:49:34,278 [INFO] 08_Foundation_Model_Eval —   Seed=456, Fold=1/5
+2026-03-25 22:49:35,171 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 22:49:35,228 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 22:51:50,743 [INFO] 08_Foundation_Model_Eval —   Seed=456, Fold=2/5
+2026-03-25 22:51:51,630 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 22:51:51,685 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 22:54:08,285 [INFO] 08_Foundation_Model_Eval —   Seed=456, Fold=3/5
+2026-03-25 22:54:09,181 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 22:54:09,239 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 22:56:25,118 [INFO] 08_Foundation_Model_Eval —   Seed=456, Fold=4/5
+2026-03-25 22:56:26,013 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 22:56:26,072 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 22:58:41,469 [INFO] 08_Foundation_Model_Eval —   Seed=456, Fold=5/5
+2026-03-25 22:58:42,365 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 22:58:42,423 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 23:00:58,857 [INFO] 08_Foundation_Model_Eval —   idb: acc=0.8423 ± 0.0580
+2026-03-25 23:00:58,857 [INFO] 08_Foundation_Model_Eval — 
+=== Baselines ===
+2026-03-25 23:00:58,857 [INFO] 08_Foundation_Model_Eval —   Baseline 'ResNet50Baseline' on 'idb'
+2026-03-25 23:07:07,340 [INFO] 08_Foundation_Model_Eval —   Baseline 'DenseNet121Baseline' on 'idb'
+2026-03-25 23:14:18,666 [INFO] 08_Foundation_Model_Eval —   Baseline 'EfficientNetB0Baseline' on 'idb'
+2026-03-25 23:20:30,615 [INFO] 08_Foundation_Model_Eval —   Baseline 'SVMBaseline' on 'idb'
+2026-03-25 23:20:50,291 [INFO] 08_Foundation_Model_Eval —   Baseline 'ViTB16Baseline' on 'idb'
+2026-03-25 23:20:51,186 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 23:20:51,341 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 23:32:28,961 [INFO] 08_Foundation_Model_Eval —   Baseline 'BiomedCLIP-equivalent' on 'idb'
+2026-03-25 23:44:09,112 [INFO] 08_Foundation_Model_Eval —   Baseline 'ConvNeXt-T' on 'idb'
+2026-03-25 23:44:09,409 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/convnext_tiny.in12k_ft_in1k)
+2026-03-25 23:44:09,539 [INFO] timm.models._hub — [timm/convnext_tiny.in12k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 23:51:51,949 [INFO] 08_Foundation_Model_Eval —   Baseline 'Swin-T' on 'idb'
+2026-03-25 23:51:52,241 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/swin_tiny_patch4_window7_224.ms_in1k)
+2026-03-25 23:51:52,328 [INFO] timm.models._hub — [timm/swin_tiny_patch4_window7_224.ms_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 23:58:54,205 [INFO] 08_Foundation_Model_Eval — 
+=== Ablations ===
+2026-03-25 23:58:54,205 [INFO] 08_Foundation_Model_Eval —   Ablation 'base_cnn' on 'idb'
+2026-03-26 00:04:47,109 [INFO] 08_Foundation_Model_Eval —   Ablation 'pretrained_imagenet' on 'idb'
+2026-03-26 00:10:55,679 [INFO] 08_Foundation_Model_Eval —   Ablation 'foundation_base' on 'idb'
+2026-03-26 00:10:56,563 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:10:56,715 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:13:08,412 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:13:08,471 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:15:21,075 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:15:21,139 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:17:33,916 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:17:33,977 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:19:46,002 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:19:46,059 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:21:57,871 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:21:57,925 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:24:09,666 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:24:09,724 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:26:21,301 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:26:21,358 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:28:33,058 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:28:33,120 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:30:45,122 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:30:45,176 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:32:57,582 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:32:57,658 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:35:09,265 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:35:09,324 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:37:20,799 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:37:20,856 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:39:32,874 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:39:32,936 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:41:44,451 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:41:44,515 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:43:55,925 [INFO] 08_Foundation_Model_Eval —   Ablation 'plus_multicolorspace' on 'idb'
+2026-03-26 00:43:56,739 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:43:56,797 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:46:12,714 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:46:12,787 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:48:27,590 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:48:27,644 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:50:43,764 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:50:43,821 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:52:59,251 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:52:59,310 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:55:15,102 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:55:15,163 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:57:30,338 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:57:30,398 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:59:46,206 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:59:46,270 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:02:01,534 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:02:01,594 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:04:17,006 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:04:17,061 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:06:33,018 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:06:33,084 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:08:48,861 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:08:48,918 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:11:04,953 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:11:05,013 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:13:20,957 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:13:21,013 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:15:36,416 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:15:36,470 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:17:51,835 [INFO] 08_Foundation_Model_Eval —   Ablation 'full' on 'idb'
+2026-03-26 01:17:52,653 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:17:52,759 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:20:08,232 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:20:08,284 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:22:23,529 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:22:23,610 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:24:39,210 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:24:39,264 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:26:54,722 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:26:54,781 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:29:10,454 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:29:10,515 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:31:25,711 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:31:25,764 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:33:41,675 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:33:41,731 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:35:57,301 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:35:57,401 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:38:13,534 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:38:13,590 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:40:29,719 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:40:29,777 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:42:45,457 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:42:45,520 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:45:01,597 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:45:01,652 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:47:17,468 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:47:17,522 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:49:32,893 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:49:32,956 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:51:48,313 [INFO] 08_Foundation_Model_Eval — 
+=== Paper-specific metrics ===
+2026-03-26 01:51:48,313 [INFO] 08_Foundation_Model_Eval — Cross-domain generalisation skipped: need >=2 datasets
+2026-03-26 01:51:48,313 [INFO] 08_Foundation_Model_Eval —   Few-shot evaluation: shots=[1, 5, 10, 50]
+2026-03-26 01:51:49,132 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:51:49,187 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:51:56,917 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:51:56,981 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:52:04,679 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:52:04,738 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:52:12,489 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:52:12,543 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:52:24,891 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:52:24,945 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:52:37,319 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:52:37,378 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:52:49,796 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:52:49,848 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:53:07,953 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:53:08,013 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:53:26,164 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:53:26,217 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:53:44,424 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:53:44,480 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:54:54,858 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:54:54,920 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:56:05,343 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:56:05,401 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:57:14,901 [INFO] 08_Foundation_Model_Eval —   Linear probe accuracy...
+2026-03-26 01:57:15,701 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:57:15,756 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:57:20,832 [INFO] 08_Foundation_Model_Eval — Statistical comparisons computed for 1 datasets
+2026-03-26 01:57:20,834 [INFO] 08_Foundation_Model_Eval — 
+Results saved to /mmfs1/scratch/minakshi.arya/LLMResearch/08_Foundation_Model/results/comprehensive_evaluation/paper1_foundation_model_results.json
+2026-03-26 01:57:20,957 [INFO] 08_Foundation_Model_Eval — Saved accuracy/F1 bar chart to /mmfs1/scratch/minakshi.arya/LLMResearch/08_Foundation_Model/results/comprehensive_evaluation/figures/accuracy_f1_comparison.png
+2026-03-26 01:57:21,148 [INFO] 08_Foundation_Model_Eval — Saved confusion matrix for idb
+2026-03-26 01:57:21,150 [INFO] 08_Foundation_Model_Eval — Evaluation complete.
+
+============================================================
+SANITY CHECK REPORT: 08_Foundation_Model
+============================================================
+  All checks passed. No issues found.
+
+Result: PASSED
+
+INFO: run_error_analysis already completed — skipping
+INFO: GPU memory cleared after Phase 2 evaluation
+INFO: Archiving results to /mmfs1/scratch/minakshi.arya/LLMResearch/08_Foundation_Model/results/archive_20260325_220901...
+INFO: Archive complete: /mmfs1/scratch/minakshi.arya/LLMResearch/08_Foundation_Model/results/archive_20260325_220901
+============================================================
+  JOB SUMMARY: MiCAAAI Paper1 - Foundation Model
+============================================================
+  Job ID         : 614418.bright04
+  Node           : /cm/local/apps/openpbs/var/spool/aux/614418.bright04
+  End time       : Thu Mar 26 01:57:24 AM CDT 2026
+  Paper dir      : /mmfs1/scratch/minakshi.arya/LLMResearch/08_Foundation_Model
+  Checkpoint dir : /mmfs1/scratch/minakshi.arya/LLMResearch/08_Foundation_Model/checkpoints
+  Results dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/08_Foundation_Model/results
+  Archive dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/08_Foundation_Model/results/archive_20260325_220901
+  Eval datasets  : idb
+  Training exit  : 0
+  Eval exit      : 0
+============================================================
+INFO: Job completed successfully.

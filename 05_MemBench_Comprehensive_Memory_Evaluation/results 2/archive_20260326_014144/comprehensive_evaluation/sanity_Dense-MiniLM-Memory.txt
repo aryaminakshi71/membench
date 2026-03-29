@@ -1,0 +1,3 @@
+SANITY CHECK REPORT: MemBench.Dense-MiniLM-Memory
+Result: PASSED
+

@@ -1,0 +1,34 @@
+TRAINING_STATUS=SUCCESS
+TRAINING_STATUS=SUCCESS
+TRAINING_STATUS=SUCCESS
+TRAINING_STATUS=SUCCESS
+FULL_EVAL_STATUS=SUCCESS
+============================================================
+  JOB SUMMARY: MiCAAAI Paper5 - Multi-Task Framework
+============================================================
+  Job ID         : 614446.bright04
+  Node           : /cm/local/apps/openpbs/var/spool/aux/614446.bright04
+  End time       : Thu Mar 26 01:46:15 AM CDT 2026
+  Paper dir      : /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework
+  Checkpoint dir : /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/checkpoints
+  Results dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/results
+  Archive dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/results/archive_20260326_002338
+  Eval datasets  : idb
+  Training exit  : 0
+  Eval exit      : 0
+============================================================
+FULL_EVAL_STATUS=SUCCESS
+============================================================
+  JOB SUMMARY: MiCAAAI Paper5 - Multi-Task Framework
+============================================================
+  Job ID         : 614447.bright04
+  Node           : /cm/local/apps/openpbs/var/spool/aux/614447.bright04
+  End time       : Thu Mar 26 03:31:19 AM CDT 2026
+  Paper dir      : /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework
+  Checkpoint dir : /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/checkpoints
+  Results dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/results
+  Archive dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/results/archive_20260326_002338
+  Eval datasets  : all_idb
+  Training exit  : 0
+  Eval exit      : 0
+============================================================

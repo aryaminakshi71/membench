@@ -1,0 +1,18 @@
+=== FAISS-Flat-Memory — Evaluation Summary ===
+Timestamp: 2026-03-26T08:25:26.616203Z
+Seeds: [42, 123, 456]
+Bootstrap iterations: 1000
+
+--- MS_MARCO (n_queries=1000, n_memories=1000) ---
+  MRR:        0.8739 ± 0.0000  95%CI=(0.8633881412854025, 0.8839945622790997)
+  MAP:        0.8739 ± 0.0000
+  P@1  :      0.8240 ± 0.0000  R@1=0.8240  NDCG@1=0.8240
+  P@5  :      0.1868 ± 0.0000  R@5=0.9340  NDCG@5=0.8863
+  P@10 :      0.0951 ± 0.0000  R@10=0.9510  NDCG@10=0.8918
+  P@20 :      0.0482 ± 0.0000  R@20=0.9630  NDCG@20=0.8949
+  Latency:    5.22ms (p95=5.32ms, p99=5.39ms)
+  QPS:        191.4
+  Index size: 0.00 MB
+
+=== Sanity Check Log ===
+WARNING: MS_MARCO MRR is identical across all seeds ([0.8739091482137794, 0.8739091482137794, 0.8739091482137794]) — check if seeds are applied

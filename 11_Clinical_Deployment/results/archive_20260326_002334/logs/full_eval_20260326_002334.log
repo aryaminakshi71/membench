@@ -1,0 +1,228 @@
+2026-03-26 00:29:41,563 [INFO] 11_Clinical_Deployment_Eval — Paper 4 — Federated Learning for Clinical Deployment evaluation
+2026-03-26 00:29:41,563 [INFO] 11_Clinical_Deployment_Eval — Datasets: ['all_idb']
+2026-03-26 00:29:42,889 [INFO] 11_Clinical_Deployment_Eval — Loaded 'all_idb': 150 images, 3 classes
+2026-03-26 00:29:42,890 [INFO] 11_Clinical_Deployment_Eval — 
+============================================================
+Evaluating 'all_idb' — centralized model
+============================================================
+2026-03-26 00:29:42,891 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=1/5
+2026-03-26 00:30:55,626 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=2/5
+2026-03-26 00:32:02,075 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=3/5
+2026-03-26 00:33:08,199 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=4/5
+2026-03-26 00:34:14,423 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=5/5
+2026-03-26 00:35:20,840 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=1/5
+2026-03-26 00:36:26,693 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=2/5
+2026-03-26 00:37:32,265 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=3/5
+2026-03-26 00:38:39,238 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=4/5
+2026-03-26 00:39:45,279 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=5/5
+2026-03-26 00:40:50,655 [INFO] 11_Clinical_Deployment_Eval —   Seed=456, Fold=1/5
+2026-03-26 00:41:55,829 [INFO] 11_Clinical_Deployment_Eval —   Seed=456, Fold=2/5
+2026-03-26 00:43:02,977 [INFO] 11_Clinical_Deployment_Eval —   Seed=456, Fold=3/5
+2026-03-26 00:44:09,229 [INFO] 11_Clinical_Deployment_Eval —   Seed=456, Fold=4/5
+2026-03-26 00:45:14,606 [INFO] 11_Clinical_Deployment_Eval —   Seed=456, Fold=5/5
+2026-03-26 00:46:20,790 [INFO] 11_Clinical_Deployment_Eval —   all_idb: acc=1.0000 ± 0.0000
+2026-03-26 00:46:20,790 [INFO] 11_Clinical_Deployment_Eval — 
+=== Baselines ===
+2026-03-26 01:32:16,810 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 01:32:16,973 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:51:25,338 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/convnext_tiny.in12k_ft_in1k)
+2026-03-26 01:51:25,490 [INFO] timm.models._hub — [timm/convnext_tiny.in12k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 02:08:56,456 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/swin_tiny_patch4_window7_224.ms_in1k)
+2026-03-26 02:08:56,558 [INFO] timm.models._hub — [timm/swin_tiny_patch4_window7_224.ms_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 02:25:15,451 [INFO] 11_Clinical_Deployment_Eval — 
+=== Ablations ===
+2026-03-26 02:25:15,452 [INFO] 11_Clinical_Deployment_Eval —   Ablation 'fedavg_only'
+2026-03-26 02:25:31,863 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.4333, inst_var=0.0150
+2026-03-26 02:25:45,389 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.4000, inst_var=0.0250
+2026-03-26 02:25:58,886 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.3667, inst_var=0.0250
+2026-03-26 02:26:13,165 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3667, inst_var=0.0100
+2026-03-26 02:26:26,644 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.3333, inst_var=0.0150
+2026-03-26 02:26:40,232 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.2667, inst_var=0.0100
+2026-03-26 02:26:54,892 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3667, inst_var=0.0650
+2026-03-26 02:27:08,860 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.4000, inst_var=0.0650
+2026-03-26 02:27:22,092 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.4000, inst_var=0.0650
+2026-03-26 02:27:36,119 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3333, inst_var=0.1350
+2026-03-26 02:27:49,407 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.3333, inst_var=0.1350
+2026-03-26 02:28:02,576 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.3333, inst_var=0.1350
+2026-03-26 02:28:17,998 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.5333, inst_var=0.0250
+2026-03-26 02:28:31,102 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.5667, inst_var=0.0350
+2026-03-26 02:28:44,352 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.5000, inst_var=0.0350
+2026-03-26 02:28:59,718 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.5333, inst_var=0.0500
+2026-03-26 02:29:13,082 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.4000, inst_var=0.0400
+2026-03-26 02:29:26,999 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.3333, inst_var=0.0150
+2026-03-26 02:29:41,553 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.0333, inst_var=0.0100
+2026-03-26 02:29:55,056 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.1667, inst_var=0.0400
+2026-03-26 02:30:08,840 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.3333, inst_var=0.0350
+2026-03-26 02:30:22,840 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.4000, inst_var=0.0350
+2026-03-26 02:30:36,261 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.4333, inst_var=0.0350
+2026-03-26 02:30:49,579 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.4667, inst_var=0.0150
+2026-03-26 02:31:03,306 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3333, inst_var=0.0100
+2026-03-26 02:31:16,636 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.3000, inst_var=0.0100
+2026-03-26 02:31:30,286 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.4000, inst_var=0.0100
+2026-03-26 02:31:44,145 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.5000, inst_var=0.1150
+2026-03-26 02:31:57,391 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.5333, inst_var=0.1150
+2026-03-26 02:32:10,701 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.4667, inst_var=0.1150
+2026-03-26 02:32:24,726 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.1000, inst_var=0.0100
+2026-03-26 02:32:38,296 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.0333, inst_var=0.0100
+2026-03-26 02:32:52,031 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.0333, inst_var=0.0400
+2026-03-26 02:33:05,723 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3000, inst_var=0.0150
+2026-03-26 02:33:19,196 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.4000, inst_var=0.0100
+2026-03-26 02:33:32,443 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.4000, inst_var=0.0150
+2026-03-26 02:33:46,329 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.2333, inst_var=0.0350
+2026-03-26 02:33:59,538 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.2000, inst_var=0.0500
+2026-03-26 02:34:13,157 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.2000, inst_var=0.0150
+2026-03-26 02:34:26,953 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.0333, inst_var=0.0000
+2026-03-26 02:34:40,297 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.2333, inst_var=0.0150
+2026-03-26 02:34:53,493 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.3000, inst_var=0.0150
+2026-03-26 02:35:08,655 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3333, inst_var=0.0350
+2026-03-26 02:35:21,818 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.3333, inst_var=0.0350
+2026-03-26 02:35:36,252 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.3667, inst_var=0.0250
+2026-03-26 02:35:36,260 [INFO] 11_Clinical_Deployment_Eval —   Ablation 'adversarial_only'
+2026-03-26 02:51:58,297 [INFO] 11_Clinical_Deployment_Eval —   Ablation 'fedavg_plus_adversarial'
+2026-03-26 02:52:12,060 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3667, inst_var=0.0350
+2026-03-26 02:52:25,293 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.3667, inst_var=0.0500
+2026-03-26 02:52:39,305 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.4000, inst_var=0.0150
+2026-03-26 02:52:54,704 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.5333, inst_var=0.0150
+2026-03-26 02:53:08,277 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.5667, inst_var=0.0150
+2026-03-26 02:53:24,385 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.6000, inst_var=0.0150
+2026-03-26 02:53:39,723 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3333, inst_var=0.0650
+2026-03-26 02:53:53,138 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.3000, inst_var=0.0650
+2026-03-26 02:54:06,936 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.3333, inst_var=0.0650
+2026-03-26 02:54:20,753 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.2667, inst_var=0.0900
+2026-03-26 02:54:34,078 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.5000, inst_var=0.0350
+2026-03-26 02:54:47,204 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.5333, inst_var=0.0150
+2026-03-26 02:55:00,889 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.5333, inst_var=0.0350
+2026-03-26 02:55:14,200 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.5667, inst_var=0.0100
+2026-03-26 02:55:27,395 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.6333, inst_var=0.0650
+2026-03-26 02:55:42,245 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.5667, inst_var=0.0350
+2026-03-26 02:55:55,242 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.6333, inst_var=0.0400
+2026-03-26 02:56:08,378 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.6667, inst_var=0.0350
+2026-03-26 02:56:22,274 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3333, inst_var=0.0400
+2026-03-26 02:56:35,716 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.3333, inst_var=0.0400
+2026-03-26 02:56:50,644 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.3333, inst_var=0.0400
+2026-03-26 02:57:05,466 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.5333, inst_var=0.0400
+2026-03-26 02:57:19,327 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.5333, inst_var=0.0400
+2026-03-26 02:57:33,315 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.5333, inst_var=0.0650
+2026-03-26 02:57:47,109 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3667, inst_var=0.0650
+2026-03-26 02:58:01,716 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.4667, inst_var=0.0350
+2026-03-26 02:58:15,059 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.4333, inst_var=0.0100
+2026-03-26 02:58:28,988 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.4000, inst_var=0.1150
+2026-03-26 02:58:42,252 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.4000, inst_var=0.1000
+2026-03-26 02:58:55,460 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.4333, inst_var=0.1100
+2026-03-26 02:59:10,881 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.2667, inst_var=0.0350
+2026-03-26 02:59:24,255 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.1333, inst_var=0.0350
+2026-03-26 02:59:39,392 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.1333, inst_var=0.0350
+2026-03-26 02:59:54,503 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3667, inst_var=0.0100
+2026-03-26 03:00:07,713 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.3667, inst_var=0.0100
+2026-03-26 03:00:20,850 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.4333, inst_var=0.0150
+2026-03-26 03:00:35,490 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3333, inst_var=0.0350
+2026-03-26 03:00:48,746 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.3000, inst_var=0.1400
+2026-03-26 03:01:02,261 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.3667, inst_var=0.0750
+2026-03-26 03:01:17,465 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.5000, inst_var=0.0250
+2026-03-26 03:01:30,576 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.6000, inst_var=0.0350
+2026-03-26 03:01:43,686 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.5000, inst_var=0.0100
+2026-03-26 03:01:58,791 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3333, inst_var=0.0350
+2026-03-26 03:02:12,089 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.3333, inst_var=0.0350
+2026-03-26 03:02:26,267 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.3333, inst_var=0.0350
+2026-03-26 03:02:26,275 [INFO] 11_Clinical_Deployment_Eval —   Ablation 'full'
+2026-03-26 03:02:40,948 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3333, inst_var=0.0400
+2026-03-26 03:02:55,097 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.3000, inst_var=0.0350
+2026-03-26 03:03:10,671 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.3667, inst_var=0.0250
+2026-03-26 03:03:25,284 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.2000, inst_var=0.0100
+2026-03-26 03:03:38,738 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.2333, inst_var=0.0150
+2026-03-26 03:03:54,111 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.2333, inst_var=0.0150
+2026-03-26 03:04:08,374 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3000, inst_var=0.0400
+2026-03-26 03:04:21,638 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.3667, inst_var=0.0650
+2026-03-26 03:04:34,953 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.3333, inst_var=0.0900
+2026-03-26 03:04:49,328 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3333, inst_var=0.0650
+2026-03-26 03:05:02,427 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.3000, inst_var=0.0650
+2026-03-26 03:05:15,950 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.3000, inst_var=0.0650
+2026-03-26 03:05:31,051 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.0667, inst_var=0.0100
+2026-03-26 03:05:45,090 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.0667, inst_var=0.0100
+2026-03-26 03:05:58,444 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.1667, inst_var=0.0400
+2026-03-26 03:06:13,312 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3000, inst_var=0.0400
+2026-03-26 03:06:26,650 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.3000, inst_var=0.0400
+2026-03-26 03:06:40,805 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.3000, inst_var=0.0400
+2026-03-26 03:06:55,427 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.2667, inst_var=0.0100
+2026-03-26 03:07:08,822 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.3667, inst_var=0.0100
+2026-03-26 03:07:23,458 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.4333, inst_var=0.0350
+2026-03-26 03:07:38,245 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.4333, inst_var=0.0400
+2026-03-26 03:07:51,751 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.5000, inst_var=0.0400
+2026-03-26 03:08:05,317 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.4667, inst_var=0.0650
+2026-03-26 03:08:20,891 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.2000, inst_var=0.0850
+2026-03-26 03:08:34,102 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.1667, inst_var=0.0400
+2026-03-26 03:08:47,236 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.2333, inst_var=0.0250
+2026-03-26 03:09:01,759 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3000, inst_var=0.0400
+2026-03-26 03:09:15,015 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.3000, inst_var=0.0400
+2026-03-26 03:09:28,361 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.3333, inst_var=0.0650
+2026-03-26 03:09:42,987 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3333, inst_var=0.0350
+2026-03-26 03:09:56,468 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.3333, inst_var=0.0350
+2026-03-26 03:10:12,344 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.3333, inst_var=0.0350
+2026-03-26 03:10:26,045 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.6000, inst_var=0.0600
+2026-03-26 03:10:39,577 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.7000, inst_var=0.0650
+2026-03-26 03:10:52,587 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.7667, inst_var=0.0350
+2026-03-26 03:11:06,264 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.5333, inst_var=0.0650
+2026-03-26 03:11:19,533 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.6333, inst_var=0.0650
+2026-03-26 03:11:32,707 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.6333, inst_var=0.0650
+2026-03-26 03:11:46,463 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.3667, inst_var=0.0350
+2026-03-26 03:12:00,130 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.3667, inst_var=0.0350
+2026-03-26 03:12:13,411 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.3667, inst_var=0.0400
+2026-03-26 03:12:27,312 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/3: acc=0.4000, inst_var=0.0850
+2026-03-26 03:12:40,419 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/3: acc=0.5000, inst_var=0.0650
+2026-03-26 03:12:53,607 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/3: acc=0.6000, inst_var=0.0350
+2026-03-26 03:12:53,615 [INFO] 11_Clinical_Deployment_Eval — 
+=== Paper-specific metrics ===
+2026-03-26 03:13:53,158 [INFO] 11_Clinical_Deployment_Eval —   Federated mode: fedavg
+2026-03-26 03:14:07,082 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 1/10: acc=0.3667, inst_var=0.0350
+2026-03-26 03:14:20,777 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 2/10: acc=0.3333, inst_var=0.0150
+2026-03-26 03:14:34,801 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 3/10: acc=0.3333, inst_var=0.0400
+2026-03-26 03:14:48,782 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 4/10: acc=0.3667, inst_var=0.0400
+2026-03-26 03:15:01,992 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 5/10: acc=0.4000, inst_var=0.0150
+2026-03-26 03:15:15,325 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 6/10: acc=0.4667, inst_var=0.0100
+2026-03-26 03:15:28,665 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 7/10: acc=0.4667, inst_var=0.0600
+2026-03-26 03:15:42,392 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 8/10: acc=0.5333, inst_var=0.0500
+2026-03-26 03:15:55,592 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 9/10: acc=0.5333, inst_var=0.0500
+2026-03-26 03:16:09,158 [INFO] 11_Clinical_Deployment_Eval —     [fedavg] Round 10/10: acc=0.5333, inst_var=0.0350
+2026-03-26 03:16:09,166 [INFO] 11_Clinical_Deployment_Eval —   Federated mode: fedprox
+2026-03-26 03:16:23,766 [INFO] 11_Clinical_Deployment_Eval —     [fedprox] Round 1/10: acc=0.0333, inst_var=0.0000
+2026-03-26 03:16:37,510 [INFO] 11_Clinical_Deployment_Eval —     [fedprox] Round 2/10: acc=0.0667, inst_var=0.0100
+2026-03-26 03:16:51,356 [INFO] 11_Clinical_Deployment_Eval —     [fedprox] Round 3/10: acc=0.0333, inst_var=0.0150
+2026-03-26 03:17:05,398 [INFO] 11_Clinical_Deployment_Eval —     [fedprox] Round 4/10: acc=0.1333, inst_var=0.0350
+2026-03-26 03:17:19,115 [INFO] 11_Clinical_Deployment_Eval —     [fedprox] Round 5/10: acc=0.2333, inst_var=0.0400
+2026-03-26 03:17:33,699 [INFO] 11_Clinical_Deployment_Eval —     [fedprox] Round 6/10: acc=0.3667, inst_var=0.0350
+2026-03-26 03:17:47,355 [INFO] 11_Clinical_Deployment_Eval —     [fedprox] Round 7/10: acc=0.4333, inst_var=0.0350
+2026-03-26 03:18:01,147 [INFO] 11_Clinical_Deployment_Eval —     [fedprox] Round 8/10: acc=0.4667, inst_var=0.0350
+2026-03-26 03:18:15,796 [INFO] 11_Clinical_Deployment_Eval —     [fedprox] Round 9/10: acc=0.5333, inst_var=0.0350
+2026-03-26 03:18:30,704 [INFO] 11_Clinical_Deployment_Eval —     [fedprox] Round 10/10: acc=0.5333, inst_var=0.0350
+2026-03-26 03:18:30,708 [INFO] 11_Clinical_Deployment_Eval —   Federated mode: scaffold
+2026-03-26 03:18:45,401 [INFO] 11_Clinical_Deployment_Eval —     [scaffold] Round 1/10: acc=0.6667, inst_var=0.0250
+2026-03-26 03:18:58,873 [INFO] 11_Clinical_Deployment_Eval —     [scaffold] Round 2/10: acc=0.6333, inst_var=0.0350
+2026-03-26 03:19:12,391 [INFO] 11_Clinical_Deployment_Eval —     [scaffold] Round 3/10: acc=0.6333, inst_var=0.0350
+2026-03-26 03:19:26,524 [INFO] 11_Clinical_Deployment_Eval —     [scaffold] Round 4/10: acc=0.6000, inst_var=0.0350
+2026-03-26 03:19:40,274 [INFO] 11_Clinical_Deployment_Eval —     [scaffold] Round 5/10: acc=0.6000, inst_var=0.0150
+2026-03-26 03:19:54,755 [INFO] 11_Clinical_Deployment_Eval —     [scaffold] Round 6/10: acc=0.6667, inst_var=0.0350
+2026-03-26 03:20:08,233 [INFO] 11_Clinical_Deployment_Eval —     [scaffold] Round 7/10: acc=0.6667, inst_var=0.0100
+2026-03-26 03:20:22,327 [INFO] 11_Clinical_Deployment_Eval —     [scaffold] Round 8/10: acc=0.7000, inst_var=0.0250
+2026-03-26 03:20:35,697 [INFO] 11_Clinical_Deployment_Eval —     [scaffold] Round 9/10: acc=0.7000, inst_var=0.0250
+2026-03-26 03:20:48,984 [INFO] 11_Clinical_Deployment_Eval —     [scaffold] Round 10/10: acc=0.7000, inst_var=0.0150
+2026-03-26 03:20:48,993 [INFO] 11_Clinical_Deployment_Eval —   Robustness metrics (FGSM)...
+2026-03-26 03:21:55,021 [INFO] 11_Clinical_Deployment_Eval —   Uncertainty and calibration metrics...
+2026-03-26 03:21:56,810 [WARNING] SanityChecker — [WARN][11_Clinical_Deployment] all_idb.accuracy=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+2026-03-26 03:21:56,811 [WARNING] SanityChecker — [WARN][11_Clinical_Deployment] all_idb.macro_f1=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+2026-03-26 03:21:56,853 [INFO] 11_Clinical_Deployment_Eval — Statistical comparisons computed for 1 datasets
+2026-03-26 03:21:56,859 [INFO] 11_Clinical_Deployment_Eval — 
+Results saved to /mmfs1/scratch/minakshi.arya/LLMResearch/11_Clinical_Deployment/results/comprehensive_evaluation/paper4_clinical_deployment_results.json
+2026-03-26 03:21:57,016 [INFO] 11_Clinical_Deployment_Eval — Saved accuracy/F1 bar chart to /mmfs1/scratch/minakshi.arya/LLMResearch/11_Clinical_Deployment/results/comprehensive_evaluation/figures/accuracy_f1_comparison.png
+2026-03-26 03:21:57,233 [INFO] 11_Clinical_Deployment_Eval — Saved confusion matrix for all_idb
+2026-03-26 03:21:57,239 [INFO] 11_Clinical_Deployment_Eval — Evaluation complete.
+
+============================================================
+SANITY CHECK REPORT: 11_Clinical_Deployment
+============================================================
+
+[WARNINGS] 2 warning(s):
+  [WARN][11_Clinical_Deployment] all_idb.accuracy=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+  [WARN][11_Clinical_Deployment] all_idb.macro_f1=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+
+Result: PASSED
+

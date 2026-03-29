@@ -1,0 +1,143 @@
+\relax 
+\citation{brown2020language,raffel2023exploring}
+\citation{mem0,amem,zep2023}
+\citation{lewis2020retrieval}
+\citation{thakur2021beir}
+\citation{wang2018glue}
+\citation{hendrycks2021measuring}
+\citation{ma2023follow}
+\citation{manning2008introduction}
+\citation{jarvelin2002cumulated}
+\citation{manning2008introduction,jarvelin2002cumulated}
+\citation{mattson2020mlperf}
+\citation{dean2007mapreduce}
+\citation{harman1993overview}
+\citation{bajaj2018ms}
+\citation{izacard2022few}
+\citation{bajaj2018ms}
+\citation{kovcisar2021narrative}
+\citation{joshi2017triviaqa}
+\citation{kwiatkowski2019naturalquestions}
+\citation{zhang2018personalizing}
+\citation{zhang2018personalizing}
+\citation{wang2018glue}
+\citation{wang2019superglue}
+\citation{hendrycks2021measuring}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work and Literature Review}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}LLM Evaluation Benchmarks}{1}{}\protected@file@percent }
+\citation{thakur2021beir}
+\citation{ma2023follow}
+\citation{locomo}
+\citation{mem0,amem}
+\citation{manning2008introduction}
+\citation{manning2008introduction}
+\citation{jarvelin2002cumulated}
+\citation{harman1993overview}
+\citation{mattson2020mlperf}
+\citation{johnson2019billion}
+\citation{aumuller2020ann}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}RAG and Retrieval Evaluation}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}Memory System Evaluation}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-D}}Information Retrieval Metrics}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-E}}System Evaluation Frameworks}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-F}}Embedding and Vector Search Evaluation}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-G}}Our Contribution}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-H}}Gap Analysis}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {III}Methodology}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Problem Formulation}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Architecture}{2}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces MemBench Evaluation Framework: Eight-stage pipeline showing memory input $\rightarrow $ embedding $\rightarrow $ storage $\rightarrow $ four parallel evaluation dimensions (retrieval quality, quality, efficiency, scalability) $\rightarrow $ comprehensive benchmark report covering 12 capability dimensions.}}{3}{}\protected@file@percent }
+\newlabel{fig:membench_flow}{{1}{3}{}{figure.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}Evaluation Metrics}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-D}}Evaluation Algorithm}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces MemBench Evaluation Algorithm}}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Datasets}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {V}Experimental Setup}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Environment and Configuration}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Evaluation Framework Architecture}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-B}1}Retrieval Quality Metrics}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-B}2}Efficiency Metrics}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-B}3}Scalability Metrics}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {V-B}4}Robustness Metrics}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Baseline Comparison Methods}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}Experimental Parameters}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Results and Analysis}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Experimental Results}{4}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces MemBench Evaluation Results -- Average Across All 5 Datasets}}{4}{}\protected@file@percent }
+\newlabel{tab:results}{{I}{4}{}{table.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces MemBench Retrieval Performance: Average MRR, NDCG@10, and Latency across six memory systems averaged over 5 datasets (MS MARCO, NarrativeQA, NaturalQuestions, TriviaQA, PersonaChat).}}{4}{}\protected@file@percent }
+\newlabel{fig:retrieval_perf}{{2}{4}{}{figure.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Scalability Analysis: QPS vs. Memory Size for FAISS-IVF-Memory.}}{4}{}\protected@file@percent }
+\newlabel{fig:scalability}{{3}{4}{}{figure.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Per-Dataset Results}{5}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces MS MARCO Results (Passage Ranking)}}{5}{}\protected@file@percent }
+\newlabel{tab:msmarco}{{II}{5}{}{table.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces NarrativeQA Results (Narrative Understanding)}}{5}{}\protected@file@percent }
+\newlabel{tab:narrativeqa}{{III}{5}{}{table.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces NaturalQuestions Results (Factual QA)}}{5}{}\protected@file@percent }
+\newlabel{tab:naturalquestions}{{IV}{5}{}{table.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces TriviaQA Results (Trivia QA)}}{5}{}\protected@file@percent }
+\newlabel{tab:triviaqa}{{V}{5}{}{table.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces PersonaChat Results (Conversational Memory)}}{5}{}\protected@file@percent }
+\newlabel{tab:personachat}{{VI}{5}{}{table.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Ablation Study}{5}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces Scalability Analysis: QPS vs. Memory Size}}{5}{}\protected@file@percent }
+\newlabel{tab:ablation}{{VII}{5}{}{table.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Scalability Analysis: QPS vs. Memory Size for Dense-MiniLM-Memory and FAISS-IVF-Memory on NaturalQuestions.}}{5}{}\protected@file@percent }
+\newlabel{fig:ablation}{{4}{5}{}{figure.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-D}}Baseline Comparison}{5}{}\protected@file@percent }
+\citation{thakur2021beir}
+\citation{bajaj2018ms}
+\citation{wang2018glue}
+\@writefile{lot}{\contentsline {table}{\numberline {VIII}{\ignorespaces Baseline Comparison -- Average Across All 5 Datasets}}{6}{}\protected@file@percent }
+\newlabel{tab:baseline}{{VIII}{6}{}{table.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Baseline Comparison: Six memory systems averaged across all five datasets.}}{6}{}\protected@file@percent }
+\newlabel{fig:baseline}{{5}{6}{}{figure.5}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {IX}{\ignorespaces Scalability Analysis: QPS vs. Memory Size (Average Across All Runs)}}{6}{}\protected@file@percent }
+\newlabel{tab:scalability}{{IX}{6}{}{table.9}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {X}{\ignorespaces MemBench Evaluation Dimensions}}{6}{}\protected@file@percent }
+\newlabel{tab:capabilities}{{X}{6}{}{table.10}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces MemBench Capability Dimensions}}{6}{}\protected@file@percent }
+\newlabel{fig:capability_dimensions}{{6}{6}{}{figure.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-E}}Comparison with Existing Evaluation Frameworks}{6}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {XI}{\ignorespaces Evaluation Framework Comparison}}{6}{}\protected@file@percent }
+\newlabel{tab:eval_comparison}{{XI}{6}{}{table.11}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Discussion}{6}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-A}}Implications}{6}{}\protected@file@percent }
+\citation{manning2008introduction}
+\citation{mattson2020mlperf}
+\citation{hendrycks2021measuring,johnson2019billion,malkov2018efficient,zhang2018personalizing,kwiatkowski2019naturalquestions,ma2023follow,amem,zep2023,dean2007mapreduce}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-B}}Key Findings}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VII-C}}Limitations and Future Work}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VIII}Conclusion}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{Summary for Practitioners}{7}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{Use Cases}{7}{}\protected@file@percent }
+\bibcite{mem0}{1}
+\bibcite{amem}{2}
+\bibcite{hendrycks2021measuring}{3}
+\bibcite{ma2023follow}{4}
+\bibcite{locomo}{5}
+\bibcite{wang2018glue}{6}
+\bibcite{wang2019superglue}{7}
+\bibcite{thakur2021beir}{8}
+\bibcite{manning2008introduction}{9}
+\bibcite{jarvelin2002cumulated}{10}
+\bibcite{harman1993overview}{11}
+\bibcite{mattson2020mlperf}{12}
+\bibcite{johnson2019billion}{13}
+\bibcite{aumuller2020ann}{14}
+\bibcite{bajaj2018ms}{15}
+\bibcite{joshi2017triviaqa}{16}
+\bibcite{kovcisar2021narrative}{17}
+\bibcite{kwiatkowski2019naturalquestions}{18}
+\bibcite{zhang2018personalizing}{19}
+\bibcite{lewis2020retrieval}{20}
+\bibcite{izacard2022few}{21}
+\bibcite{malkov2018efficient}{22}
+\bibcite{raffel2023exploring}{23}
+\bibcite{brown2020language}{24}
+\bibcite{dean2007mapreduce}{25}
+\bibcite{zep2023}{26}
+\@writefile{toc}{\contentsline {section}{References}{8}{}\protected@file@percent }
+\gdef \@abspage@last{8}

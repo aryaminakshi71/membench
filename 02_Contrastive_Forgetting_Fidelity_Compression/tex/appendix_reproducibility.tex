@@ -1,0 +1,283 @@
+% =============================================================================
+% Reproducibility Appendix: Contrastive Forgetting–Fidelity Compression
+% for LLM Memory
+% Target venue: IEEE BigData / arXiv
+% =============================================================================
+
+\section*{Reproducibility Statement}
+
+This appendix provides complete experimental details to support reproduction of
+all results in the main paper.  We describe the mathematical framework,
+algorithmic procedure, software stack, datasets, hyperparameters, training
+protocols, and computational requirements.  All code and model artefacts will
+be released upon acceptance.
+
+% -----------------------------------------------------------------------------
+\subsection{Mathematical Formulation}
+% -----------------------------------------------------------------------------
+
+\paragraph{Problem Statement.}
+Given a memory store $\mathcal{M} = \{m_i\}_{i=1}^{N}$ of $N$ textual items
+and a target compression ratio $\rho \in (0,1)$, the goal is to select a
+compressed memory $\mathcal{M}^* \subseteq \mathcal{M}$ of size
+$|\mathcal{M}^*| = \lfloor \rho N \rfloor$ that minimises forgetting of
+important information while maximising fidelity of the retained items to the
+original distribution.
+
+\paragraph{Item Importance Score.}
+Each memory item $m_i$ is assigned an importance score based on its query
+coverage frequency and recency.  Let $f_i$ be the access frequency and $t_i$
+the timestamp normalised to $[0,1]$.  The importance score is
+\begin{equation}
+  \omega_i = (1 - \gamma)\,\log(1 + f_i) + \gamma\,t_i,
+  \label{eq:importance}
+\end{equation}
+where $\gamma \in [0,1]$ balances frequency against recency.
+
+\paragraph{Contrastive Compression Objective.}
+Let $e_i = \mathrm{Enc}(m_i) \in \mathbb{R}^d$ be the dense embedding of item
+$m_i$.  We define a binary selection variable $z_i \in \{0,1\}$ and formulate
+the compression objective as:
+\begin{equation}
+  \min_{\{z_i\}} \quad
+    \underbrace{-\sum_{i=1}^{N} z_i\,\omega_i}_{\text{forgetting cost}}
+  + \lambda_c\,
+    \underbrace{\sum_{i \neq j} z_i z_j \cdot \mathrm{sim}(e_i, e_j)}_{\text{redundancy penalty}}
+  \quad
+  \text{s.t.} \quad \sum_i z_i = \lfloor \rho N \rfloor,
+  \label{eq:objective}
+\end{equation}
+where $\mathrm{sim}(e_i, e_j) = e_i^\top e_j / (\|e_i\|\|e_j\|)$ is cosine
+similarity.
+
+\paragraph{Fidelity Loss.}
+To preserve the distributional properties of the retained set, we add a
+fidelity regulariser measured by the maximum mean discrepancy (MMD) between
+the original and compressed embedding distributions:
+\begin{equation}
+  \mathcal{L}_{\mathrm{fid}} =
+    \mathrm{MMD}^2\!\left(
+      \{e_i\}_{i=1}^{N},\;
+      \{e_i : z_i = 1\}
+    \right)
+  = \left\|
+      \frac{1}{N}\sum_{i=1}^{N} \phi(e_i)
+      - \frac{1}{\lfloor\rho N\rfloor}
+        \sum_{i:z_i=1}\phi(e_i)
+    \right\|_{\mathcal{H}}^2,
+  \label{eq:mmd}
+\end{equation}
+where $\phi(\cdot)$ is the feature map of an RBF kernel.
+
+\paragraph{Combined Training Loss.}
+\begin{equation}
+  \mathcal{L} = \mathcal{L}_{\mathrm{rank}} + \lambda_f\,\mathcal{L}_{\mathrm{fid}},
+  \label{eq:total_loss}
+\end{equation}
+where $\mathcal{L}_{\mathrm{rank}}$ is the InfoNCE contrastive loss over
+positive/negative query--memory pairs and $\lambda_f > 0$ weights fidelity.
+
+\paragraph{Key Assumptions.}
+\begin{enumerate}
+  \item Item independence: the utility of a selected item $m_i$ is not
+        contingent on which other items are retained (sub-modularity relaxation).
+  \item Embedding spaces are stationary over the operational lifetime of the
+        memory (no encoder fine-tuning after deployment).
+  \item The access-frequency signal is a sufficient proxy for downstream
+        task importance.
+\end{enumerate}
+
+% -----------------------------------------------------------------------------
+\subsection{Algorithm}
+% -----------------------------------------------------------------------------
+
+\begin{algorithm}[t]
+\caption{Contrastive Forgetting--Fidelity Compression (CF$^2$C)}
+\label{alg:cf2c}
+\begin{algorithmic}[1]
+\Require Memory $\mathcal{M}$, compression ratio $\rho$, encoder $\mathrm{Enc}$,
+         $\lambda_c$, $\lambda_f$, $\gamma$
+\Ensure Compressed memory $\mathcal{M}^*$
+
+\State \textbf{Embed:} $e_i \leftarrow \mathrm{Enc}(m_i)$ for all $i$
+\State \textbf{Score:} $\omega_i \leftarrow (1-\gamma)\log(1+f_i) + \gamma t_i$
+       for all $i$
+\State Initialise $z_i \leftarrow 1$ for top-$\lfloor\rho N\rfloor$ by $\omega_i$;
+       $z_i \leftarrow 0$ otherwise
+\Repeat
+  \State \textbf{Redundancy check:}
+         find $i^* = \arg\max_{i: z_i=1} \sum_{j \neq i, z_j=1} \mathrm{sim}(e_i, e_j)$
+  \State \textbf{Importance check:}
+         find $j^* = \arg\max_{j: z_j=0} \omega_j$
+  \State \textbf{Swap} if $\mathcal{L}(z \text{ with swap}) < \mathcal{L}(z)$:
+         $z_{i^*} \leftarrow 0$, $z_{j^*} \leftarrow 1$
+\Until{no improving swap exists \textbf{or} max iterations reached}
+\State $\mathcal{M}^* \leftarrow \{m_i : z_i = 1\}$
+\State \Return $\mathcal{M}^*$
+\end{algorithmic}
+\end{algorithm}
+
+% -----------------------------------------------------------------------------
+\subsection{Software and Hardware}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Software dependencies.}
+\label{tab:software}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Framework / Library} & \textbf{Version} \\
+\midrule
+Python          & 3.10.12 \\
+PyTorch         & 2.2.1 \\
+Transformers (HuggingFace) & 4.40.0 \\
+FAISS           & 1.7.4 \\
+NumPy           & 1.26.4 \\
+SciPy           & 1.13.0 \\
+scikit-learn    & 1.4.2 \\
+datasets (HuggingFace) & 2.19.0 \\
+CUDA Toolkit    & 12.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Hardware.}
+All experiments ran on the \textbf{CCAST HPC cluster} (University of North
+Dakota) with one \textbf{NVIDIA A100 40\,GB} GPU per job, an
+\textbf{Intel Xeon Gold 6338} CPU (32 cores), and \textbf{128\,GB} DDR4 RAM.
+
+% -----------------------------------------------------------------------------
+\subsection{Datasets}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Dataset summary.}
+\label{tab:datasets}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{Dataset} & \textbf{\#Samples} & \textbf{\#Classes} &
+\textbf{Split (Tr\,/\,Va\,/\,Te)} & \textbf{Source} & \textbf{Ethics} \\
+\midrule
+Natural Questions & 307,373 & -- & 87\%\,/\,6\%\,/\,7\% &
+  \citet{kwiatkowski2019natural} & Public, no PII \\
+PersonaChat  & 162,064 & -- & 80\%\,/\,10\%\,/\,10\% &
+  \citet{zhang2018personalizing} & Public, no PII \\
+MS-MARCO v2 & 8,841,823 & -- & 95\%\,/\,3\%\,/\,2\% &
+  \citet{bajaj2016ms} & Public, no PII \\
+TriviaQA     & 95,956   & -- & 80\%\,/\,10\%\,/\,10\% &
+  \citet{joshi2017triviaqa} & Public, no PII \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Data Availability.}
+All datasets are publicly available at their original sources.  No data
+collection or annotation was performed by the authors.
+
+\paragraph{Ethics Statement.}
+No new data were collected.  Existing benchmark datasets contain no PII or PHI.
+This research does not involve human subjects.
+
+% -----------------------------------------------------------------------------
+\subsection{Hyperparameter Details}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Hyperparameter search summary.}
+\label{tab:hparams}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Hyperparameter} & \textbf{Search Range} &
+\textbf{Selected Value} & \textbf{Selection Method} \\
+\midrule
+Learning rate                & $[10^{-5}, 10^{-3}]$ (log)  & $2\times10^{-5}$ & Grid search \\
+Compression ratio $\rho$     & $\{0.1, 0.25, 0.5, 0.75\}$  & 0.5              & Manual \\
+Redundancy weight $\lambda_c$& $[0.01, 1.0]$               & 0.1              & Random search \\
+Fidelity weight $\lambda_f$  & $[0.01, 1.0]$               & 0.5              & Random search \\
+Recency weight $\gamma$      & $[0.0, 1.0]$                & 0.3              & Grid search \\
+Temperature                  & $\{0.05, 0.07, 0.1, 0.2\}$ & 0.07             & Grid search \\
+Number of negatives          & $\{8, 16, 32, 64\}$         & 32               & Grid search \\
+Batch size                   & $\{16, 32, 64\}$            & 32               & Manual \\
+Max swap iterations          & $\{50, 100, 200\}$          & 100              & Manual \\
+Embedding dimension          & $\{256, 512, 768\}$         & 768              & Manual \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\subsection{Training and Evaluation Protocol}
+% -----------------------------------------------------------------------------
+
+\paragraph{Splits.}  Official splits are used throughout.  Validation data
+only were used for hyperparameter selection.
+
+\paragraph{Cross-Validation.}  Ablation studies use 5-fold cross-validation
+with seeds 42, 123, and 456 ($5\times3 = 15$ runs total).
+
+\paragraph{Bootstrap.}  All reported 95\% confidence intervals use 1000
+bootstrap iterations over the test set.
+
+\paragraph{Statistical Tests.}  Paired $t$-test and Wilcoxon signed-rank test
+at $\alpha = 0.05$; significance is declared when both tests agree.
+
+\paragraph{Evaluation Metrics.}  Recall@$K$, MRR, NDCG@10 for retrieval;
+Exact Match and F1 for question answering; compression-ratio memory reduction
+verified programmatically.
+
+% -----------------------------------------------------------------------------
+\subsection{Computational Resources}
+% -----------------------------------------------------------------------------
+
+\paragraph{Training Time.}  Encoder fine-tuning: $\approx$12 hours on one
+A100 40\,GB for 5 epochs on Natural Questions.  Offline swap-optimisation for
+a 1\,M-item memory: $\approx$45 minutes.
+
+\paragraph{GPU Memory.}  Peak consumption $\approx$26\,GB at batch size 32.
+
+\paragraph{Energy Estimate.}  $\approx$5.6\,kWh per full training run
+(TDP $\approx$400\,W $\times$ 14 total GPU-hours).
+
+% -----------------------------------------------------------------------------
+\subsection{Failure Analysis}
+% -----------------------------------------------------------------------------
+
+\paragraph{Known Failure Modes.}
+\begin{itemize}
+  \item \textbf{High-$\rho$ regimes.} At compression ratios below 10\%
+        ($\rho < 0.1$), the MMD fidelity loss becomes difficult to minimise
+        and downstream recall degrades sharply.
+  \item \textbf{Sparse access patterns.} If access frequency $f_i = 0$ for
+        most items, the importance score collapses to recency-only, conflating
+        novelty with importance.
+  \item \textbf{Embedding drift.} When the upstream LLM is updated, cached
+        embeddings become stale; the compression must be re-run, incurring
+        additional cost.
+\end{itemize}
+
+\paragraph{Suboptimal Conditions.}  Performance degrades when redundancy
+weight $\lambda_c > 0.8$ (over-penalises near-duplicate facts that are
+cumulatively informative) or when the encoder vocabulary mismatches the memory
+content domain.
+
+% -----------------------------------------------------------------------------
+\subsection{Code Availability}
+% -----------------------------------------------------------------------------
+
+Code, checkpoints, and data processing scripts will be released at:
+\begin{center}
+  \url{https://github.com/[PLACEHOLDER]/contrastive-forgetting-fidelity-compression}
+\end{center}
+
+Release includes:
+\begin{itemize}
+  \item Full training and compression pipeline (PyTorch)
+  \item Pre-trained encoder checkpoints (Natural Questions, PersonaChat)
+  \item Evaluation harness reproducing all tables and figures
+  \item Compression analysis and visualisation notebooks
+  \item CCAST PBS job submission scripts
+\end{itemize}

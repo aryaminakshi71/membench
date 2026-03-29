@@ -1,0 +1,90 @@
+# hyperparameters.yaml
+# Paper: LLM-04 — Privacy-Preserving Cross-Modal Memory
+# Paper-specific extras: opacus (differential privacy), Pillow (image modality).
+# All hyperparameters documented with value, search range, selection method, and description.
+
+embedding:
+  embedding_dim:
+    value: 768
+    range_searched: [256, 512, 768, 1024]
+    selection_method: "grid_search"
+    description: "Shared cross-modal embedding dimension mapping text and image features into a common space."
+
+hierarchy:
+  n_hierarchy_levels:
+    value: 3
+    range_searched: [2, 3, 4]
+    selection_method: "grid_search"
+    description: "Hierarchy depth for cross-modal retrieval; each level aggregates both modalities."
+
+lsh:
+  lsh_n_functions:
+    value: 16
+    range_searched: [4, 8, 16, 32]
+    selection_method: "grid_search"
+    description: "Hash functions for cross-modal locality-sensitive hashing with privacy noise injection."
+  lsh_n_tables:
+    value: 8
+    range_searched: [2, 4, 8, 16]
+    selection_method: "grid_search"
+    description: "LSH table count; tuned jointly with differential privacy noise to maintain recall."
+
+training:
+  batch_size:
+    value: 32
+    range_searched: [8, 16, 32, 64]
+    selection_method: "grid_search"
+    description: "Per-sample gradient clipping in opacus requires smaller batches for memory efficiency."
+
+memory:
+  max_memories:
+    value: 50000
+    range_searched: [10000, 50000, 100000]
+    selection_method: "manual"
+    description: "Cross-modal memory bank limit; constrained by per-sample privacy accounting overhead."
+
+retrieval:
+  k_values:
+    value: [1, 5, 10, 20, 50]
+    range_searched: [1, 100]
+    selection_method: "manual"
+    description: "k values for cross-modal Recall@k under differential privacy guarantees."
+
+privacy:
+  dp_max_grad_norm:
+    value: 1.0
+    range_searched: [0.1, 0.5, 1.0, 5.0]
+    selection_method: "grid_search"
+    description: "Per-sample gradient clipping norm for differential privacy (opacus parameter)."
+  dp_noise_multiplier:
+    value: 1.1
+    range_searched: [0.5, 1.0, 1.1, 1.5, 2.0]
+    selection_method: "grid_search"
+    description: "Gaussian noise multiplier applied to clipped gradients; controls epsilon-delta privacy budget."
+  dp_target_epsilon:
+    value: 8.0
+    range_searched: [1.0, 4.0, 8.0, 16.0]
+    selection_method: "manual"
+    description: "Target differential privacy epsilon; smaller values give stronger privacy at accuracy cost."
+  dp_target_delta:
+    value: 1.0e-5
+    range_searched: [1.0e-6, 1.0e-5, 1.0e-4]
+    selection_method: "default"
+    description: "Differential privacy delta; set to 1/N where N is dataset size as per standard practice."
+
+reproducibility:
+  seeds:
+    value: [42, 123, 456, 789, 1024]
+    range_searched: null
+    selection_method: "manual"
+    description: "Random seeds for both model initialisation and privacy noise generation."
+  n_bootstrap:
+    value: 1000
+    range_searched: [100, 500, 1000, 5000]
+    selection_method: "manual"
+    description: "Bootstrap iterations for privacy-utility tradeoff confidence intervals."
+  n_folds:
+    value: 5
+    range_searched: [3, 5, 10]
+    selection_method: "manual"
+    description: "Cross-validation folds; privacy budget is renewed independently per fold."

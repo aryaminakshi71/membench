@@ -1,0 +1,28 @@
+2026-03-25 22:50:40,784 [WARNING] 10_Generative_Augmentation_Eval — pytorch-fid not installed — FID score will be skipped.
+2026-03-25 22:50:41,273 [INFO] 10_Generative_Augmentation_Eval — Paper 3 — Generative Augmentation evaluation
+2026-03-25 22:50:41,273 [INFO] 10_Generative_Augmentation_Eval — Datasets: ['all_idb']
+2026-03-25 22:50:42,323 [INFO] 10_Generative_Augmentation_Eval — Loaded 'all_idb': 150 images, 3 classes: ['L1', 'L2', 'L3']
+2026-03-25 22:50:42,323 [INFO] 10_Generative_Augmentation_Eval — 
+============================================================
+Evaluating 'all_idb' — generative augmentation model
+============================================================
+2026-03-25 22:50:42,324 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=1/5
+2026-03-25 22:51:45,660 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=2/5
+2026-03-25 22:52:46,991 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=3/5
+2026-03-25 22:53:48,200 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=4/5
+2026-03-25 22:54:53,379 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=5/5
+2026-03-25 22:55:58,593 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=1/5
+2026-03-25 22:56:59,776 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=2/5
+2026-03-25 22:58:06,493 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=3/5
+2026-03-25 22:59:12,385 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=4/5
+2026-03-25 23:00:19,430 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=5/5
+2026-03-25 23:01:24,323 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=1/5
+2026-03-25 23:02:29,979 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=2/5
+2026-03-25 23:03:36,325 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=3/5
+2026-03-25 23:04:42,545 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=4/5
+2026-03-25 23:05:44,996 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=5/5
+2026-03-25 23:06:47,540 [INFO] 10_Generative_Augmentation_Eval —   all_idb: acc=1.0000 ± 0.0000
+2026-03-25 23:06:47,540 [INFO] 10_Generative_Augmentation_Eval — 
+=== Baselines ===
+2026-03-25 23:48:03,170 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 23:48:03,321 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.

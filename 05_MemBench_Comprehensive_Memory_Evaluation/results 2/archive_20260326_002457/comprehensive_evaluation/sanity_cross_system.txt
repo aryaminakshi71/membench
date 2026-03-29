@@ -1,0 +1,3 @@
+SANITY CHECK REPORT: MemBench.CrossSystem
+Result: PASSED
+

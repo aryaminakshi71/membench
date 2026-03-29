@@ -1,0 +1,97 @@
+2026-03-25 22:17:11,835 [WARNING] 10_Generative_Augmentation_Eval — pytorch-fid not installed — FID score will be skipped.
+2026-03-25 22:17:12,172 [INFO] 10_Generative_Augmentation_Eval — Paper 3 — Generative Augmentation evaluation
+2026-03-25 22:17:12,172 [INFO] 10_Generative_Augmentation_Eval — Datasets: ['bmc']
+2026-03-25 22:17:13,207 [INFO] 10_Generative_Augmentation_Eval — Loaded 'bmc': 7000 images, 1 classes: ['bone_marrow_cell_dataset']
+2026-03-25 22:17:13,208 [INFO] 10_Generative_Augmentation_Eval — 
+============================================================
+Evaluating 'bmc' — generative augmentation model
+============================================================
+2026-03-25 22:17:13,209 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=1/5
+2026-03-25 22:26:42,049 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-25 22:26:42,050 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-25 22:26:42,051 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=2/5
+2026-03-25 22:35:57,416 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-25 22:35:57,417 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-25 22:35:57,418 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=3/5
+2026-03-25 22:45:14,181 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-25 22:45:14,182 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-25 22:45:14,182 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=4/5
+2026-03-25 22:54:30,121 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-25 22:54:30,122 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-25 22:54:30,122 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=5/5
+2026-03-25 23:03:45,594 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-25 23:03:45,595 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-25 23:03:45,596 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=1/5
+2026-03-25 23:13:02,077 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-25 23:13:02,078 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-25 23:13:02,078 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=2/5
+2026-03-25 23:22:17,808 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-25 23:22:17,809 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-25 23:22:17,810 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=3/5
+2026-03-25 23:31:32,372 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-25 23:31:32,373 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-25 23:31:32,373 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=4/5
+2026-03-25 23:40:47,346 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-25 23:40:47,347 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-25 23:40:47,347 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=5/5
+2026-03-25 23:50:02,745 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-25 23:50:02,745 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-25 23:50:02,747 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=1/5
+2026-03-25 23:59:18,852 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-25 23:59:18,852 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-25 23:59:18,853 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=2/5
+2026-03-26 00:08:32,958 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 00:08:32,959 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 00:08:32,959 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=3/5
+2026-03-26 00:17:45,930 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 00:17:45,931 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 00:17:45,932 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=4/5
+2026-03-26 00:26:56,495 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 00:26:56,496 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 00:26:56,497 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=5/5
+2026-03-26 00:36:05,658 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 00:36:05,659 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 00:36:05,697 [INFO] 10_Generative_Augmentation_Eval —   bmc: acc=1.0000 ± 0.0000
+2026-03-26 00:36:05,697 [INFO] 10_Generative_Augmentation_Eval — 
+=== Baselines ===
+2026-03-26 04:56:26,351 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 04:56:26,548 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 09:35:28,273 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/convnext_tiny.in12k_ft_in1k)
+2026-03-26 09:35:28,371 [INFO] timm.models._hub — [timm/convnext_tiny.in12k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 12:42:59,062 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/swin_tiny_patch4_window7_224.ms_in1k)
+2026-03-26 12:42:59,212 [INFO] timm.models._hub — [timm/swin_tiny_patch4_window7_224.ms_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 15:09:05,581 [ERROR] 10_Generative_Augmentation_Eval — SVM/bmc: The number of classes has to be greater than one; got 1 class
+2026-03-26 15:09:05,582 [INFO] 10_Generative_Augmentation_Eval — 
+=== Ablations ===
+2026-03-26 15:09:05,582 [INFO] 10_Generative_Augmentation_Eval —   Ablation 'no_augmentation' on 'bmc'
+2026-03-26 16:44:00,100 [INFO] 10_Generative_Augmentation_Eval —   Ablation 'traditional_augmentation' on 'bmc'
+2026-03-26 18:48:25,118 [INFO] 10_Generative_Augmentation_Eval —   Ablation 'generative_augmentation' on 'bmc'
+2026-03-26 21:03:47,578 [INFO] 10_Generative_Augmentation_Eval —   Ablation 'combined' on 'bmc'
+2026-03-26 23:19:14,123 [INFO] 10_Generative_Augmentation_Eval — 
+=== Paper-specific metrics ===
+2026-03-26 23:19:14,125 [INFO] 10_Generative_Augmentation_Eval —   Computing Inception Score...
+2026-03-26 23:19:16,538 [WARNING] 10_Generative_Augmentation_Eval — pytorch-fid not available — FID set to NaN.
+2026-03-26 23:50:00,315 [INFO] 10_Generative_Augmentation_Eval —   Data efficiency curve: fractions=[0.1, 0.25, 0.5, 1.0]
+2026-03-26 23:51:41,814 [INFO] 10_Generative_Augmentation_Eval —     frac=10%: no_aug=1.0000, gen_aug=1.0000
+2026-03-26 23:55:38,833 [INFO] 10_Generative_Augmentation_Eval —     frac=25%: no_aug=1.0000, gen_aug=1.0000
+2026-03-27 00:03:24,334 [INFO] 10_Generative_Augmentation_Eval —     frac=50%: no_aug=1.0000, gen_aug=1.0000
+2026-03-27 00:11:09,775 [INFO] 10_Generative_Augmentation_Eval —     frac=100%: no_aug=1.0000, gen_aug=1.0000
+2026-03-27 00:11:09,777 [WARNING] SanityChecker — [WARN][10_Generative_Augmentation] bmc.accuracy=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+2026-03-27 00:11:09,777 [WARNING] SanityChecker — [WARN][10_Generative_Augmentation] bmc.macro_f1=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+2026-03-27 00:11:09,815 [INFO] 10_Generative_Augmentation_Eval — Statistical comparisons computed for 1 datasets
+2026-03-27 00:11:09,824 [INFO] 10_Generative_Augmentation_Eval — 
+Results saved to /mmfs1/scratch/minakshi.arya/LLMResearch/10_Generative_Augmentation/results/comprehensive_evaluation/paper3_generative_augmentation_results.json
+2026-03-27 00:11:09,965 [INFO] 10_Generative_Augmentation_Eval — Saved accuracy/F1 bar chart to /mmfs1/scratch/minakshi.arya/LLMResearch/10_Generative_Augmentation/results/comprehensive_evaluation/figures/accuracy_f1_comparison.png
+2026-03-27 00:11:10,148 [INFO] 10_Generative_Augmentation_Eval — Saved confusion matrix for bmc
+2026-03-27 00:11:10,152 [INFO] 10_Generative_Augmentation_Eval — Evaluation complete.
+
+============================================================
+SANITY CHECK REPORT: 10_Generative_Augmentation
+============================================================
+
+[WARNINGS] 2 warning(s):
+  [WARN][10_Generative_Augmentation] bmc.accuracy=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+  [WARN][10_Generative_Augmentation] bmc.macro_f1=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+
+Result: PASSED
+

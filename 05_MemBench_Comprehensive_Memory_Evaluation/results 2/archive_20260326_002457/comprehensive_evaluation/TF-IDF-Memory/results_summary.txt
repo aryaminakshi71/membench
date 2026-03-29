@@ -1,0 +1,18 @@
+=== TF-IDF-Memory — Evaluation Summary ===
+Timestamp: 2026-03-26T08:25:21.180984Z
+Seeds: [42, 123, 456]
+Bootstrap iterations: 1000
+
+--- MS_MARCO (n_queries=1000, n_memories=1000) ---
+  MRR:        0.7631 ± 0.0000  95%CI=(0.749638349604023, 0.7759509654635675)
+  MAP:        0.7631 ± 0.0000
+  P@1  :      0.6950 ± 0.0000  R@1=0.6950  NDCG@1=0.6950
+  P@5  :      0.1702 ± 0.0000  R@5=0.8510  NDCG@5=0.7808
+  P@10 :      0.0874 ± 0.0000  R@10=0.8740  NDCG@10=0.7883
+  P@20 :      0.0451 ± 0.0000  R@20=0.9020  NDCG@20=0.7952
+  Latency:    1.54ms (p95=1.57ms, p99=1.59ms)
+  QPS:        648.9
+  Index size: 0.00 MB
+
+=== Sanity Check Log ===
+WARNING: MS_MARCO MRR is identical across all seeds ([0.7631092000798021, 0.7631092000798021, 0.7631092000798021]) — check if seeds are applied

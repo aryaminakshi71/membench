@@ -1,0 +1,3 @@
+Sanity check PASSED
+
+WARNING: NaturalQuestions MRR is identical across all seeds ([0.9141984084078006, 0.9141984084078006, 0.9141984084078006]) — check if seeds are applied

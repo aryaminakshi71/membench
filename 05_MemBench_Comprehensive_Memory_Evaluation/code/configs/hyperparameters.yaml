@@ -1,0 +1,67 @@
+# hyperparameters.yaml
+# Paper: LLM-05 — MemBench: Comprehensive Memory Evaluation
+# All hyperparameters documented with value, search range, selection method, and description.
+
+embedding:
+  embedding_dim:
+    value: 768
+    range_searched: [256, 512, 768, 1024]
+    selection_method: "grid_search"
+    description: "Embedding dimension used across all baseline memory systems evaluated in the benchmark."
+
+hierarchy:
+  n_hierarchy_levels:
+    value: 3
+    range_searched: [2, 3, 4, 5]
+    selection_method: "grid_search"
+    description: "Hierarchy levels for hierarchical baselines evaluated within MemBench."
+
+lsh:
+  lsh_n_functions:
+    value: 8
+    range_searched: [4, 8, 16, 32]
+    selection_method: "grid_search"
+    description: "Hash functions per table for LSH-based baseline systems in the benchmark suite."
+  lsh_n_tables:
+    value: 4
+    range_searched: [2, 4, 8]
+    selection_method: "grid_search"
+    description: "Number of LSH tables across evaluated retrieval baselines."
+
+training:
+  batch_size:
+    value: 64
+    range_searched: [16, 32, 64, 128]
+    selection_method: "grid_search"
+    description: "Batch size for any fine-tuning steps performed during baseline evaluation."
+
+memory:
+  max_memories:
+    value: 100000
+    range_searched: [1000, 10000, 100000, 1000000]
+    selection_method: "manual"
+    description: "Memory bank sizes swept across benchmark tasks to test scalability."
+
+retrieval:
+  k_values:
+    value: [1, 5, 10, 20, 50, 100]
+    range_searched: [1, 100]
+    selection_method: "manual"
+    description: "Extended k list used for comprehensive Recall@k, Precision@k, and MRR evaluation."
+
+reproducibility:
+  seeds:
+    value: [42, 123, 456, 789, 1024]
+    range_searched: null
+    selection_method: "manual"
+    description: "Fixed seeds ensuring all benchmark baselines are evaluated under identical conditions."
+  n_bootstrap:
+    value: 1000
+    range_searched: [100, 500, 1000, 5000]
+    selection_method: "manual"
+    description: "Bootstrap samples for statistical significance tests across benchmark metrics."
+  n_folds:
+    value: 5
+    range_searched: [3, 5, 10]
+    selection_method: "manual"
+    description: "Cross-validation folds for estimating variance of benchmark scores across data splits."

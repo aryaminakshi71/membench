@@ -1,0 +1,362 @@
+{
+  "paper": "11_Clinical_Deployment",
+  "model": "RobustClinicalModel_FederatedLearning",
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "n_folds": 5,
+  "n_institutions": 5,
+  "n_fed_rounds": 10,
+  "fgsm_epsilon": 0.00784313725490196,
+  "datasets": {
+    "idb": {
+      "n_samples": 260,
+      "n_classes": 2,
+      "class_names": [
+        "disease",
+        "healthy"
+      ],
+      "accuracy": {
+        "mean": 0.9333333333333332,
+        "std": 0.026148818018424537
+      },
+      "balanced_accuracy": {
+        "mean": 0.9363130934532735,
+        "std": 0.025185095547201157
+      },
+      "macro_f1": {
+        "mean": 0.933104328340578,
+        "std": 0.02613492272584046
+      },
+      "macro_auc_roc": {
+        "mean": 0.9859784393517527,
+        "std": 0.010840154024843719
+      },
+      "cohen_kappa": {
+        "mean": 0.8665424585471221,
+        "std": 0.05202997542037938
+      },
+      "mcc": {
+        "mean": 0.8702490370011062,
+        "std": 0.050910496641698416
+      },
+      "ece": {
+        "mean": 0.07223520671996551,
+        "std": 0.01745760393402853
+      },
+      "accuracy_ci95": [
+        0.9205128205128205,
+        0.946153846153846
+      ],
+      "aggregate_confusion_matrix": [
+        [
+          386,
+          40
+        ],
+        [
+          12,
+          342
+        ]
+      ],
+      "sanity_issues": []
+    }
+  },
+  "baselines": {
+    "ResNet50Baseline": {
+      "idb": {
+        "accuracy": {
+          "mean": 0.9320512820512818,
+          "std": 0.019695245507355404
+        }
+      }
+    },
+    "DenseNet121Baseline": {
+      "idb": {
+        "accuracy": {
+          "mean": 0.9384615384615383,
+          "std": 0.025512498387349213
+        }
+      }
+    },
+    "EfficientNetB0Baseline": {
+      "idb": {
+        "accuracy": {
+          "mean": 0.9358974358974358,
+          "std": 0.03487556540701395
+        }
+      }
+    },
+    "ViTB16Baseline": {
+      "idb": {
+        "accuracy": {
+          "mean": 0.9320512820512818,
+          "std": 0.028839030459492283
+        }
+      }
+    },
+    "ConvNeXt-T": {
+      "idb": {
+        "accuracy": {
+          "mean": 0.9307692307692308,
+          "std": 0.03352999187338979
+        }
+      }
+    },
+    "Swin-T": {
+      "idb": {
+        "accuracy": {
+          "mean": 0.935897435897436,
+          "std": 0.018130943107347364
+        }
+      }
+    },
+    "SVMBaseline": {
+      "idb": {
+        "accuracy": {
+          "mean": 0.7217948717948718,
+          "std": 0.059529162903814874
+        }
+      }
+    }
+  },
+  "ablations": {
+    "fedavg_only": {
+      "idb": {
+        "accuracy": {
+          "mean": 0.5166666666666666,
+          "std": 0.06656797428588292
+        }
+      }
+    },
+    "adversarial_only": {
+      "idb": {
+        "accuracy": {
+          "mean": 0.9307692307692308,
+          "std": 0.027912232124458005
+        }
+      }
+    },
+    "fedavg_plus_adversarial": {
+      "idb": {
+        "accuracy": {
+          "mean": 0.5346153846153847,
+          "std": 0.09321138835535145
+        }
+      }
+    },
+    "full": {
+      "idb": {
+        "accuracy": {
+          "mean": 0.5051282051282051,
+          "std": 0.07413760151179978
+        }
+      }
+    }
+  },
+  "paper_specific": {
+    "federated_learning": {
+      "centralized_upper_bound": {
+        "accuracy": 0.9423076923076923,
+        "note": "Upper bound: all data centralized"
+      },
+      "fedavg": {
+        "mode": "fedavg",
+        "final_accuracy": 0.6923076923076923,
+        "round_accuracies": [
+          0.4807692307692308,
+          0.4807692307692308,
+          0.5192307692307693,
+          0.6153846153846154,
+          0.6538461538461539,
+          0.6538461538461539,
+          0.6923076923076923,
+          0.6538461538461539,
+          0.7115384615384616,
+          0.6923076923076923
+        ],
+        "convergence_round": 7,
+        "per_institution_accuracy_final": [
+          0.75,
+          0.625,
+          0.75,
+          0.5,
+          0.5
+        ],
+        "per_institution_variance": 0.0125,
+        "n_institutions": 5,
+        "n_rounds": 10,
+        "performance_gap_vs_centralized": 0.25
+      },
+      "fedprox": {
+        "mode": "fedprox",
+        "final_accuracy": 0.75,
+        "round_accuracies": [
+          0.4423076923076923,
+          0.5576923076923077,
+          0.6346153846153846,
+          0.6538461538461539,
+          0.7115384615384616,
+          0.7115384615384616,
+          0.7115384615384616,
+          0.7115384615384616,
+          0.7307692307692307,
+          0.75
+        ],
+        "convergence_round": 9,
+        "per_institution_accuracy_final": [
+          0.625,
+          0.5,
+          0.625,
+          0.625,
+          0.625
+        ],
+        "per_institution_variance": 0.0024999999999999996,
+        "n_institutions": 5,
+        "n_rounds": 10,
+        "performance_gap_vs_centralized": 0.1923076923076923
+      },
+      "scaffold": {
+        "mode": "scaffold",
+        "final_accuracy": 0.6538461538461539,
+        "round_accuracies": [
+          0.5769230769230769,
+          0.5,
+          0.46153846153846156,
+          0.4230769230769231,
+          0.4807692307692308,
+          0.5,
+          0.5576923076923077,
+          0.5769230769230769,
+          0.6153846153846154,
+          0.6538461538461539
+        ],
+        "convergence_round": 10,
+        "per_institution_accuracy_final": [
+          0.5,
+          0.375,
+          0.625,
+          0.5,
+          0.25
+        ],
+        "per_institution_variance": 0.01625,
+        "n_institutions": 5,
+        "n_rounds": 10,
+        "performance_gap_vs_centralized": 0.28846153846153844
+      }
+    },
+    "robustness": {
+      "idb": {
+        "epsilon": 0.00784313725490196,
+        "clean_accuracy": 0.8846153846153846,
+        "adversarial_accuracy": 0.8269230769230769,
+        "robustness_gap": 0.05769230769230771,
+        "n_samples": 52
+      }
+    },
+    "calibration_uncertainty": {
+      "idb": {
+        "ece_clean": 0.06478580909046847,
+        "mce_clean": 0.3558751344680786,
+        "ece_adversarial": 0.11717197005278791,
+        "mce_adversarial": 0.5995405713717143,
+        "uncertainty_accuracy_correlation": -0.15377418080008345,
+        "note": "Negative correlation expected: higher uncertainty -> lower accuracy"
+      }
+    }
+  },
+  "sanity": {
+    "passed": true,
+    "errors": [],
+    "warnings": []
+  },
+  "statistical_comparisons": {
+    "idb": {
+      "ResNet50Baseline": {
+        "paired_t_p": 0.8358098661744515,
+        "paired_t_significant": "False",
+        "wilcoxon_p": 0.7170185746915014,
+        "wilcoxon_significant": "False",
+        "cohens_d": 0.05451971318213807,
+        "main_mean": 0.9333333333333332,
+        "baseline_mean": 0.9320512820512818,
+        "main_better": true,
+        "bonferroni_p": 1.0,
+        "significant_bonferroni": false
+      },
+      "DenseNet121Baseline": {
+        "paired_t_p": 0.262041365481034,
+        "paired_t_significant": "False",
+        "wilcoxon_p": 0.15137243842764733,
+        "wilcoxon_significant": "False",
+        "cohens_d": -0.30175637441072034,
+        "main_mean": 0.9333333333333332,
+        "baseline_mean": 0.9384615384615383,
+        "main_better": false,
+        "bonferroni_p": 1.0,
+        "significant_bonferroni": false
+      },
+      "EfficientNetB0Baseline": {
+        "paired_t_p": 0.7366964048340625,
+        "paired_t_significant": "False",
+        "wilcoxon_p": 0.6053360010864423,
+        "wilcoxon_significant": "False",
+        "cohens_d": -0.08856148824812739,
+        "main_mean": 0.9333333333333332,
+        "baseline_mean": 0.9358974358974358,
+        "main_better": false,
+        "bonferroni_p": 1.0,
+        "significant_bonferroni": false
+      },
+      "ViTB16Baseline": {
+        "paired_t_p": 0.7512984958350026,
+        "paired_t_significant": "False",
+        "wilcoxon_p": 0.5950764956239487,
+        "wilcoxon_significant": "False",
+        "cohens_d": 0.08345761821829671,
+        "main_mean": 0.9333333333333332,
+        "baseline_mean": 0.9320512820512818,
+        "main_better": true,
+        "bonferroni_p": 1.0,
+        "significant_bonferroni": false
+      },
+      "ConvNeXt-T": {
+        "paired_t_p": 0.6533976653313032,
+        "paired_t_significant": "False",
+        "wilcoxon_p": 0.6014592328887226,
+        "wilcoxon_significant": "False",
+        "cohens_d": 0.11846977500445012,
+        "main_mean": 0.9333333333333332,
+        "baseline_mean": 0.9307692307692308,
+        "main_better": true,
+        "bonferroni_p": 1.0,
+        "significant_bonferroni": false
+      },
+      "Swin-T": {
+        "paired_t_p": 0.5456505573172172,
+        "paired_t_significant": "False",
+        "wilcoxon_p": 0.17006696145390476,
+        "wilcoxon_significant": "False",
+        "cohens_d": -0.1599086487240988,
+        "main_mean": 0.9333333333333332,
+        "baseline_mean": 0.935897435897436,
+        "main_better": false,
+        "bonferroni_p": 1.0,
+        "significant_bonferroni": false
+      },
+      "SVMBaseline": {
+        "paired_t_p": 1.047731377811169e-09,
+        "paired_t_significant": "True",
+        "wilcoxon_p": 6.103515625e-05,
+        "wilcoxon_significant": "True",
+        "cohens_d": 3.6666666603111104,
+        "main_mean": 0.9333333333333332,
+        "baseline_mean": 0.7217948717948718,
+        "main_better": true,
+        "bonferroni_p": 7.334119644678184e-09,
+        "significant_bonferroni": true
+      }
+    }
+  }
+}

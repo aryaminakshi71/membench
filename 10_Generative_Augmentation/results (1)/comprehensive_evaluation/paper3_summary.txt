@@ -1,0 +1,12 @@
+=================================================================
+PAPER 3: Generative Augmentation for Blood Cell Classification
+=================================================================
+
+Dataset: bmc
+  Accuracy:  1.0000 ± 0.0000  95%CI=[1.0, 1.0]
+  Macro F1:  1.0000 ± 0.0000
+
+--- Paper-specific ---
+  IS: 1.0531352639198304 ± 0.002880967219765596
+  FID: nan
+  Classification gain (bmc): 0.0000

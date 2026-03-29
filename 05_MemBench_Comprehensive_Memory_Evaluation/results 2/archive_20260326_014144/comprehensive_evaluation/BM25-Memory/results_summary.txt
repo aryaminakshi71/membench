@@ -1,0 +1,18 @@
+=== BM25-Memory — Evaluation Summary ===
+Timestamp: 2026-03-28T13:57:30.928283Z
+Seeds: [42, 123, 456]
+Bootstrap iterations: 1000
+
+--- PersonaChat (n_queries=500, n_memories=500) ---
+  MRR:        0.0069 ± 0.0000  95%CI=(0.005296259211326214, 0.008983653557050233)
+  MAP:        0.0069 ± 0.0000
+  P@1  :      0.0000 ± 0.0000  R@1=0.0000  NDCG@1=0.0000
+  P@5  :      0.0012 ± 0.0000  R@5=0.0060  NDCG@5=0.0030
+  P@10 :      0.0020 ± 0.0000  R@10=0.0200  NDCG@10=0.0077
+  P@20 :      0.0020 ± 0.0000  R@20=0.0400  NDCG@20=0.0125
+  Latency:    1.25ms (p95=1.93ms, p99=2.11ms)
+  QPS:        851.2
+  Index size: 0.00 MB
+
+=== Sanity Check Log ===
+WARNING: PersonaChat MRR is identical across all seeds ([0.006908858699452816, 0.006908858699452816, 0.006908858699452816]) — check if seeds are applied

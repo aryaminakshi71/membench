@@ -1,0 +1,3 @@
+Sanity check PASSED
+
+WARNING: NarrativeQA MRR is identical across all seeds ([0.015860069186655234, 0.015860069186655234, 0.015860069186655234]) — check if seeds are applied

@@ -1,0 +1,3 @@
+Sanity check PASSED
+
+WARNING: TriviaQA MRR is identical across all seeds ([0.008287172062273461, 0.008287172062273461, 0.008287172062273461]) — check if seeds are applied

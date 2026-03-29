@@ -1,0 +1,330 @@
+============================================================
+  PBS JOB: MiCAAAI Paper5 - Multi-Task Framework
+============================================================
+  Job ID        : 614446.bright04
+  Node          : /cm/local/apps/openpbs/var/spool/aux/614446.bright04
+  Working dir   : /mmfs1/scratch/minakshi.arya/LLMResearch
+  Paper dir     : /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework
+  Datasets      : idb
+  Start time    : Thu Mar 26 12:23:38 AM CDT 2026
+  Timestamp     : 20260326_002338
+============================================================
+conda ()
+{ 
+    \local cmd="${1-__missing__}";
+    case "$cmd" in 
+        activate | deactivate)
+            __conda_activate "$@"
+        ;;
+        install | update | upgrade | remove | uninstall)
+            __conda_exe "$@" || \return;
+            __conda_reactivate
+        ;;
+        *)
+            __conda_exe "$@"
+        ;;
+    esac
+}
+INFO: Activated shared llm_research venv
+INFO: Python = /mmfs1/scratch/minakshi.arya/LLMResearch/venv/bin/python (Python 3.9.12)
+INFO: CUDA_VISIBLE_DEVICES=GPU-69408c71-7147-aeb5-cc89-830310605076
+INFO: PyTorch 2.5.1+cu121 | CUDA: True
+INFO: GPU: NVIDIA A100-PCIE-40GB | Mem: 42.4 GB
+
+============================================================
+  PHASE 1: TRAINING - python code/training/train.py
+============================================================
+INFO: Running: python code/training/train.py
+⚠️  Optimizations not available, using standard mode
+Device: cuda
+Loaded 207 samples from idb (train)
+Loaded 53 samples from idb (test)
+Epoch 1:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 1:   8%|▊         | 1/13 [00:01<00:13,  1.11s/it]Epoch 1:  92%|█████████▏| 12/13 [00:01<00:00, 13.29it/s]Epoch 1: 100%|██████████| 13/13 [00:01<00:00, 10.34it/s]
+Epoch 1: Loss=0.4634, Acc=45.28%
+Epoch 2:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 2:   8%|▊         | 1/13 [00:00<00:02,  5.14it/s]Epoch 2:  69%|██████▉   | 9/13 [00:00<00:00, 33.22it/s]Epoch 2: 100%|██████████| 13/13 [00:00<00:00, 30.99it/s]
+Epoch 2: Loss=0.2898, Acc=47.17%
+Epoch 3:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 3:   8%|▊         | 1/13 [00:00<00:02,  5.14it/s]Epoch 3:  69%|██████▉   | 9/13 [00:00<00:00, 33.54it/s]Epoch 3: 100%|██████████| 13/13 [00:00<00:00, 31.16it/s]
+Epoch 3: Loss=0.2766, Acc=62.26%
+Epoch 4:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 4:   8%|▊         | 1/13 [00:00<00:02,  5.27it/s]Epoch 4:  69%|██████▉   | 9/13 [00:00<00:00, 33.14it/s]Epoch 4: 100%|██████████| 13/13 [00:00<00:00, 31.27it/s]
+Epoch 4: Loss=0.2422, Acc=88.68%
+Epoch 5:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 5:   8%|▊         | 1/13 [00:00<00:02,  5.23it/s]Epoch 5:  69%|██████▉   | 9/13 [00:00<00:00, 33.74it/s]Epoch 5: 100%|██████████| 13/13 [00:00<00:00, 31.33it/s]
+Epoch 5: Loss=0.2180, Acc=98.11%
+Epoch 6:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 6:   8%|▊         | 1/13 [00:00<00:02,  5.23it/s]Epoch 6:  69%|██████▉   | 9/13 [00:00<00:00, 33.74it/s]Epoch 6: 100%|██████████| 13/13 [00:00<00:00, 31.02it/s]
+Epoch 6: Loss=0.1798, Acc=90.57%
+Epoch 7:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 7:   8%|▊         | 1/13 [00:00<00:02,  5.24it/s]Epoch 7:  69%|██████▉   | 9/13 [00:00<00:00, 33.14it/s]Epoch 7: 100%|██████████| 13/13 [00:00<00:00, 30.98it/s]
+Epoch 7: Loss=0.2176, Acc=90.57%
+Epoch 8:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 8:   8%|▊         | 1/13 [00:00<00:02,  5.28it/s]Epoch 8:  69%|██████▉   | 9/13 [00:00<00:00, 33.16it/s]Epoch 8: 100%|██████████| 13/13 [00:00<00:00, 30.89it/s]
+Epoch 8: Loss=0.1924, Acc=94.34%
+Epoch 9:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 9:   8%|▊         | 1/13 [00:00<00:02,  5.14it/s]Epoch 9:  69%|██████▉   | 9/13 [00:00<00:00, 33.21it/s]Epoch 9: 100%|██████████| 13/13 [00:00<00:00, 30.84it/s]
+Epoch 9: Loss=0.1784, Acc=88.68%
+Epoch 10:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 10:   8%|▊         | 1/13 [00:00<00:02,  5.01it/s]Epoch 10:  69%|██████▉   | 9/13 [00:00<00:00, 32.83it/s]Epoch 10: 100%|██████████| 13/13 [00:00<00:00, 30.35it/s]
+Epoch 10: Loss=0.1228, Acc=98.11%
+Epoch 11:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 11:   8%|▊         | 1/13 [00:00<00:02,  4.97it/s]Epoch 11:  69%|██████▉   | 9/13 [00:00<00:00, 32.55it/s]Epoch 11: 100%|██████████| 13/13 [00:00<00:00, 30.29it/s]
+Epoch 11: Loss=0.1303, Acc=92.45%
+Epoch 12:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 12:   8%|▊         | 1/13 [00:00<00:02,  5.22it/s]Epoch 12:  69%|██████▉   | 9/13 [00:00<00:00, 33.34it/s]Epoch 12: 100%|██████████| 13/13 [00:00<00:00, 30.87it/s]
+Epoch 12: Loss=0.1551, Acc=94.34%
+Epoch 13:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 13:   8%|▊         | 1/13 [00:00<00:02,  5.07it/s]Epoch 13:  69%|██████▉   | 9/13 [00:00<00:00, 33.24it/s]Epoch 13: 100%|██████████| 13/13 [00:00<00:00, 31.12it/s]
+Epoch 13: Loss=0.1213, Acc=92.45%
+Epoch 14:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 14:   8%|▊         | 1/13 [00:00<00:02,  5.06it/s]Epoch 14:  69%|██████▉   | 9/13 [00:00<00:00, 33.53it/s]Epoch 14: 100%|██████████| 13/13 [00:00<00:00, 30.88it/s]
+Epoch 14: Loss=0.1298, Acc=90.57%
+Epoch 15:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 15:   8%|▊         | 1/13 [00:00<00:02,  5.30it/s]Epoch 15:  69%|██████▉   | 9/13 [00:00<00:00, 33.19it/s]Epoch 15: 100%|██████████| 13/13 [00:00<00:00, 31.13it/s]
+Epoch 15: Loss=0.1695, Acc=94.34%
+Epoch 16:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 16:   8%|▊         | 1/13 [00:00<00:02,  5.25it/s]Epoch 16:  69%|██████▉   | 9/13 [00:00<00:00, 32.62it/s]Epoch 16: 100%|██████████| 13/13 [00:00<00:00, 30.60it/s]
+Epoch 16: Loss=0.1267, Acc=92.45%
+Epoch 17:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 17:   8%|▊         | 1/13 [00:00<00:02,  5.32it/s]Epoch 17:  69%|██████▉   | 9/13 [00:00<00:00, 33.84it/s]Epoch 17: 100%|██████████| 13/13 [00:00<00:00, 31.21it/s]
+Epoch 17: Loss=0.1559, Acc=98.11%
+Epoch 18:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 18:   8%|▊         | 1/13 [00:00<00:02,  5.28it/s]Epoch 18:  69%|██████▉   | 9/13 [00:00<00:00, 32.46it/s]Epoch 18: 100%|██████████| 13/13 [00:00<00:00, 30.58it/s]
+Epoch 18: Loss=0.1342, Acc=94.34%
+Epoch 19:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 19:   8%|▊         | 1/13 [00:00<00:02,  5.33it/s]Epoch 19:  69%|██████▉   | 9/13 [00:00<00:00, 33.60it/s]Epoch 19: 100%|██████████| 13/13 [00:00<00:00, 31.46it/s]
+Epoch 19: Loss=0.1412, Acc=92.45%
+Epoch 20:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 20:   8%|▊         | 1/13 [00:00<00:02,  5.14it/s]Epoch 20:  69%|██████▉   | 9/13 [00:00<00:00, 32.76it/s]Epoch 20: 100%|██████████| 13/13 [00:00<00:00, 31.08it/s]
+Epoch 20: Loss=0.1489, Acc=90.57%
+Epoch 21:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 21:   8%|▊         | 1/13 [00:00<00:02,  5.22it/s]Epoch 21:  69%|██████▉   | 9/13 [00:00<00:00, 33.84it/s]Epoch 21: 100%|██████████| 13/13 [00:00<00:00, 31.16it/s]
+Epoch 21: Loss=0.1762, Acc=67.92%
+Epoch 22:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 22:   8%|▊         | 1/13 [00:00<00:02,  5.36it/s]Epoch 22:  69%|██████▉   | 9/13 [00:00<00:00, 33.02it/s]Epoch 22: 100%|██████████| 13/13 [00:00<00:00, 31.30it/s]
+Epoch 22: Loss=0.1704, Acc=83.02%
+Epoch 23:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 23:   8%|▊         | 1/13 [00:00<00:02,  5.29it/s]Epoch 23:  69%|██████▉   | 9/13 [00:00<00:00, 33.15it/s]Epoch 23: 100%|██████████| 13/13 [00:00<00:00, 30.83it/s]
+Epoch 23: Loss=0.1513, Acc=92.45%
+Epoch 24:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 24:   8%|▊         | 1/13 [00:00<00:02,  5.18it/s]Epoch 24:  69%|██████▉   | 9/13 [00:00<00:00, 33.35it/s]Epoch 24: 100%|██████████| 13/13 [00:00<00:00, 31.09it/s]
+Epoch 24: Loss=0.1771, Acc=92.45%
+Epoch 25:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 25:   8%|▊         | 1/13 [00:00<00:02,  5.16it/s]Epoch 25:  69%|██████▉   | 9/13 [00:00<00:00, 33.46it/s]Epoch 25: 100%|██████████| 13/13 [00:00<00:00, 31.21it/s]
+Epoch 25: Loss=0.1466, Acc=94.34%
+Epoch 26:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 26:   8%|▊         | 1/13 [00:00<00:02,  5.10it/s]Epoch 26:  69%|██████▉   | 9/13 [00:00<00:00, 33.49it/s]Epoch 26: 100%|██████████| 13/13 [00:00<00:00, 31.55it/s]
+Epoch 26: Loss=0.1574, Acc=96.23%
+Epoch 27:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 27:   8%|▊         | 1/13 [00:00<00:02,  5.30it/s]Epoch 27:  69%|██████▉   | 9/13 [00:00<00:00, 33.62it/s]Epoch 27: 100%|██████████| 13/13 [00:00<00:00, 31.44it/s]
+Epoch 27: Loss=0.1436, Acc=94.34%
+Epoch 28:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 28:   8%|▊         | 1/13 [00:00<00:02,  5.12it/s]Epoch 28:  69%|██████▉   | 9/13 [00:00<00:00, 33.47it/s]Epoch 28: 100%|██████████| 13/13 [00:00<00:00, 31.13it/s]
+Epoch 28: Loss=0.1342, Acc=88.68%
+Epoch 29:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 29:   8%|▊         | 1/13 [00:00<00:02,  5.12it/s]Epoch 29:  69%|██████▉   | 9/13 [00:00<00:00, 33.06it/s]Epoch 29: 100%|██████████| 13/13 [00:00<00:00, 30.81it/s]
+Epoch 29: Loss=0.0997, Acc=92.45%
+Epoch 30:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 30:   8%|▊         | 1/13 [00:00<00:02,  5.31it/s]Epoch 30:  69%|██████▉   | 9/13 [00:00<00:00, 33.67it/s]Epoch 30: 100%|██████████| 13/13 [00:00<00:00, 31.10it/s]
+Epoch 30: Loss=0.0960, Acc=92.45%
+Epoch 31:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 31:   8%|▊         | 1/13 [00:00<00:02,  5.26it/s]Epoch 31:  69%|██████▉   | 9/13 [00:00<00:00, 34.23it/s]Epoch 31: 100%|██████████| 13/13 [00:00<00:00, 31.69it/s]
+Epoch 31: Loss=0.1247, Acc=90.57%
+Epoch 32:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 32:   8%|▊         | 1/13 [00:00<00:02,  5.28it/s]Epoch 32:  69%|██████▉   | 9/13 [00:00<00:00, 33.86it/s]Epoch 32: 100%|██████████| 13/13 [00:00<00:00, 31.69it/s]
+Epoch 32: Loss=0.0917, Acc=94.34%
+Epoch 33:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 33:   8%|▊         | 1/13 [00:00<00:02,  5.37it/s]Epoch 33:  69%|██████▉   | 9/13 [00:00<00:00, 33.38it/s]Epoch 33: 100%|██████████| 13/13 [00:00<00:00, 31.49it/s]
+Epoch 33: Loss=0.0760, Acc=92.45%
+Epoch 34:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 34:   8%|▊         | 1/13 [00:00<00:02,  5.37it/s]Epoch 34:  69%|██████▉   | 9/13 [00:00<00:00, 34.12it/s]Epoch 34: 100%|██████████| 13/13 [00:00<00:00, 31.58it/s]
+Epoch 34: Loss=0.1232, Acc=92.45%
+Epoch 35:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 35:   8%|▊         | 1/13 [00:00<00:02,  5.17it/s]Epoch 35:  69%|██████▉   | 9/13 [00:00<00:00, 33.04it/s]Epoch 35: 100%|██████████| 13/13 [00:00<00:00, 30.89it/s]
+Epoch 35: Loss=0.1060, Acc=92.45%
+Epoch 36:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 36:   8%|▊         | 1/13 [00:00<00:02,  5.30it/s]Epoch 36:  69%|██████▉   | 9/13 [00:00<00:00, 34.10it/s]Epoch 36: 100%|██████████| 13/13 [00:00<00:00, 31.92it/s]
+Epoch 36: Loss=0.1068, Acc=92.45%
+Epoch 37:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 37:   8%|▊         | 1/13 [00:00<00:02,  5.34it/s]Epoch 37:  69%|██████▉   | 9/13 [00:00<00:00, 33.43it/s]Epoch 37: 100%|██████████| 13/13 [00:00<00:00, 31.30it/s]
+Epoch 37: Loss=0.0774, Acc=88.68%
+Epoch 38:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 38:   8%|▊         | 1/13 [00:00<00:02,  5.39it/s]Epoch 38:  69%|██████▉   | 9/13 [00:00<00:00, 33.23it/s]Epoch 38: 100%|██████████| 13/13 [00:00<00:00, 31.21it/s]
+Epoch 38: Loss=0.0692, Acc=90.57%
+Epoch 39:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 39:   8%|▊         | 1/13 [00:00<00:02,  5.13it/s]Epoch 39:  69%|██████▉   | 9/13 [00:00<00:00, 33.66it/s]Epoch 39: 100%|██████████| 13/13 [00:00<00:00, 31.49it/s]
+Epoch 39: Loss=0.0763, Acc=92.45%
+Epoch 40:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 40:   8%|▊         | 1/13 [00:00<00:02,  5.20it/s]Epoch 40:  69%|██████▉   | 9/13 [00:00<00:00, 32.99it/s]Epoch 40: 100%|██████████| 13/13 [00:00<00:00, 31.22it/s]
+Epoch 40: Loss=0.0911, Acc=92.45%
+Epoch 41:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 41:   8%|▊         | 1/13 [00:00<00:02,  5.27it/s]Epoch 41:  69%|██████▉   | 9/13 [00:00<00:00, 33.51it/s]Epoch 41: 100%|██████████| 13/13 [00:00<00:00, 31.39it/s]
+Epoch 41: Loss=0.1072, Acc=90.57%
+Epoch 42:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 42:   8%|▊         | 1/13 [00:00<00:02,  5.28it/s]Epoch 42:  69%|██████▉   | 9/13 [00:00<00:00, 32.95it/s]Epoch 42: 100%|██████████| 13/13 [00:00<00:00, 31.41it/s]
+Epoch 42: Loss=0.0848, Acc=96.23%
+Epoch 43:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 43:   8%|▊         | 1/13 [00:00<00:02,  5.30it/s]Epoch 43:  69%|██████▉   | 9/13 [00:00<00:00, 34.14it/s]Epoch 43: 100%|██████████| 13/13 [00:00<00:00, 31.47it/s]
+Epoch 43: Loss=0.0900, Acc=90.57%
+Epoch 44:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 44:   8%|▊         | 1/13 [00:00<00:02,  5.39it/s]Epoch 44:  69%|██████▉   | 9/13 [00:00<00:00, 33.40it/s]Epoch 44: 100%|██████████| 13/13 [00:00<00:00, 31.27it/s]
+Epoch 44: Loss=0.1443, Acc=67.92%
+Epoch 45:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 45:   8%|▊         | 1/13 [00:00<00:02,  5.31it/s]Epoch 45:  69%|██████▉   | 9/13 [00:00<00:00, 33.81it/s]Epoch 45: 100%|██████████| 13/13 [00:00<00:00, 31.53it/s]
+Epoch 45: Loss=0.1260, Acc=84.91%
+Epoch 46:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 46:   8%|▊         | 1/13 [00:00<00:02,  5.40it/s]Epoch 46:  69%|██████▉   | 9/13 [00:00<00:00, 32.89it/s]Epoch 46: 100%|██████████| 13/13 [00:00<00:00, 31.36it/s]
+Epoch 46: Loss=0.0920, Acc=94.34%
+Epoch 47:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 47:   8%|▊         | 1/13 [00:00<00:02,  5.18it/s]Epoch 47:  69%|██████▉   | 9/13 [00:00<00:00, 33.29it/s]Epoch 47: 100%|██████████| 13/13 [00:00<00:00, 31.43it/s]
+Epoch 47: Loss=0.1153, Acc=92.45%
+Epoch 48:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 48:   8%|▊         | 1/13 [00:00<00:02,  5.40it/s]Epoch 48:  69%|██████▉   | 9/13 [00:00<00:00, 33.71it/s]Epoch 48: 100%|██████████| 13/13 [00:00<00:00, 31.45it/s]
+Epoch 48: Loss=0.1218, Acc=88.68%
+Epoch 49:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 49:   8%|▊         | 1/13 [00:00<00:02,  5.40it/s]Epoch 49:  69%|██████▉   | 9/13 [00:00<00:00, 33.64it/s]Epoch 49: 100%|██████████| 13/13 [00:00<00:00, 31.44it/s]
+Epoch 49: Loss=0.0941, Acc=90.57%
+Epoch 50:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 50:   8%|▊         | 1/13 [00:00<00:02,  5.29it/s]Epoch 50:  69%|██████▉   | 9/13 [00:00<00:00, 33.85it/s]Epoch 50: 100%|██████████| 13/13 [00:00<00:00, 31.48it/s]
+Epoch 50: Loss=0.0883, Acc=92.45%
+Epoch 51:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 51:   8%|▊         | 1/13 [00:00<00:02,  5.25it/s]Epoch 51:  69%|██████▉   | 9/13 [00:00<00:00, 33.84it/s]Epoch 51: 100%|██████████| 13/13 [00:00<00:00, 31.22it/s]
+Epoch 51: Loss=0.0714, Acc=96.23%
+Epoch 52:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 52:   8%|▊         | 1/13 [00:00<00:02,  5.38it/s]Epoch 52:  69%|██████▉   | 9/13 [00:00<00:00, 33.21it/s]Epoch 52: 100%|██████████| 13/13 [00:00<00:00, 31.38it/s]
+Epoch 52: Loss=0.0561, Acc=92.45%
+Epoch 53:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 53:   8%|▊         | 1/13 [00:00<00:02,  5.30it/s]Epoch 53:  69%|██████▉   | 9/13 [00:00<00:00, 33.64it/s]Epoch 53: 100%|██████████| 13/13 [00:00<00:00, 31.26it/s]
+Epoch 53: Loss=0.0697, Acc=92.45%
+Epoch 54:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 54:   8%|▊         | 1/13 [00:00<00:02,  5.26it/s]Epoch 54:  69%|██████▉   | 9/13 [00:00<00:00, 33.68it/s]Epoch 54: 100%|██████████| 13/13 [00:00<00:00, 31.69it/s]
+Epoch 54: Loss=0.0673, Acc=90.57%
+Epoch 55:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 55:   8%|▊         | 1/13 [00:00<00:02,  5.15it/s]Epoch 55:  69%|██████▉   | 9/13 [00:00<00:00, 33.21it/s]Epoch 55: 100%|██████████| 13/13 [00:00<00:00, 31.11it/s]
+Epoch 55: Loss=0.1043, Acc=92.45%
+Epoch 56:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 56:   8%|▊         | 1/13 [00:00<00:02,  5.42it/s]Epoch 56:  69%|██████▉   | 9/13 [00:00<00:00, 33.48it/s]Epoch 56: 100%|██████████| 13/13 [00:00<00:00, 31.24it/s]
+Epoch 56: Loss=0.1195, Acc=94.34%
+Epoch 57:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 57:   8%|▊         | 1/13 [00:00<00:02,  5.28it/s]Epoch 57:  69%|██████▉   | 9/13 [00:00<00:00, 33.64it/s]Epoch 57: 100%|██████████| 13/13 [00:00<00:00, 31.46it/s]
+Epoch 57: Loss=0.0988, Acc=90.57%
+Epoch 58:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 58:   8%|▊         | 1/13 [00:00<00:02,  5.20it/s]Epoch 58:  69%|██████▉   | 9/13 [00:00<00:00, 33.28it/s]Epoch 58: 100%|██████████| 13/13 [00:00<00:00, 31.62it/s]
+Epoch 58: Loss=0.0881, Acc=86.79%
+Epoch 59:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 59:   8%|▊         | 1/13 [00:00<00:02,  5.15it/s]Epoch 59:  69%|██████▉   | 9/13 [00:00<00:00, 33.29it/s]Epoch 59: 100%|██████████| 13/13 [00:00<00:00, 30.86it/s]
+Epoch 59: Loss=0.0735, Acc=96.23%
+Epoch 60:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 60:   8%|▊         | 1/13 [00:00<00:02,  5.30it/s]Epoch 60:  69%|██████▉   | 9/13 [00:00<00:00, 33.51it/s]Epoch 60: 100%|██████████| 13/13 [00:00<00:00, 31.68it/s]
+Epoch 60: Loss=0.0858, Acc=94.34%
+Epoch 61:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 61:   8%|▊         | 1/13 [00:00<00:02,  5.38it/s]Epoch 61:  69%|██████▉   | 9/13 [00:00<00:00, 32.66it/s]Epoch 61: 100%|██████████| 13/13 [00:00<00:00, 30.70it/s]
+Epoch 61: Loss=0.0569, Acc=92.45%
+Epoch 62:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 62:   8%|▊         | 1/13 [00:00<00:02,  5.14it/s]Epoch 62:  69%|██████▉   | 9/13 [00:00<00:00, 33.69it/s]Epoch 62: 100%|██████████| 13/13 [00:00<00:00, 31.24it/s]
+Epoch 62: Loss=0.1317, Acc=90.57%
+Epoch 63:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 63:   8%|▊         | 1/13 [00:00<00:02,  5.41it/s]Epoch 63:  69%|██████▉   | 9/13 [00:00<00:00, 33.14it/s]Epoch 63: 100%|██████████| 13/13 [00:00<00:00, 31.73it/s]
+Epoch 63: Loss=0.1633, Acc=71.70%
+Epoch 64:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 64:   8%|▊         | 1/13 [00:00<00:02,  5.22it/s]Epoch 64:  69%|██████▉   | 9/13 [00:00<00:00, 33.33it/s]Epoch 64: 100%|██████████| 13/13 [00:00<00:00, 31.37it/s]
+Epoch 64: Loss=0.1137, Acc=90.57%
+Epoch 65:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 65:   8%|▊         | 1/13 [00:00<00:02,  5.27it/s]Epoch 65:  69%|██████▉   | 9/13 [00:00<00:00, 33.92it/s]Epoch 65: 100%|██████████| 13/13 [00:00<00:00, 31.99it/s]
+Epoch 65: Loss=0.0919, Acc=90.57%
+Epoch 66:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 66:   8%|▊         | 1/13 [00:00<00:02,  5.30it/s]Epoch 66:  69%|██████▉   | 9/13 [00:00<00:00, 33.30it/s]Epoch 66: 100%|██████████| 13/13 [00:00<00:00, 31.59it/s]
+Epoch 66: Loss=0.1039, Acc=92.45%
+Epoch 67:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 67:   8%|▊         | 1/13 [00:00<00:02,  5.28it/s]Epoch 67:  69%|██████▉   | 9/13 [00:00<00:00, 33.74it/s]Epoch 67: 100%|██████████| 13/13 [00:00<00:00, 31.71it/s]
+Epoch 67: Loss=0.0911, Acc=92.45%
+Epoch 68:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 68:   8%|▊         | 1/13 [00:00<00:02,  5.40it/s]Epoch 68:  69%|██████▉   | 9/13 [00:00<00:00, 33.26it/s]Epoch 68: 100%|██████████| 13/13 [00:00<00:00, 31.33it/s]
+Epoch 68: Loss=0.0958, Acc=92.45%
+Epoch 69:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 69:   8%|▊         | 1/13 [00:00<00:02,  5.19it/s]Epoch 69:  69%|██████▉   | 9/13 [00:00<00:00, 33.45it/s]Epoch 69: 100%|██████████| 13/13 [00:00<00:00, 31.05it/s]
+Epoch 69: Loss=0.0833, Acc=92.45%
+Epoch 70:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 70:   8%|▊         | 1/13 [00:00<00:02,  5.38it/s]Epoch 70:  69%|██████▉   | 9/13 [00:00<00:00, 33.33it/s]Epoch 70: 100%|██████████| 13/13 [00:00<00:00, 31.51it/s]
+Epoch 70: Loss=0.0965, Acc=94.34%
+Epoch 71:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 71:   8%|▊         | 1/13 [00:00<00:02,  5.30it/s]Epoch 71:  69%|██████▉   | 9/13 [00:00<00:00, 33.50it/s]Epoch 71: 100%|██████████| 13/13 [00:00<00:00, 31.26it/s]
+Epoch 71: Loss=0.0597, Acc=94.34%
+Epoch 72:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 72:   8%|▊         | 1/13 [00:00<00:02,  5.40it/s]Epoch 72:  69%|██████▉   | 9/13 [00:00<00:00, 33.84it/s]Epoch 72: 100%|██████████| 13/13 [00:00<00:00, 31.49it/s]
+Epoch 72: Loss=0.0526, Acc=92.45%
+Epoch 73:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 73:   8%|▊         | 1/13 [00:00<00:02,  5.35it/s]Epoch 73:  69%|██████▉   | 9/13 [00:00<00:00, 33.45it/s]Epoch 73: 100%|██████████| 13/13 [00:00<00:00, 31.34it/s]
+Epoch 73: Loss=0.0484, Acc=92.45%
+Epoch 74:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 74:   8%|▊         | 1/13 [00:00<00:02,  5.44it/s]Epoch 74:  69%|██████▉   | 9/13 [00:00<00:00, 33.09it/s]Epoch 74: 100%|██████████| 13/13 [00:00<00:00, 31.50it/s]
+Epoch 74: Loss=0.0700, Acc=90.57%
+Epoch 75:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 75:   8%|▊         | 1/13 [00:00<00:02,  5.42it/s]Epoch 75:  69%|██████▉   | 9/13 [00:00<00:00, 33.79it/s]Epoch 75: 100%|██████████| 13/13 [00:00<00:00, 31.97it/s]
+Epoch 75: Loss=0.0471, Acc=94.34%
+Epoch 76:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 76:   8%|▊         | 1/13 [00:00<00:02,  5.20it/s]Epoch 76:  69%|██████▉   | 9/13 [00:00<00:00, 34.01it/s]Epoch 76: 100%|██████████| 13/13 [00:00<00:00, 31.54it/s]
+Epoch 76: Loss=0.0684, Acc=96.23%
+Epoch 77:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 77:   8%|▊         | 1/13 [00:00<00:02,  5.48it/s]Epoch 77:  69%|██████▉   | 9/13 [00:00<00:00, 34.35it/s]Epoch 77: 100%|██████████| 13/13 [00:00<00:00, 31.75it/s]
+Epoch 77: Loss=0.0703, Acc=90.57%
+Epoch 78:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 78:   8%|▊         | 1/13 [00:00<00:02,  5.45it/s]Epoch 78:  69%|██████▉   | 9/13 [00:00<00:00, 33.32it/s]Epoch 78: 100%|██████████| 13/13 [00:00<00:00, 31.33it/s]
+Epoch 78: Loss=0.0879, Acc=90.57%
+Epoch 79:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 79:   8%|▊         | 1/13 [00:00<00:02,  5.36it/s]Epoch 79:  69%|██████▉   | 9/13 [00:00<00:00, 33.69it/s]Epoch 79: 100%|██████████| 13/13 [00:00<00:00, 32.08it/s]
+Epoch 79: Loss=0.0479, Acc=94.34%
+Epoch 80:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 80:   8%|▊         | 1/13 [00:00<00:02,  5.29it/s]Epoch 80:  69%|██████▉   | 9/13 [00:00<00:00, 34.07it/s]Epoch 80: 100%|██████████| 13/13 [00:00<00:00, 31.92it/s]
+Epoch 80: Loss=0.0393, Acc=96.23%
+Epoch 81:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 81:   8%|▊         | 1/13 [00:00<00:02,  5.42it/s]Epoch 81:  69%|██████▉   | 9/13 [00:00<00:00, 33.47it/s]Epoch 81: 100%|██████████| 13/13 [00:00<00:00, 31.55it/s]
+Epoch 81: Loss=0.0845, Acc=94.34%
+Epoch 82:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 82:   8%|▊         | 1/13 [00:00<00:02,  5.51it/s]Epoch 82:  69%|██████▉   | 9/13 [00:00<00:00, 33.43it/s]Epoch 82: 100%|██████████| 13/13 [00:00<00:00, 31.19it/s]
+Epoch 82: Loss=0.0833, Acc=94.34%
+Epoch 83:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 83:   8%|▊         | 1/13 [00:00<00:02,  5.44it/s]Epoch 83:  69%|██████▉   | 9/13 [00:00<00:00, 33.46it/s]Epoch 83: 100%|██████████| 13/13 [00:00<00:00, 31.44it/s]
+Epoch 83: Loss=0.0539, Acc=90.57%
+Epoch 84:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 84:   8%|▊         | 1/13 [00:00<00:02,  5.26it/s]Epoch 84:  69%|██████▉   | 9/13 [00:00<00:00, 33.44it/s]Epoch 84: 100%|██████████| 13/13 [00:00<00:00, 31.33it/s]
+Epoch 84: Loss=0.0355, Acc=92.45%
+Epoch 85:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 85:   8%|▊         | 1/13 [00:00<00:02,  5.28it/s]Epoch 85:  69%|██████▉   | 9/13 [00:00<00:00, 33.48it/s]Epoch 85: 100%|██████████| 13/13 [00:00<00:00, 31.72it/s]
+Epoch 85: Loss=0.0655, Acc=92.45%
+Epoch 86:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 86:   8%|▊         | 1/13 [00:00<00:02,  5.30it/s]Epoch 86:  69%|██████▉   | 9/13 [00:00<00:00, 33.33it/s]Epoch 86: 100%|██████████| 13/13 [00:00<00:00, 31.08it/s]
+Epoch 86: Loss=0.0857, Acc=92.45%
+Epoch 87:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 87:   8%|▊         | 1/13 [00:00<00:02,  5.14it/s]Epoch 87:  69%|██████▉   | 9/13 [00:00<00:00, 32.73it/s]Epoch 87: 100%|██████████| 13/13 [00:00<00:00, 30.58it/s]
+Epoch 87: Loss=0.0388, Acc=90.57%
+Epoch 88:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 88:   8%|▊         | 1/13 [00:00<00:02,  5.19it/s]Epoch 88:  69%|██████▉   | 9/13 [00:00<00:00, 34.59it/s]Epoch 88: 100%|██████████| 13/13 [00:00<00:00, 31.67it/s]
+Epoch 88: Loss=0.0777, Acc=92.45%
+Epoch 89:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 89:   8%|▊         | 1/13 [00:00<00:02,  5.21it/s]Epoch 89:  69%|██████▉   | 9/13 [00:00<00:00, 32.90it/s]Epoch 89: 100%|██████████| 13/13 [00:00<00:00, 31.14it/s]
+Epoch 89: Loss=0.0653, Acc=94.34%
+Epoch 90:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 90:   8%|▊         | 1/13 [00:00<00:02,  5.34it/s]Epoch 90:  69%|██████▉   | 9/13 [00:00<00:00, 33.46it/s]Epoch 90: 100%|██████████| 13/13 [00:00<00:00, 31.62it/s]
+Epoch 90: Loss=0.0988, Acc=94.34%
+Epoch 91:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 91:   8%|▊         | 1/13 [00:00<00:02,  5.18it/s]Epoch 91:  69%|██████▉   | 9/13 [00:00<00:00, 34.26it/s]Epoch 91: 100%|██████████| 13/13 [00:00<00:00, 31.45it/s]
+Epoch 91: Loss=0.1480, Acc=92.45%
+Epoch 92:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 92:   8%|▊         | 1/13 [00:00<00:02,  5.33it/s]Epoch 92:  69%|██████▉   | 9/13 [00:00<00:00, 33.70it/s]Epoch 92: 100%|██████████| 13/13 [00:00<00:00, 31.87it/s]
+Epoch 92: Loss=0.0681, Acc=92.45%
+Epoch 93:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 93:   8%|▊         | 1/13 [00:00<00:02,  5.43it/s]Epoch 93:  69%|██████▉   | 9/13 [00:00<00:00, 33.98it/s]Epoch 93: 100%|██████████| 13/13 [00:00<00:00, 31.70it/s]
+Epoch 93: Loss=0.0841, Acc=90.57%
+Epoch 94:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 94:   8%|▊         | 1/13 [00:00<00:02,  5.05it/s]Epoch 94:  69%|██████▉   | 9/13 [00:00<00:00, 33.34it/s]Epoch 94: 100%|██████████| 13/13 [00:00<00:00, 30.99it/s]
+Epoch 94: Loss=0.0718, Acc=92.45%
+Epoch 95:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 95:   8%|▊         | 1/13 [00:00<00:02,  5.20it/s]Epoch 95:  69%|██████▉   | 9/13 [00:00<00:00, 32.89it/s]Epoch 95: 100%|██████████| 13/13 [00:00<00:00, 30.76it/s]
+Epoch 95: Loss=0.1058, Acc=92.45%
+Epoch 96:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 96:   8%|▊         | 1/13 [00:00<00:02,  5.23it/s]Epoch 96:  69%|██████▉   | 9/13 [00:00<00:00, 33.55it/s]Epoch 96: 100%|██████████| 13/13 [00:00<00:00, 31.53it/s]
+Epoch 96: Loss=0.0520, Acc=90.57%
+Epoch 97:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 97:   8%|▊         | 1/13 [00:00<00:02,  5.27it/s]Epoch 97:  69%|██████▉   | 9/13 [00:00<00:00, 33.83it/s]Epoch 97: 100%|██████████| 13/13 [00:00<00:00, 30.95it/s]
+Epoch 97: Loss=0.0495, Acc=92.45%
+Epoch 98:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 98:   8%|▊         | 1/13 [00:00<00:02,  5.35it/s]Epoch 98:  69%|██████▉   | 9/13 [00:00<00:00, 33.28it/s]Epoch 98: 100%|██████████| 13/13 [00:00<00:00, 31.82it/s]
+Epoch 98: Loss=0.0988, Acc=90.57%
+Epoch 99:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 99:   8%|▊         | 1/13 [00:00<00:02,  5.28it/s]Epoch 99:  69%|██████▉   | 9/13 [00:00<00:00, 33.68it/s]Epoch 99: 100%|██████████| 13/13 [00:00<00:00, 31.40it/s]
+Epoch 99: Loss=0.0646, Acc=92.45%
+Epoch 100:   0%|          | 0/13 [00:00<?, ?it/s]Epoch 100:   8%|▊         | 1/13 [00:00<00:02,  5.21it/s]Epoch 100:  69%|██████▉   | 9/13 [00:00<00:00, 32.93it/s]Epoch 100: 100%|██████████| 13/13 [00:00<00:00, 30.65it/s]
+Epoch 100: Loss=0.0753, Acc=90.57%
+
+✅ Best accuracy: 98.11%
+INFO: GPU memory cleared after Phase 1 training
+
+============================================================
+  PHASE 2: COMPREHENSIVE PUBLICATION EVALUATION
+  Datasets: idb
+============================================================
+INFO: Running full publication evaluation...
+2026-03-26 00:25:13,409 [INFO] 12_MultiTask_Framework_Eval — Paper 5 — Multi-Task Framework for Blood Cell Analysis evaluation
+2026-03-26 00:25:13,409 [INFO] 12_MultiTask_Framework_Eval — Datasets: ['idb']
+2026-03-26 00:25:14,020 [INFO] 12_MultiTask_Framework_Eval — Loaded 'idb': 260 images, 2 classes: ['disease', 'healthy']
+2026-03-26 00:25:14,021 [INFO] 12_MultiTask_Framework_Eval — 
+============================================================
+Evaluating 'idb' — full multi-task model
+============================================================
+2026-03-26 00:25:14,022 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=1/5
+2026-03-26 00:25:42,359 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=2/5
+2026-03-26 00:26:09,735 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=3/5
+2026-03-26 00:26:37,001 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=4/5
+2026-03-26 00:27:04,446 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=5/5
+2026-03-26 00:27:31,774 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=1/5
+2026-03-26 00:27:59,094 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=2/5
+2026-03-26 00:28:26,471 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=3/5
+2026-03-26 00:28:53,795 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=4/5
+2026-03-26 00:29:21,105 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=5/5
+2026-03-26 00:29:48,492 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=1/5
+2026-03-26 00:30:15,723 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=2/5
+2026-03-26 00:30:43,027 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=3/5
+2026-03-26 00:31:10,310 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=4/5
+2026-03-26 00:31:37,582 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=5/5
+2026-03-26 00:32:05,081 [INFO] 12_MultiTask_Framework_Eval —   idb: acc=0.9282 ± 0.0318, morph_mae=0.0425, count_mae=0.2388
+2026-03-26 00:32:05,081 [INFO] 12_MultiTask_Framework_Eval — 
+=== Baselines ===
+2026-03-26 00:51:56,939 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 00:51:57,227 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:58:50,540 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/convnext_tiny.in12k_ft_in1k)
+2026-03-26 00:58:50,626 [INFO] timm.models._hub — [timm/convnext_tiny.in12k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:05:12,538 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/swin_tiny_patch4_window7_224.ms_in1k)
+2026-03-26 01:05:12,710 [INFO] timm.models._hub — [timm/swin_tiny_patch4_window7_224.ms_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 01:12:03,573 [INFO] 12_MultiTask_Framework_Eval — 
+=== Ablations ===
+2026-03-26 01:12:03,573 [INFO] 12_MultiTask_Framework_Eval —   Ablation 'single_task_classification'
+2026-03-26 01:18:39,829 [INFO] 12_MultiTask_Framework_Eval —   Ablation 'dual_task_cls_morph'
+2026-03-26 01:25:15,913 [INFO] 12_MultiTask_Framework_Eval —   Ablation 'dual_task_cls_count'
+2026-03-26 01:32:02,403 [INFO] 12_MultiTask_Framework_Eval —   Ablation 'full_multitask'
+2026-03-26 01:38:53,402 [INFO] 12_MultiTask_Framework_Eval —   Ablation 'full_plus_metalearning'
+2026-03-26 01:45:42,599 [INFO] 12_MultiTask_Framework_Eval —   Computing multi-task learning gain...
+2026-03-26 01:45:42,599 [INFO] 12_MultiTask_Framework_Eval — 
+=== Paper-specific metrics ===
+2026-03-26 01:46:09,629 [INFO] 12_MultiTask_Framework_Eval —   Task interference analysis...
+2026-03-26 01:46:10,400 [WARNING] 12_MultiTask_Framework_Eval — Gradient cosine similarity failed: The size of tensor a (24558146) must match the size of tensor b (24689733) at non-singleton dimension 0
+2026-03-26 01:46:10,401 [INFO] 12_MultiTask_Framework_Eval —   Few-shot adaptation (MetaLearner)...
+2026-03-26 01:46:10,401 [INFO] 12_MultiTask_Framework_Eval —   Few-shot adaptation: shots=[1, 5, 10]
+2026-03-26 01:46:12,057 [INFO] 12_MultiTask_Framework_Eval —     K=1: acc=0.5674 ± 0.0647
+2026-03-26 01:46:12,114 [INFO] 12_MultiTask_Framework_Eval —     K=5: acc=0.6896 ± 0.0421
+2026-03-26 01:46:12,195 [INFO] 12_MultiTask_Framework_Eval —     K=10: acc=0.7658 ± 0.0387
+2026-03-26 01:46:12,257 [INFO] 12_MultiTask_Framework_Eval — Statistical comparisons computed for 1 datasets
+2026-03-26 01:46:12,260 [INFO] 12_MultiTask_Framework_Eval — 
+Results saved to /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/results/comprehensive_evaluation/paper5_multitask_framework_results.json
+2026-03-26 01:46:12,400 [INFO] 12_MultiTask_Framework_Eval — Saved accuracy/F1 bar chart to /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/results/comprehensive_evaluation/figures/accuracy_f1_comparison.png
+2026-03-26 01:46:12,621 [INFO] 12_MultiTask_Framework_Eval — Saved confusion matrix for idb
+2026-03-26 01:46:12,622 [INFO] 12_MultiTask_Framework_Eval — Evaluation complete.
+
+============================================================
+SANITY CHECK REPORT: 12_MultiTask_Framework
+============================================================
+  All checks passed. No issues found.
+
+Result: PASSED
+
+INFO: GPU memory cleared after Phase 2 evaluation
+INFO: Archiving results to /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/results/archive_20260326_002338...
+INFO: Archive complete: /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/results/archive_20260326_002338
+============================================================
+  JOB SUMMARY: MiCAAAI Paper5 - Multi-Task Framework
+============================================================
+  Job ID         : 614446.bright04
+  Node           : /cm/local/apps/openpbs/var/spool/aux/614446.bright04
+  End time       : Thu Mar 26 01:46:15 AM CDT 2026
+  Paper dir      : /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework
+  Checkpoint dir : /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/checkpoints
+  Results dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/results
+  Archive dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/results/archive_20260326_002338
+  Eval datasets  : idb
+  Training exit  : 0
+  Eval exit      : 0
+============================================================
+INFO: Job completed successfully.

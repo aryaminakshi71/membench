@@ -1,0 +1,25 @@
+================================================================================
+Comprehensive Error Analysis
+================================================================================
+
+Loaded 2133 C-NMC samples (test)
+⚠️  No model path provided, using dummy predictions
+✅ Loaded 2133 predictions from cnmc
+Identifying failure cases...
+  Found 0 failure cases
+
+Analyzing error patterns...
+  Total failures: 0
+
+Systematic biases:
+  Class biases:
+    0: 1.0000
+    1: 1.0000
+
+Generating error analysis report...
+  ✅ Saved to /mmfs1/scratch/minakshi.arya/LLMResearch/08_Foundation_Model/results/error_analysis/error_analysis_report.txt
+
+✅ Error analysis complete!
+   Results saved to /mmfs1/scratch/minakshi.arya/LLMResearch/08_Foundation_Model/results/error_analysis
+   - error_analysis_results.json
+   - error_analysis_report.txt

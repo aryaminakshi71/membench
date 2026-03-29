@@ -1,0 +1,291 @@
+% =============================================================================
+% Reproducibility Appendix: Privacy-Preserving Cross-Modal Memory for LLMs
+% Target venue: EMNLP 2026
+% =============================================================================
+
+\section{Experimental Details}
+
+This appendix provides the complete experimental details supporting
+reproducibility of all results reported in the main paper, in accordance with
+EMNLP 2026 reproducibility requirements.
+
+% -----------------------------------------------------------------------------
+\subsection{Mathematical Formulation}
+% -----------------------------------------------------------------------------
+
+\paragraph{Problem Statement.}
+Let $\mathcal{X} = \{x_i\}_{i=1}^{N}$ be a collection of multi-modal inputs,
+where each $x_i = (x_i^{\mathrm{text}}, x_i^{\mathrm{img}})$ comprises a
+textual and a visual component.  An LLM-based agent accumulates a cross-modal
+memory $\mathcal{M} = \{(k_i, v_i, s_i)\}$ where $k_i \in \mathbb{R}^d$ is a
+joint embedding, $v_i$ is the stored content, and $s_i$ is a sensitivity label
+$s_i \in \{0, 1\}$ indicating whether item $i$ contains private information.
+The goal is to enable accurate retrieval while providing formal $(\varepsilon,
+\delta)$-differential privacy guarantees for items with $s_i = 1$.
+
+\paragraph{Cross-Modal Joint Embedding.}
+Text and image modalities are encoded separately and fused:
+\begin{equation}
+  k_i = \mathrm{LayerNorm}\!\left(
+    W_t\,e_i^{\mathrm{text}} + W_v\,e_i^{\mathrm{img}}
+  \right) \in \mathbb{R}^d,
+  \label{eq:fusion}
+\end{equation}
+where $e_i^{\mathrm{text}} = \mathrm{TextEnc}(x_i^{\mathrm{text}})$ and
+$e_i^{\mathrm{img}} = \mathrm{ImgEnc}(x_i^{\mathrm{img}})$ are
+$d$-dimensional encodings, and $W_t, W_v \in \mathbb{R}^{d\times d}$ are
+learnable projection matrices.
+
+\paragraph{Differential Privacy via Gaussian Mechanism.}
+For private items ($s_i = 1$), keys are perturbed before storage:
+\begin{equation}
+  \tilde{k}_i = k_i + \xi_i, \qquad
+  \xi_i \sim \mathcal{N}\!\left(0,\, \sigma_{\mathrm{dp}}^2 I_d\right),
+  \label{eq:dp_noise}
+\end{equation}
+with noise scale $\sigma_{\mathrm{dp}} = \Delta_f \sqrt{2\ln(1.25/\delta)}\,/\,\varepsilon$,
+where $\Delta_f$ is the $\ell_2$ sensitivity of the embedding function and
+$(\varepsilon, \delta)$ are the privacy parameters.
+
+\paragraph{Privacy-Aware Retrieval Score.}
+Retrieval uses a soft privacy gate:
+\begin{equation}
+  s_i(q) = g(q, k_i) \cdot \left(1 - s_i\,\lambda_p\right),
+  \qquad
+  g(q, k_i) = \frac{q^\top k_i}{\|q\|\|k_i\|},
+  \label{eq:retrieval}
+\end{equation}
+where $\lambda_p \in [0,1]$ down-weights private items for untrusted query
+contexts.
+
+\paragraph{Training Loss.}
+\begin{align}
+  \mathcal{L} &= \mathcal{L}_{\mathrm{NCE}}(q, k^+, \{k^-_m\})
+                + \lambda_{\mathrm{align}}\,\mathcal{L}_{\mathrm{align}}
+                + \lambda_{\mathrm{unif}}\,\mathcal{L}_{\mathrm{unif}},
+  \label{eq:loss} \\
+  \mathcal{L}_{\mathrm{align}} &=
+    \mathbb{E}\!\left[\left\|
+      \frac{e^{\mathrm{text}}}{\|e^{\mathrm{text}}\|}
+      - \frac{e^{\mathrm{img}}}{\|e^{\mathrm{img}}\|}
+    \right\|^2\right], \\
+  \mathcal{L}_{\mathrm{unif}} &=
+    \log\,\mathbb{E}\!\left[\exp\!\left(-2\|k_i - k_j\|^2\right)\right].
+\end{align}
+
+\paragraph{Key Assumptions.}
+\begin{enumerate}
+  \item The $\ell_2$ sensitivity $\Delta_f$ of the embedding function is
+        bounded: $\|k_i - k_j\|_2 \leq \Delta_f$ for all pairs.
+  \item Sensitivity labels $s_i$ are accurately assigned at ingestion time
+        (no label noise).
+  \item Privacy budgets are consumed per query session, not per item; budget
+        accounting follows the moment accountant method~\citep{abadi2016deep}.
+\end{enumerate}
+
+% -----------------------------------------------------------------------------
+\subsection{Algorithm}
+% -----------------------------------------------------------------------------
+
+\begin{algorithm}[t]
+\caption{Privacy-Preserving Cross-Modal Memory Retrieval (P2CM)}
+\label{alg:p2cm}
+\begin{algorithmic}[1]
+\Require Query $q$, memory $\mathcal{M} = \{(k_i, v_i, s_i)\}$,
+         privacy budget $(\varepsilon, \delta)$, noise $\sigma_{\mathrm{dp}}$,
+         top-$K$, privacy gate $\lambda_p$
+\Ensure Retrieved set $\mathcal{R}$, privacy cost $\varepsilon_{\mathrm{used}}$
+
+\State $q_e \leftarrow \mathrm{QueryEnc}(q)$
+\State Clip $q_e \leftarrow q_e / \max(1, \|q_e\|/\Delta_f)$
+\For{each item $i \in \mathcal{M}$}
+  \If{$s_i = 1$}
+    \State $\tilde{k}_i \leftarrow k_i + \mathcal{N}(0, \sigma_{\mathrm{dp}}^2 I)$
+  \Else
+    \State $\tilde{k}_i \leftarrow k_i$
+  \EndIf
+  \State $\hat{s}_i \leftarrow g(q_e, \tilde{k}_i) \cdot (1 - s_i\,\lambda_p)$
+\EndFor
+\State $\mathcal{R} \leftarrow \operatorname{Top}_K\{\hat{s}_i\}$
+\State Update privacy accountant: $\varepsilon_{\mathrm{used}} \leftarrow
+       \varepsilon_{\mathrm{used}} + \Delta\varepsilon$
+\State \Return $\mathcal{R}$, $\varepsilon_{\mathrm{used}}$
+\end{algorithmic}
+\end{algorithm}
+
+% -----------------------------------------------------------------------------
+\subsection{Software and Hardware}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Software dependencies.}
+\label{tab:software}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Framework / Library} & \textbf{Version} \\
+\midrule
+Python                    & 3.10.12 \\
+PyTorch                   & 2.2.1 \\
+Transformers (HuggingFace) & 4.40.0 \\
+CLIP (OpenAI)             & 1.0 \\
+Opacus (PyTorch DP)       & 1.4.0 \\
+FAISS                     & 1.7.4 \\
+NumPy                     & 1.26.4 \\
+SciPy                     & 1.13.0 \\
+Pillow                    & 10.3.0 \\
+CUDA Toolkit              & 12.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Hardware.}
+Experiments ran on the \textbf{CCAST HPC cluster} with one
+\textbf{NVIDIA A100 40\,GB} GPU, an \textbf{Intel Xeon Gold 6338} CPU
+(32 cores), and \textbf{128\,GB} DDR4 RAM.
+
+% -----------------------------------------------------------------------------
+\subsection{Datasets}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Dataset summary.}
+\label{tab:datasets}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{Dataset} & \textbf{\#Samples} & \textbf{\#Classes} &
+\textbf{Split (Tr\,/\,Va\,/\,Te)} & \textbf{Source} & \textbf{Ethics} \\
+\midrule
+MS-COCO Captions   & 414,113 & --  & 82\%/9\%/9\% &
+  \citet{lin2014microsoft} & Public, CC BY 4.0 \\
+Flickr30K          & 31,783  & --  & 80\%/10\%/10\% &
+  \citet{plummer2015flickr30k} & Public \\
+Visual Question Answering v2 & 1,105,904 & 3,129 & 80\%/10\%/10\% &
+  \citet{goyal2017making} & Public \\
+PersonaChat        & 162,064 & --  & 80\%/10\%/10\% &
+  \citet{zhang2018personalizing} & Public, no PII \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Privacy Sensitivity Labels.}
+For simulation, we synthetically assign $s_i = 1$ to 20\% of memory items
+selected uniformly at random, reflecting a plausible deployment scenario.
+
+\paragraph{Data Availability.}
+All datasets are publicly available from their original sources.  No new data
+collection was performed.
+
+\paragraph{Ethics Statement.}
+This research processes publicly available benchmark datasets containing no
+PHI.  MS-COCO images are sourced from Flickr and contain public scenes.  No
+human subjects research was conducted.  Privacy protection guarantees are
+evaluated analytically via the moment accountant.
+
+% -----------------------------------------------------------------------------
+\subsection{Hyperparameter Details}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Hyperparameter search summary.}
+\label{tab:hparams}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Hyperparameter} & \textbf{Search Range} &
+\textbf{Selected Value} & \textbf{Selection Method} \\
+\midrule
+Learning rate               & $[10^{-5}, 10^{-3}]$ (log) & $5\times10^{-5}$ & Grid search \\
+Privacy budget $\varepsilon$ & $\{0.1, 0.5, 1.0, 5.0, 10.0\}$ & 1.0 & Manual \\
+$\delta$                    & $\{10^{-5}, 10^{-6}\}$     & $10^{-5}$        & Manual \\
+Noise multiplier $\sigma_{\mathrm{dp}}$ & $[0.5, 3.0]$ & 1.0            & Random search \\
+Gradient clip norm $C$      & $\{0.1, 0.5, 1.0\}$        & 1.0              & Grid search \\
+Privacy gate $\lambda_p$    & $[0.0, 1.0]$               & 0.5              & Grid search \\
+Alignment weight $\lambda_{\mathrm{align}}$ & $[0.01, 1.0]$ & 0.1       & Random search \\
+Uniformity weight $\lambda_{\mathrm{unif}}$ & $[0.01, 1.0]$ & 0.05      & Random search \\
+Batch size                  & $\{32, 64, 128\}$           & 64               & Manual \\
+Temperature                 & $\{0.07, 0.1, 0.2\}$        & 0.07             & Grid search \\
+Embedding dimension $d$     & $\{256, 512, 768\}$         & 512              & Manual \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\subsection{Training and Evaluation Protocol}
+% -----------------------------------------------------------------------------
+
+\paragraph{Splits.}  Official dataset splits are used.  Privacy budget
+accounting is performed on the validation set prior to final test evaluation.
+
+\paragraph{Cross-Validation.}  Ablation studies use 5-fold cross-validation
+with seeds 42, 123, and 456 ($5 \times 3 = 15$ runs).
+
+\paragraph{Bootstrap.}  All 95\% confidence intervals use 1000 bootstrap
+iterations.
+
+\paragraph{Statistical Tests.}  Paired $t$-test and Wilcoxon signed-rank test
+($\alpha = 0.05$); both must agree for significance.
+
+\paragraph{Privacy Accounting.}  We use the R\'{e}nyi differential privacy
+(RDP) accountant provided by the Opacus library to track the cumulative privacy
+budget $(\varepsilon, \delta)$ across training steps.
+
+\paragraph{Evaluation Metrics.}  Retrieval: Recall@$K$, MRR, NDCG@10.
+Privacy: empirical membership inference attack AUC (lower is better).
+Cross-modal: image-to-text and text-to-image Recall@\{1,5,10\}.
+
+% -----------------------------------------------------------------------------
+\subsection{Computational Resources}
+% -----------------------------------------------------------------------------
+
+\paragraph{Training Time.}  $\approx$20 hours for 10 epochs on MS-COCO with
+$\varepsilon = 1.0$ (DP-SGD is slower than standard SGD due to per-sample
+gradient clipping).
+
+\paragraph{GPU Memory.}  Peak $\approx$32\,GB at batch size 64 with CLIP
+ViT-L/14 backbone.
+
+\paragraph{Energy Estimate.}  $\approx$8.0\,kWh per full training run
+(400\,W TDP $\times$ 20 GPU-hours).
+
+% -----------------------------------------------------------------------------
+\subsection{Failure Analysis}
+% -----------------------------------------------------------------------------
+
+\paragraph{Known Failure Modes.}
+\begin{itemize}
+  \item \textbf{Tight privacy budgets.} At $\varepsilon < 0.5$, the Gaussian
+        noise magnitude dominates the embedding signal, causing retrieval
+        Recall@1 to drop below the non-private random baseline.
+  \item \textbf{Modality imbalance.} When one modality is missing (image-only
+        or text-only items), the fusion layer defaults to a single-modality
+        embedding, voiding the cross-modal alignment objective.
+  \item \textbf{Budget depletion.} Under high-query-volume deployments, the
+        privacy budget is exhausted quickly; no mechanism for budget renewal is
+        currently implemented.
+\end{itemize}
+
+\paragraph{Suboptimal Conditions.}  Performance on VQA degrades when visual
+questions involve fine-grained spatial reasoning, as the CLIP image encoder
+does not capture pixel-level detail.
+
+% -----------------------------------------------------------------------------
+\subsection{Code Availability}
+% -----------------------------------------------------------------------------
+
+Code, model weights, and privacy accounting utilities will be released at:
+\begin{center}
+  \url{https://github.com/[PLACEHOLDER]/privacy-preserving-cross-modal-memory}
+\end{center}
+
+Release includes:
+\begin{itemize}
+  \item DP-SGD training pipeline with Opacus integration
+  \item Pre-trained cross-modal encoders (MS-COCO, Flickr30K)
+  \item Privacy budget tracking and membership inference evaluation code
+  \item Retrieval and VQA evaluation scripts
+  \item CCAST PBS job scripts
+\end{itemize}

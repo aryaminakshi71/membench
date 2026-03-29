@@ -1,0 +1,94 @@
+2026-03-26 00:31:24,636 [INFO] 12_MultiTask_Framework_Eval — Paper 5 — Multi-Task Framework for Blood Cell Analysis evaluation
+2026-03-26 00:31:24,636 [INFO] 12_MultiTask_Framework_Eval — Datasets: ['bmc']
+2026-03-26 00:31:25,395 [INFO] 12_MultiTask_Framework_Eval — Loaded 'bmc': 7000 images, 1 classes: ['bone_marrow_cell_dataset']
+2026-03-26 00:31:25,395 [INFO] 12_MultiTask_Framework_Eval — 
+============================================================
+Evaluating 'bmc' — full multi-task model
+============================================================
+2026-03-26 00:31:25,396 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=1/5
+2026-03-26 00:40:10,079 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 00:40:10,080 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 00:40:21,497 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=2/5
+2026-03-26 00:49:04,185 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 00:49:04,186 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 00:49:15,514 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=3/5
+2026-03-26 00:57:58,309 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 00:57:58,310 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 00:58:09,857 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=4/5
+2026-03-26 01:06:52,876 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 01:06:52,876 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 01:07:04,244 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=5/5
+2026-03-26 01:15:46,831 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 01:15:46,832 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 01:15:58,252 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=1/5
+2026-03-26 01:24:39,739 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 01:24:39,740 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 01:24:51,115 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=2/5
+2026-03-26 01:33:33,165 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 01:33:33,166 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 01:33:44,639 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=3/5
+2026-03-26 01:42:27,716 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 01:42:27,717 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 01:42:38,966 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=4/5
+2026-03-26 01:51:22,076 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 01:51:22,076 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 01:51:33,698 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=5/5
+2026-03-26 02:00:15,919 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 02:00:15,920 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 02:00:27,172 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=1/5
+2026-03-26 02:09:14,313 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 02:09:14,313 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 02:09:25,799 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=2/5
+2026-03-26 02:18:12,664 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 02:18:12,665 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 02:18:24,574 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=3/5
+2026-03-26 02:27:14,734 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 02:27:14,734 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 02:27:26,727 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=4/5
+2026-03-26 02:36:16,431 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 02:36:16,432 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 02:36:28,713 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=5/5
+2026-03-26 02:45:18,149 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 02:45:18,150 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 02:45:29,576 [INFO] 12_MultiTask_Framework_Eval —   bmc: acc=1.0000 ± 0.0000, morph_mae=0.0156, count_mae=0.2826
+2026-03-26 02:45:29,576 [INFO] 12_MultiTask_Framework_Eval — 
+=== Baselines ===
+2026-03-26 09:30:17,352 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 09:30:17,558 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 13:29:06,234 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/convnext_tiny.in12k_ft_in1k)
+2026-03-26 13:29:06,399 [INFO] timm.models._hub — [timm/convnext_tiny.in12k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 15:51:46,354 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/swin_tiny_patch4_window7_224.ms_in1k)
+2026-03-26 15:51:46,510 [INFO] timm.models._hub — [timm/swin_tiny_patch4_window7_224.ms_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 18:11:46,336 [INFO] 12_MultiTask_Framework_Eval — 
+=== Ablations ===
+2026-03-26 18:11:46,336 [INFO] 12_MultiTask_Framework_Eval —   Ablation 'single_task_classification'
+2026-03-26 20:25:19,606 [INFO] 12_MultiTask_Framework_Eval —   Ablation 'dual_task_cls_morph'
+2026-03-26 22:36:53,394 [INFO] 12_MultiTask_Framework_Eval —   Ablation 'dual_task_cls_count'
+2026-03-27 00:48:07,664 [INFO] 12_MultiTask_Framework_Eval —   Ablation 'full_multitask'
+2026-03-27 02:59:37,935 [INFO] 12_MultiTask_Framework_Eval —   Ablation 'full_plus_metalearning'
+2026-03-27 05:11:18,322 [INFO] 12_MultiTask_Framework_Eval —   Computing multi-task learning gain...
+2026-03-27 05:11:18,323 [INFO] 12_MultiTask_Framework_Eval — 
+=== Paper-specific metrics ===
+2026-03-27 05:20:02,014 [INFO] 12_MultiTask_Framework_Eval —   Task interference analysis...
+2026-03-27 05:20:02,523 [WARNING] 12_MultiTask_Framework_Eval — Gradient cosine similarity failed: The size of tensor a (24557633) must match the size of tensor b (24689733) at non-singleton dimension 0
+2026-03-27 05:20:02,523 [INFO] 12_MultiTask_Framework_Eval —   Few-shot adaptation (MetaLearner)...
+2026-03-27 05:20:02,523 [INFO] 12_MultiTask_Framework_Eval —   Few-shot adaptation: shots=[1, 5, 10]
+2026-03-27 05:20:22,209 [WARNING] SanityChecker — [WARN][12_MultiTask_Framework] bmc.accuracy=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+2026-03-27 05:20:22,209 [WARNING] SanityChecker — [WARN][12_MultiTask_Framework] bmc.macro_f1=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+2026-03-27 05:20:22,234 [INFO] 12_MultiTask_Framework_Eval — Statistical comparisons computed for 1 datasets
+2026-03-27 05:20:22,238 [INFO] 12_MultiTask_Framework_Eval — 
+Results saved to /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/results/comprehensive_evaluation/paper5_multitask_framework_results.json
+2026-03-27 05:20:22,374 [INFO] 12_MultiTask_Framework_Eval — Saved accuracy/F1 bar chart to /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/results/comprehensive_evaluation/figures/accuracy_f1_comparison.png
+2026-03-27 05:20:22,556 [INFO] 12_MultiTask_Framework_Eval — Saved confusion matrix for bmc
+2026-03-27 05:20:22,560 [INFO] 12_MultiTask_Framework_Eval — Evaluation complete.
+
+============================================================
+SANITY CHECK REPORT: 12_MultiTask_Framework
+============================================================
+
+[WARNINGS] 2 warning(s):
+  [WARN][12_MultiTask_Framework] bmc.accuracy=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+  [WARN][12_MultiTask_Framework] bmc.macro_f1=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+
+Result: PASSED
+

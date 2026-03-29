@@ -1,0 +1,18 @@
+=== TF-IDF-Memory — Evaluation Summary ===
+Timestamp: 2026-03-26T13:02:11.216094Z
+Seeds: [42, 123, 456]
+Bootstrap iterations: 1000
+
+--- NarrativeQA (n_queries=500, n_memories=355) ---
+  MRR:        0.0261 ± 0.0000  95%CI=(0.02186330911320653, 0.030870213802628117)
+  MAP:        0.0261 ± 0.0000
+  P@1  :      0.0020 ± 0.0000  R@1=0.0020  NDCG@1=0.0020
+  P@5  :      0.0088 ± 0.0000  R@5=0.0440  NDCG@5=0.0239
+  P@10 :      0.0064 ± 0.0000  R@10=0.0640  NDCG@10=0.0302
+  P@20 :      0.0050 ± 0.0000  R@20=0.1000  NDCG@20=0.0392
+  Latency:    1.67ms (p95=1.69ms, p99=1.71ms)
+  QPS:        599.0
+  Index size: 0.00 MB
+
+=== Sanity Check Log ===
+WARNING: NarrativeQA MRR is identical across all seeds ([0.026075793214480114, 0.026075793214480114, 0.026075793214480114]) — check if seeds are applied

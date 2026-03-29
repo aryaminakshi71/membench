@@ -1,0 +1,79 @@
+# hyperparameters.yaml
+# Paper: LLM-07 — Multi-Agent Collaborative Memory
+# All hyperparameters documented with value, search range, selection method, and description.
+
+embedding:
+  embedding_dim:
+    value: 768
+    range_searched: [256, 512, 768, 1024]
+    selection_method: "grid_search"
+    description: "Shared embedding dimension for cross-agent memory communication and retrieval."
+
+hierarchy:
+  n_hierarchy_levels:
+    value: 3
+    range_searched: [2, 3, 4, 5]
+    selection_method: "grid_search"
+    description: "Hierarchy depth for agent-local and shared global memory structures."
+
+lsh:
+  lsh_n_functions:
+    value: 8
+    range_searched: [4, 8, 16, 32]
+    selection_method: "grid_search"
+    description: "Hash functions per table for fast inter-agent memory deduplication."
+  lsh_n_tables:
+    value: 4
+    range_searched: [2, 4, 8]
+    selection_method: "grid_search"
+    description: "LSH tables per agent; shared tables enable collaborative retrieval across agents."
+
+training:
+  batch_size:
+    value: 64
+    range_searched: [16, 32, 64, 128]
+    selection_method: "grid_search"
+    description: "Per-agent mini-batch size for distributed memory consolidation updates."
+
+memory:
+  max_memories:
+    value: 100000
+    range_searched: [10000, 50000, 100000, 500000]
+    selection_method: "manual"
+    description: "Total shared memory bank capacity across all collaborating agents."
+
+retrieval:
+  k_values:
+    value: [1, 5, 10, 20, 50]
+    range_searched: [1, 100]
+    selection_method: "manual"
+    description: "k values for both agent-local and global collaborative Recall@k evaluation."
+
+multi_agent:
+  n_agents:
+    value: 4
+    range_searched: [2, 4, 8, 16]
+    selection_method: "grid_search"
+    description: "Number of collaborating agents sharing the memory pool."
+  sync_interval:
+    value: 10
+    range_searched: [1, 5, 10, 50]
+    selection_method: "grid_search"
+    description: "Number of local update steps between inter-agent memory synchronisation events."
+
+reproducibility:
+  seeds:
+    value: [42, 123, 456, 789, 1024]
+    range_searched: null
+    selection_method: "manual"
+    description: "Seeds for agent initialisation, task assignment, and communication topology sampling."
+  n_bootstrap:
+    value: 1000
+    range_searched: [100, 500, 1000, 5000]
+    selection_method: "manual"
+    description: "Bootstrap iterations for collaborative retrieval metric confidence intervals."
+  n_folds:
+    value: 5
+    range_searched: [3, 5, 10]
+    selection_method: "manual"
+    description: "Cross-validation folds over collaborative task splits for model selection."

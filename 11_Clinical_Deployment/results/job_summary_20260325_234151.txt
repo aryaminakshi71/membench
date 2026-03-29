@@ -1,0 +1,16 @@
+TRAINING_STATUS=SUCCESS
+FULL_EVAL_STATUS=SUCCESS
+============================================================
+  JOB SUMMARY: MiCAAAI Paper4 - Clinical Deployment
+============================================================
+  Job ID         : 614436.bright04
+  Node           : /cm/local/apps/openpbs/var/spool/aux/614436.bright04
+  End time       : Fri Mar 27 02:31:56 AM CDT 2026
+  Paper dir      : /mmfs1/scratch/minakshi.arya/LLMResearch/11_Clinical_Deployment
+  Checkpoint dir : /mmfs1/scratch/minakshi.arya/LLMResearch/11_Clinical_Deployment/checkpoints
+  Results dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/11_Clinical_Deployment/results
+  Archive dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/11_Clinical_Deployment/results/archive_20260325_234151
+  Eval datasets  : bmc
+  Training exit  : 0
+  Eval exit      : 0
+============================================================

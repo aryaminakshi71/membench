@@ -1,0 +1,53 @@
+# Configuration for Explainable Human-AI Collaborative Memory
+# Combines explanation-aware reasoning with human-AI collaboration
+
+# Model settings - Using Qwen3 for embeddings
+models:
+  embedding: "BAAI/bge-large-en-v1.5"
+  embedding_dim: 1024  # Qwen3-Embedding produces 1024-dimensional embeddings
+
+# Experiment settings
+experiment:
+  batch_size: 64  # Larger batch for Qwen3
+  num_epochs: 10
+  learning_rate: 1e-4
+  retrieval_k: 10
+  max_memories: 10000  # Limit per dataset for publication rigor
+  max_memories_total: 50000  # Total limit
+
+# Explanation settings (from Explanation-CoT)
+explanation:
+  max_cot_steps: 5
+  enable_explanations: true
+  explanation_method: "attention"  # "attention", "gradient", "lime"
+  explanation_threshold: 0.7
+
+# Human-AI collaboration settings (from Human-AI)
+collaboration:
+  feedback_threshold: 0.7
+  enable_human_feedback: true
+  max_iterations: 3
+  collaboration_mode: "iterative"  # "iterative", "parallel", "hybrid"
+
+# Chain of Thought settings
+cot:
+  enable_cot: true
+  max_reasoning_steps: 5
+  store_cot_traces: true
+  cot_confidence_threshold: 0.6
+
+# Dataset paths (using shared datasets folder)
+datasets:
+  ms_marco: "../../shared_datasets/ms_marco"
+  narrativeqa: "../../shared_datasets/narrativeqa"
+  natural_questions: "../../shared_datasets/natural_questions"
+  persona_chat: "../../shared_datasets/persona_chat"
+  triviaqa: "../../shared_datasets/triviaqa"
+
+# LLM settings (Ollama for local inference)
+llm:
+  enable_llm: false  # Set to true if Ollama is running
+  model: "llama3.2:1b"   # Ollama model name (llama3.2:1b is ~1.2GB)
+  base_url: "http://localhost:11434"
+  temperature: 0.3   # Lower temperature for consistent explanations
+  max_tokens: 256   # Max tokens for explanation generation

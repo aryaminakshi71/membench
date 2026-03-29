@@ -1,0 +1,3 @@
+SANITY CHECK REPORT: MemBench.FAISS-Flat-Memory
+Result: PASSED
+

@@ -1,0 +1,4 @@
+SANITY CHECK REPORT: MemBench.FAISS-Flat-Memory
+Result: PASSED
+
+[WARN][MemBench.FAISS-Flat-Memory] NaturalQuestions.recall@50=0.988000 is suspiciously perfect (>=0.98). Verify this is from real evaluation.

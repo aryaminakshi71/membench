@@ -1,0 +1,20 @@
+{
+  "title": "Contrastive Forgetting with Fidelity-Guaranteed Compression",
+  "venue": "ICML 2026 / NeurIPS 2026",
+  "key_novelty": "Unified memory optimization pipeline combining contrastive learning, learnable forgetting curves, and compression with fidelity guarantees",
+  "merged_from": [
+    "Cognitive Forgetting Curves for LLM Memory (2)",
+    "Contrastive Memory Learning: What NOT to Remember (11)",
+    "Memory Compression with Fidelity Guarantees (19)"
+  ],
+  "datasets": [
+    "LOCOMO + Annotations",
+    "PersonaChat",
+    "DailyDialog",
+    "TruthfulQA",
+    "Synthetic Forgetting Dataset",
+    "Custom Contrastive-Forgetting-Compression-Eval"
+  ],
+  "hypothesis": "Combining contrastive learning, forgetting curves, and compression achieves 60-80% storage reduction while improving memory quality by 20-30%",
+  "model_comparisons": 20
+}

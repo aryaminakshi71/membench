@@ -1,0 +1,18 @@
+=== BM25-Memory — Evaluation Summary ===
+Timestamp: 2026-03-26T13:02:09.892898Z
+Seeds: [42, 123, 456]
+Bootstrap iterations: 1000
+
+--- NarrativeQA (n_queries=500, n_memories=355) ---
+  MRR:        0.0188 ± 0.0000  95%CI=(0.015684075694779344, 0.02255797190469716)
+  MAP:        0.0188 ± 0.0000
+  P@1  :      0.0020 ± 0.0000  R@1=0.0020  NDCG@1=0.0020
+  P@5  :      0.0044 ± 0.0000  R@5=0.0220  NDCG@5=0.0114
+  P@10 :      0.0050 ± 0.0000  R@10=0.0500  NDCG@10=0.0202
+  P@20 :      0.0049 ± 0.0000  R@20=0.0980  NDCG@20=0.0323
+  Latency:    0.53ms (p95=0.85ms, p99=1.09ms)
+  QPS:        1886.7
+  Index size: 0.00 MB
+
+=== Sanity Check Log ===
+WARNING: NarrativeQA MRR is identical across all seeds ([0.018816108500676044, 0.018816108500676044, 0.018816108500676044]) — check if seeds are applied

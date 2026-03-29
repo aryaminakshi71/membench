@@ -1,0 +1,16 @@
+{
+  "title": "Foundation Model for Medical Image Analysis",
+  "venue": "MICCAI 2026",
+  "key_novelty": "Foundation model pretraining with enhanced techniques for medical imaging, achieving >95% accuracy with advanced data augmentation, label smoothing, and test-time augmentation",
+  "datasets": [
+    "all_idb",
+    "idb",
+    "aml",
+    "blood_cancer",
+    "blood_cell_all",
+    "cnmc",
+    "multi_cancer"
+  ],
+  "hypothesis": "Foundation model pretraining with enhanced training techniques achieves >95% accuracy on medical image classification tasks",
+  "model_comparisons": 12
+}

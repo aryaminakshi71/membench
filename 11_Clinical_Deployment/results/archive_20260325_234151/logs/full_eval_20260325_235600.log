@@ -1,0 +1,27 @@
+2026-03-26 00:23:02,878 [INFO] 11_Clinical_Deployment_Eval — Paper 4 — Federated Learning for Clinical Deployment evaluation
+2026-03-26 00:23:02,878 [INFO] 11_Clinical_Deployment_Eval — Datasets: ['cnmc']
+2026-03-26 00:23:04,382 [INFO] 11_Clinical_Deployment_Eval — Loaded 'cnmc': 15114 images, 3 classes
+2026-03-26 00:23:04,382 [INFO] 11_Clinical_Deployment_Eval — 
+============================================================
+Evaluating 'cnmc' — centralized model
+============================================================
+2026-03-26 00:23:04,385 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=1/5
+2026-03-26 01:03:29,274 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=2/5
+2026-03-26 01:43:34,533 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=3/5
+2026-03-26 02:23:19,698 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=4/5
+2026-03-26 03:03:27,193 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=5/5
+2026-03-26 03:43:54,541 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=1/5
+2026-03-26 04:25:03,344 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=2/5
+2026-03-26 05:05:31,104 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=3/5
+2026-03-26 05:45:07,527 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=4/5
+2026-03-26 06:25:49,458 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=5/5
+2026-03-26 07:05:39,668 [INFO] 11_Clinical_Deployment_Eval —   Seed=456, Fold=1/5
+2026-03-26 07:45:17,436 [INFO] 11_Clinical_Deployment_Eval —   Seed=456, Fold=2/5
+2026-03-26 08:25:23,117 [INFO] 11_Clinical_Deployment_Eval —   Seed=456, Fold=3/5
+2026-03-26 09:05:05,972 [INFO] 11_Clinical_Deployment_Eval —   Seed=456, Fold=4/5
+2026-03-26 09:46:19,202 [INFO] 11_Clinical_Deployment_Eval —   Seed=456, Fold=5/5
+2026-03-26 10:26:25,189 [INFO] 11_Clinical_Deployment_Eval —   cnmc: acc=0.8903 ± 0.0119
+2026-03-26 10:26:25,189 [INFO] 11_Clinical_Deployment_Eval — 
+=== Baselines ===
+2026-03-27 01:59:43,497 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-27 01:59:43,662 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.

@@ -1,0 +1,5 @@
+SANITY CHECK REPORT: 11_Clinical_Deployment
+Result: PASSED
+
+[WARN][11_Clinical_Deployment] all_idb.accuracy=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+[WARN][11_Clinical_Deployment] all_idb.macro_f1=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.

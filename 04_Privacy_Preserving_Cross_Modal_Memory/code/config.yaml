@@ -1,0 +1,47 @@
+# Configuration for Privacy-Preserving Cross-Modal Memory
+# Combines privacy-preserving mechanisms with cross-modal fusion
+
+# Model settings - Using Qwen3 for embeddings
+models:
+  embedding: "BAAI/bge-large-en-v1.5"
+  text_dim: 1024
+  image_dim: 512
+  fused_dim: 1024
+
+# Experiment settings
+experiment:
+  batch_size: 64  # Larger batch for Qwen3
+  num_epochs: 10
+  learning_rate: 1e-4
+  retrieval_k: 10
+  max_memories: 10000  # Limit per dataset for publication rigor
+  max_memories_total: 50000  # Total limit
+
+# Privacy settings (from Privacy-Preserving)
+privacy:
+  epsilon: 1.0  # Differential privacy parameter
+  delta: 1e-5  # Differential privacy parameter
+  noise_scale: 0.1
+  apply_privacy: true
+  privacy_method: "gaussian"  # "gaussian" or "laplace"
+
+# Cross-modal fusion settings (from Cross-Modal)
+cross_modal:
+  fusion_method: "attention"  # "attention", "concat", "weighted"
+  enable_text: true
+  enable_image: true
+  alignment_weight: 0.5
+
+# Adversarial robustness
+adversarial:
+  enable_adversarial_training: true
+  epsilon_attack: 0.1
+  num_adversarial_examples: 100
+
+# Dataset paths (using shared datasets folder)
+datasets:
+  ms_marco: "../../shared_datasets/ms_marco"
+  narrativeqa: "../../shared_datasets/narrativeqa"
+  natural_questions: "../../shared_datasets/natural_questions"
+  persona_chat: "../../shared_datasets/persona_chat"
+  triviaqa: "../../shared_datasets/triviaqa"

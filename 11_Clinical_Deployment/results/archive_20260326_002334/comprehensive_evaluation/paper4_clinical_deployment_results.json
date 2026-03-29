@@ -1,0 +1,373 @@
+{
+  "paper": "11_Clinical_Deployment",
+  "model": "RobustClinicalModel_FederatedLearning",
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "n_folds": 5,
+  "n_institutions": 5,
+  "n_fed_rounds": 10,
+  "fgsm_epsilon": 0.00784313725490196,
+  "datasets": {
+    "all_idb": {
+      "n_samples": 150,
+      "n_classes": 3,
+      "class_names": [
+        "L1",
+        "L2",
+        "L3"
+      ],
+      "accuracy": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "balanced_accuracy": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "macro_f1": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "macro_auc_roc": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "cohen_kappa": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "mcc": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "ece": {
+        "mean": 0.00016162973471283391,
+        "std": 0.00010288664825984347
+      },
+      "accuracy_ci95": [
+        1.0,
+        1.0
+      ],
+      "aggregate_confusion_matrix": [
+        [
+          150,
+          0,
+          0
+        ],
+        [
+          0,
+          150,
+          0
+        ],
+        [
+          0,
+          0,
+          150
+        ]
+      ],
+      "sanity_issues": []
+    }
+  },
+  "baselines": {
+    "ResNet50Baseline": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "DenseNet121Baseline": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "EfficientNetB0Baseline": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "ViTB16Baseline": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "ConvNeXt-T": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "Swin-T": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "SVMBaseline": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 0.9755555555555556,
+          "std": 0.025724082006200497
+        }
+      }
+    }
+  },
+  "ablations": {
+    "fedavg_only": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 0.3444444444444444,
+          "std": 0.11265592760565847
+        }
+      }
+    },
+    "adversarial_only": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "fedavg_plus_adversarial": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 0.4444444444444445,
+          "std": 0.13425606637327303
+        }
+      }
+    },
+    "full": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 0.3911111111111111,
+          "std": 0.15891608158916556
+        }
+      }
+    }
+  },
+  "paper_specific": {
+    "federated_learning": {
+      "centralized_upper_bound": {
+        "accuracy": 1.0,
+        "note": "Upper bound: all data centralized"
+      },
+      "fedavg": {
+        "mode": "fedavg",
+        "final_accuracy": 0.5333333333333333,
+        "round_accuracies": [
+          0.36666666666666664,
+          0.3333333333333333,
+          0.3333333333333333,
+          0.36666666666666664,
+          0.4,
+          0.4666666666666667,
+          0.4666666666666667,
+          0.5333333333333333,
+          0.5333333333333333,
+          0.5333333333333333
+        ],
+        "convergence_round": 8,
+        "per_institution_accuracy_final": [
+          0.5,
+          0.75,
+          0.5,
+          0.75,
+          0.25
+        ],
+        "per_institution_variance": 0.034999999999999996,
+        "n_institutions": 5,
+        "n_rounds": 10,
+        "performance_gap_vs_centralized": 0.4666666666666667
+      },
+      "fedprox": {
+        "mode": "fedprox",
+        "final_accuracy": 0.5333333333333333,
+        "round_accuracies": [
+          0.03333333333333333,
+          0.06666666666666667,
+          0.03333333333333333,
+          0.13333333333333333,
+          0.23333333333333334,
+          0.36666666666666664,
+          0.43333333333333335,
+          0.4666666666666667,
+          0.5333333333333333,
+          0.5333333333333333
+        ],
+        "convergence_round": 9,
+        "per_institution_accuracy_final": [
+          0.5,
+          0.5,
+          0.25,
+          0.75,
+          0.25
+        ],
+        "per_institution_variance": 0.035,
+        "n_institutions": 5,
+        "n_rounds": 10,
+        "performance_gap_vs_centralized": 0.4666666666666667
+      },
+      "scaffold": {
+        "mode": "scaffold",
+        "final_accuracy": 0.7,
+        "round_accuracies": [
+          0.6666666666666666,
+          0.6333333333333333,
+          0.6333333333333333,
+          0.6,
+          0.6,
+          0.6666666666666666,
+          0.6666666666666666,
+          0.7,
+          0.7,
+          0.7
+        ],
+        "convergence_round": 1,
+        "per_institution_accuracy_final": [
+          1.0,
+          1.0,
+          0.75,
+          0.75,
+          0.75
+        ],
+        "per_institution_variance": 0.015,
+        "n_institutions": 5,
+        "n_rounds": 10,
+        "performance_gap_vs_centralized": 0.30000000000000004
+      }
+    },
+    "robustness": {
+      "all_idb": {
+        "epsilon": 0.00784313725490196,
+        "clean_accuracy": 1.0,
+        "adversarial_accuracy": 1.0,
+        "robustness_gap": 0.0,
+        "n_samples": 30
+      }
+    },
+    "calibration_uncertainty": {
+      "all_idb": {
+        "ece_clean": 7.10671512125474e-05,
+        "mce_clean": 0.00015151500701904297,
+        "ece_adversarial": 0.0011947410465735528,
+        "mce_adversarial": 0.0024976730346679688,
+        "uncertainty_accuracy_correlation": NaN,
+        "note": "Negative correlation expected: higher uncertainty -> lower accuracy"
+      }
+    }
+  },
+  "sanity": {
+    "passed": true,
+    "errors": [],
+    "warnings": [
+      "[WARN][11_Clinical_Deployment] all_idb.accuracy=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.",
+      "[WARN][11_Clinical_Deployment] all_idb.macro_f1=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation."
+    ]
+  },
+  "statistical_comparisons": {
+    "all_idb": {
+      "ResNet50Baseline": {
+        "paired_t_p": NaN,
+        "paired_t_significant": "False",
+        "wilcoxon_p": NaN,
+        "wilcoxon_significant": false,
+        "cohens_d": 0.0,
+        "main_mean": 1.0,
+        "baseline_mean": 1.0,
+        "main_better": false,
+        "bonferroni_p": NaN,
+        "significant_bonferroni": false
+      },
+      "DenseNet121Baseline": {
+        "paired_t_p": NaN,
+        "paired_t_significant": "False",
+        "wilcoxon_p": NaN,
+        "wilcoxon_significant": false,
+        "cohens_d": 0.0,
+        "main_mean": 1.0,
+        "baseline_mean": 1.0,
+        "main_better": false,
+        "bonferroni_p": NaN,
+        "significant_bonferroni": false
+      },
+      "EfficientNetB0Baseline": {
+        "paired_t_p": NaN,
+        "paired_t_significant": "False",
+        "wilcoxon_p": NaN,
+        "wilcoxon_significant": false,
+        "cohens_d": 0.0,
+        "main_mean": 1.0,
+        "baseline_mean": 1.0,
+        "main_better": false,
+        "bonferroni_p": NaN,
+        "significant_bonferroni": false
+      },
+      "ViTB16Baseline": {
+        "paired_t_p": NaN,
+        "paired_t_significant": "False",
+        "wilcoxon_p": NaN,
+        "wilcoxon_significant": false,
+        "cohens_d": 0.0,
+        "main_mean": 1.0,
+        "baseline_mean": 1.0,
+        "main_better": false,
+        "bonferroni_p": NaN,
+        "significant_bonferroni": false
+      },
+      "ConvNeXt-T": {
+        "paired_t_p": NaN,
+        "paired_t_significant": "False",
+        "wilcoxon_p": NaN,
+        "wilcoxon_significant": false,
+        "cohens_d": 0.0,
+        "main_mean": 1.0,
+        "baseline_mean": 1.0,
+        "main_better": false,
+        "bonferroni_p": NaN,
+        "significant_bonferroni": false
+      },
+      "Swin-T": {
+        "paired_t_p": NaN,
+        "paired_t_significant": "False",
+        "wilcoxon_p": NaN,
+        "wilcoxon_significant": false,
+        "cohens_d": 0.0,
+        "main_mean": 1.0,
+        "baseline_mean": 1.0,
+        "main_better": false,
+        "bonferroni_p": NaN,
+        "significant_bonferroni": false
+      },
+      "SVMBaseline": {
+        "paired_t_p": 0.0031659705218433595,
+        "paired_t_significant": "True",
+        "wilcoxon_p": 0.009374768459434876,
+        "wilcoxon_significant": "True",
+        "cohens_d": 0.918033802929619,
+        "main_mean": 1.0,
+        "baseline_mean": 0.9755555555555556,
+        "main_better": true,
+        "bonferroni_p": 0.022161793652903515,
+        "significant_bonferroni": true
+      }
+    }
+  }
+}

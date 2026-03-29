@@ -1,0 +1,22 @@
+{
+  "title": "Hierarchical Uncertainty-Aware Scalable Memory Retrieval",
+  "venue": "SIGIR 2026 / KDD 2026 / AISTATS 2026",
+  "key_novelty": "Combined hierarchical pyramid structures, uncertainty quantification, and sub-linear indexing for O(log n) retrieval with quality guarantees",
+  "merged_from": [
+    "Sub-Linear Scalable Memory Retrieval (15)",
+    "Hierarchical Abstraction Memory Pyramids (6)",
+    "Uncertainty-Quantified Memory Retrieval (12)"
+  ],
+  "datasets": [
+    "Synthetic large-scale",
+    "LOCOMO scaled up",
+    "MS MARCO passages",
+    "TriviaQA",
+    "Natural Questions",
+    "NarrativeQA",
+    "QMSum",
+    "Custom Hierarchical-Uncertainty-Scale-Eval"
+  ],
+  "hypothesis": "Combining hierarchical structures, uncertainty quantification, and sub-linear indexing achieves O(log n) retrieval with <5% accuracy loss and 40% improvement in calibration",
+  "model_comparisons": 18
+}

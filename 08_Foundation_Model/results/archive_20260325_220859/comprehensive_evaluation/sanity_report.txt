@@ -1,0 +1,3 @@
+SANITY CHECK REPORT: 08_Foundation_Model
+Result: PASSED
+

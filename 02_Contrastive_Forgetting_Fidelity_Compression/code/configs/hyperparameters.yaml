@@ -1,0 +1,67 @@
+# hyperparameters.yaml
+# Paper: LLM-02 — Contrastive Forgetting & Fidelity Compression
+# All hyperparameters documented with value, search range, selection method, and description.
+
+embedding:
+  embedding_dim:
+    value: 512
+    range_searched: [256, 512, 768, 1024]
+    selection_method: "grid_search"
+    description: "Dimensionality of compressed memory embeddings after fidelity-aware projection."
+
+hierarchy:
+  n_hierarchy_levels:
+    value: 3
+    range_searched: [2, 3, 4]
+    selection_method: "grid_search"
+    description: "Levels in the hierarchical compression structure; controls granularity of forgetting."
+
+lsh:
+  lsh_n_functions:
+    value: 16
+    range_searched: [4, 8, 16, 32]
+    selection_method: "grid_search"
+    description: "Number of hash functions per table used for approximate nearest-neighbour deduplication."
+  lsh_n_tables:
+    value: 4
+    range_searched: [2, 4, 8]
+    selection_method: "grid_search"
+    description: "Number of LSH tables for similarity-based contrastive memory selection."
+
+training:
+  batch_size:
+    value: 32
+    range_searched: [16, 32, 64, 128]
+    selection_method: "grid_search"
+    description: "Batch size for contrastive loss computation during memory compression training."
+
+memory:
+  max_memories:
+    value: 50000
+    range_searched: [10000, 50000, 100000]
+    selection_method: "manual"
+    description: "Hard cap on memory bank size after each forgetting cycle."
+
+retrieval:
+  k_values:
+    value: [1, 5, 10, 20, 50]
+    range_searched: [1, 100]
+    selection_method: "manual"
+    description: "Top-k values evaluated during retrieval fidelity benchmarking."
+
+reproducibility:
+  seeds:
+    value: [42, 123, 456, 789, 1024]
+    range_searched: null
+    selection_method: "manual"
+    description: "Random seeds ensuring reproducibility across contrastive training runs."
+  n_bootstrap:
+    value: 1000
+    range_searched: [100, 500, 1000, 5000]
+    selection_method: "manual"
+    description: "Bootstrap iterations for fidelity score confidence intervals."
+  n_folds:
+    value: 5
+    range_searched: [3, 5, 10]
+    selection_method: "manual"
+    description: "Cross-validation folds for evaluating compression-quality tradeoff."

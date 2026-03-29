@@ -1,0 +1,227 @@
+============================================================
+  PBS JOB: MiCAAAI Paper2 - Interpretable Graphs
+============================================================
+  Job ID        : 614425.bright04
+  Node          : /cm/local/apps/openpbs/var/spool/aux/614425.bright04
+  Working dir   : /mmfs1/scratch/minakshi.arya/LLMResearch
+  Paper dir     : /mmfs1/scratch/minakshi.arya/LLMResearch/09_Interpretable_Graphs
+  Datasets      : idb
+  Start time    : Wed Mar 25 10:09:02 PM CDT 2026
+  Timestamp     : 20260325_220902
+============================================================
+conda ()
+{ 
+    \local cmd="${1-__missing__}";
+    case "$cmd" in 
+        activate | deactivate)
+            __conda_activate "$@"
+        ;;
+        install | update | upgrade | remove | uninstall)
+            __conda_exe "$@" || \return;
+            __conda_reactivate
+        ;;
+        *)
+            __conda_exe "$@"
+        ;;
+    esac
+}
+INFO: Activated shared llm_research venv
+INFO: Python = /mmfs1/scratch/minakshi.arya/LLMResearch/venv/bin/python (Python 3.9.12)
+INFO: Cleaning up stale CV checkpoints...
+INFO: CUDA_VISIBLE_DEVICES=GPU-3f31f647-4360-907f-ba85-1ec14ee17b0c
+INFO: PyTorch 2.5.1+cu121 | CUDA: True
+INFO: GPU: NVIDIA L4 | Mem: 23.7 GB
+
+============================================================
+  PHASE 1: TRAINING - python code/training/train.py
+============================================================
+⚠️  Optimizations not available, using standard mode
+Device: cuda
+Loaded 207 samples from idb (train)
+Loaded 53 samples from idb (test)
+Epoch 1: Train=60.4%, Test=54.7%, LR=4.00e-04
+Epoch 2: Train=79.7%, Test=77.4%, LR=6.00e-04
+Epoch 3: Train=84.1%, Test=81.1%, LR=8.00e-04
+Epoch 4: Train=83.6%, Test=88.7%, LR=1.00e-03
+Epoch 5: Train=84.5%, Test=77.4%, LR=1.00e-03
+Epoch 6: Train=81.6%, Test=79.2%, LR=1.00e-03
+Epoch 7: Train=83.1%, Test=83.0%, LR=9.99e-04
+Epoch 8: Train=81.2%, Test=60.4%, LR=9.98e-04
+Epoch 9: Train=85.0%, Test=81.1%, LR=9.96e-04
+Epoch 10: Train=86.5%, Test=79.2%, LR=9.93e-04
+Epoch 11: Train=89.9%, Test=75.5%, LR=9.90e-04
+Epoch 12: Train=87.0%, Test=81.1%, LR=9.87e-04
+Epoch 13: Train=90.3%, Test=94.3%, LR=9.83e-04
+Epoch 14: Train=87.9%, Test=77.4%, LR=9.78e-04
+Epoch 15: Train=87.4%, Test=98.1%, LR=9.73e-04
+Epoch 16: Train=90.8%, Test=98.1%, LR=9.67e-04
+Epoch 17: Train=87.9%, Test=88.7%, LR=9.61e-04
+Epoch 18: Train=89.9%, Test=79.2%, LR=9.55e-04
+Epoch 19: Train=92.8%, Test=92.5%, LR=9.47e-04
+Epoch 20: Train=92.8%, Test=86.8%, LR=9.40e-04
+Epoch 21: Train=89.4%, Test=92.5%, LR=9.32e-04
+Epoch 22: Train=90.8%, Test=98.1%, LR=9.23e-04
+Epoch 23: Train=88.9%, Test=84.9%, LR=9.14e-04
+Epoch 24: Train=92.3%, Test=86.8%, LR=9.05e-04
+Epoch 25: Train=89.9%, Test=96.2%, LR=8.95e-04
+Epoch 26: Train=90.8%, Test=90.6%, LR=8.84e-04
+Epoch 27: Train=95.2%, Test=92.5%, LR=8.74e-04
+Epoch 28: Train=90.3%, Test=67.9%, LR=8.62e-04
+Epoch 29: Train=84.5%, Test=88.7%, LR=8.51e-04
+Epoch 30: Train=87.9%, Test=94.3%, LR=8.39e-04
+Epoch 31: Train=89.9%, Test=90.6%, LR=8.26e-04
+Epoch 32: Train=91.8%, Test=92.5%, LR=8.14e-04
+Epoch 33: Train=90.8%, Test=94.3%, LR=8.01e-04
+Epoch 34: Train=91.8%, Test=88.7%, LR=7.87e-04
+Epoch 35: Train=94.2%, Test=94.3%, LR=7.74e-04
+Epoch 36: Train=91.3%, Test=88.7%, LR=7.60e-04
+Epoch 37: Train=90.3%, Test=94.3%, LR=7.45e-04
+Epoch 38: Train=87.4%, Test=98.1%, LR=7.31e-04
+Epoch 39: Train=91.3%, Test=94.3%, LR=7.16e-04
+Epoch 40: Train=90.3%, Test=96.2%, LR=7.01e-04
+Epoch 41: Train=94.2%, Test=100.0%, LR=6.86e-04
+Epoch 42: Train=90.8%, Test=94.3%, LR=6.70e-04
+Epoch 43: Train=91.3%, Test=96.2%, LR=6.55e-04
+Epoch 44: Train=92.3%, Test=94.3%, LR=6.39e-04
+Epoch 45: Train=91.3%, Test=90.6%, LR=6.23e-04
+Epoch 46: Train=89.4%, Test=92.5%, LR=6.07e-04
+Epoch 47: Train=90.3%, Test=96.2%, LR=5.91e-04
+Epoch 48: Train=93.7%, Test=96.2%, LR=5.75e-04
+Epoch 49: Train=93.7%, Test=98.1%, LR=5.58e-04
+Epoch 50: Train=92.8%, Test=94.3%, LR=5.42e-04
+Epoch 51: Train=91.3%, Test=94.3%, LR=5.25e-04
+Epoch 52: Train=89.4%, Test=94.3%, LR=5.09e-04
+Epoch 53: Train=93.7%, Test=92.5%, LR=4.92e-04
+Epoch 54: Train=92.8%, Test=96.2%, LR=4.76e-04
+Epoch 55: Train=93.2%, Test=98.1%, LR=4.59e-04
+Epoch 56: Train=94.7%, Test=100.0%, LR=4.43e-04
+Epoch 57: Train=91.3%, Test=96.2%, LR=4.26e-04
+Epoch 58: Train=92.3%, Test=96.2%, LR=4.10e-04
+Epoch 59: Train=93.2%, Test=94.3%, LR=3.94e-04
+Epoch 60: Train=94.2%, Test=94.3%, LR=3.78e-04
+Epoch 61: Train=95.2%, Test=92.5%, LR=3.62e-04
+Epoch 62: Train=91.8%, Test=94.3%, LR=3.46e-04
+Epoch 63: Train=91.3%, Test=98.1%, LR=3.31e-04
+Epoch 64: Train=94.7%, Test=94.3%, LR=3.15e-04
+Epoch 65: Train=90.8%, Test=94.3%, LR=3.00e-04
+Epoch 66: Train=94.7%, Test=92.5%, LR=2.85e-04
+Epoch 67: Train=92.3%, Test=96.2%, LR=2.70e-04
+Epoch 68: Train=92.3%, Test=96.2%, LR=2.56e-04
+Epoch 69: Train=94.7%, Test=96.2%, LR=2.41e-04
+Epoch 70: Train=94.2%, Test=94.3%, LR=2.27e-04
+Epoch 71: Train=93.7%, Test=94.3%, LR=2.14e-04
+Epoch 72: Train=94.7%, Test=94.3%, LR=2.00e-04
+Epoch 73: Train=95.2%, Test=96.2%, LR=1.87e-04
+Epoch 74: Train=94.7%, Test=94.3%, LR=1.75e-04
+Epoch 75: Train=92.8%, Test=94.3%, LR=1.62e-04
+Epoch 76: Train=92.8%, Test=94.3%, LR=1.50e-04
+Epoch 77: Train=93.2%, Test=94.3%, LR=1.39e-04
+Epoch 78: Train=94.7%, Test=94.3%, LR=1.27e-04
+Epoch 79: Train=95.7%, Test=96.2%, LR=1.17e-04
+Epoch 80: Train=93.2%, Test=94.3%, LR=1.06e-04
+Epoch 81: Train=93.2%, Test=96.2%, LR=9.64e-05
+Epoch 82: Train=95.7%, Test=98.1%, LR=8.69e-05
+Epoch 83: Train=94.7%, Test=96.2%, LR=7.79e-05
+Epoch 84: Train=95.7%, Test=96.2%, LR=6.93e-05
+Epoch 85: Train=97.1%, Test=96.2%, LR=6.12e-05
+Epoch 86: Train=94.7%, Test=96.2%, LR=5.36e-05
+Epoch 87: Train=96.1%, Test=96.2%, LR=4.65e-05
+Epoch 88: Train=94.2%, Test=96.2%, LR=3.98e-05
+Epoch 89: Train=94.2%, Test=96.2%, LR=3.37e-05
+Epoch 90: Train=95.7%, Test=94.3%, LR=2.81e-05
+Epoch 91: Train=94.2%, Test=94.3%, LR=2.30e-05
+Epoch 92: Train=94.7%, Test=96.2%, LR=1.84e-05
+Epoch 93: Train=96.6%, Test=94.3%, LR=1.43e-05
+Epoch 94: Train=95.2%, Test=94.3%, LR=1.08e-05
+Epoch 95: Train=94.7%, Test=94.3%, LR=7.81e-06
+Epoch 96: Train=93.7%, Test=94.3%, LR=5.36e-06
+Epoch 97: Train=93.2%, Test=94.3%, LR=3.46e-06
+Epoch 98: Train=93.2%, Test=94.3%, LR=2.09e-06
+Epoch 99: Train=93.7%, Test=94.3%, LR=1.27e-06
+Epoch 100: Train=95.2%, Test=94.3%, LR=1.00e-06
+
+✅ Best accuracy: 100.00%
+INFO: GPU memory cleared after Phase 1 training
+
+============================================================
+  PHASE 2: COMPREHENSIVE PUBLICATION EVALUATION
+  Datasets: idb
+============================================================
+INFO: Running full publication evaluation...
+2026-03-25 22:10:45,213 [WARNING] 09_Interpretable_Graphs_Eval — torch-geometric not available — GNN model will use CNN proxy.
+2026-03-25 22:10:45,507 [WARNING] 09_Interpretable_Graphs_Eval — Hierarchical graph model import failed: No module named 'torch_geometric'
+2026-03-25 22:10:45,508 [INFO] 09_Interpretable_Graphs_Eval — Paper 2 — Interpretable Graph Neural Networks evaluation
+2026-03-25 22:10:45,508 [INFO] 09_Interpretable_Graphs_Eval — Datasets: ['idb']
+2026-03-25 22:10:46,191 [INFO] 09_Interpretable_Graphs_Eval — Loaded 'idb': 260 images, 2 classes: ['disease', 'healthy']
+2026-03-25 22:10:46,191 [INFO] 09_Interpretable_Graphs_Eval — 
+============================================================
+Evaluating 'idb' — main GNN model
+============================================================
+2026-03-25 22:10:46,192 [INFO] 09_Interpretable_Graphs_Eval —   Seed=42, Fold=1/5
+2026-03-25 22:11:12,129 [INFO] 09_Interpretable_Graphs_Eval —   Seed=42, Fold=2/5
+2026-03-25 22:11:37,063 [INFO] 09_Interpretable_Graphs_Eval —   Seed=42, Fold=3/5
+2026-03-25 22:12:01,974 [INFO] 09_Interpretable_Graphs_Eval —   Seed=42, Fold=4/5
+2026-03-25 22:12:26,854 [INFO] 09_Interpretable_Graphs_Eval —   Seed=42, Fold=5/5
+2026-03-25 22:12:51,761 [INFO] 09_Interpretable_Graphs_Eval —   Seed=123, Fold=1/5
+2026-03-25 22:13:16,630 [INFO] 09_Interpretable_Graphs_Eval —   Seed=123, Fold=2/5
+2026-03-25 22:13:41,541 [INFO] 09_Interpretable_Graphs_Eval —   Seed=123, Fold=3/5
+2026-03-25 22:14:06,408 [INFO] 09_Interpretable_Graphs_Eval —   Seed=123, Fold=4/5
+2026-03-25 22:14:31,351 [INFO] 09_Interpretable_Graphs_Eval —   Seed=123, Fold=5/5
+2026-03-25 22:14:56,215 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=1/5
+2026-03-25 22:15:21,146 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=2/5
+2026-03-25 22:15:46,034 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=3/5
+2026-03-25 22:16:10,887 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=4/5
+2026-03-25 22:16:35,737 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=5/5
+2026-03-25 22:17:00,672 [INFO] 09_Interpretable_Graphs_Eval —   idb: acc=0.9256 ± 0.0343
+2026-03-25 22:17:00,672 [INFO] 09_Interpretable_Graphs_Eval — 
+=== Baselines ===
+2026-03-25 22:36:30,967 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 22:36:31,128 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 22:48:18,680 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/convnext_tiny.in12k_ft_in1k)
+2026-03-25 22:48:18,837 [INFO] timm.models._hub — [timm/convnext_tiny.in12k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 22:56:03,175 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/swin_tiny_patch4_window7_224.ms_in1k)
+2026-03-25 22:56:03,337 [INFO] timm.models._hub — [timm/swin_tiny_patch4_window7_224.ms_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 23:03:23,359 [INFO] 09_Interpretable_Graphs_Eval — 
+=== Ablations ===
+2026-03-25 23:03:23,359 [INFO] 09_Interpretable_Graphs_Eval —   Ablation 'flat_cnn' on 'idb'
+2026-03-25 23:09:31,786 [INFO] 09_Interpretable_Graphs_Eval —   Ablation 'graph_no_attention' on 'idb'
+2026-03-25 23:15:40,465 [INFO] 09_Interpretable_Graphs_Eval —   Ablation 'graph_with_attention' on 'idb'
+2026-03-25 23:21:50,493 [INFO] 09_Interpretable_Graphs_Eval —   Ablation 'full' on 'idb'
+2026-03-25 23:28:00,369 [INFO] 09_Interpretable_Graphs_Eval — 
+=== Paper-specific metrics ===
+2026-03-25 23:28:00,369 [INFO] 09_Interpretable_Graphs_Eval —   Computing graph structure metrics...
+2026-03-25 23:28:02,175 [INFO] 09_Interpretable_Graphs_Eval —   Training model for interpretability metrics...
+2026-03-25 23:28:10,661 [INFO] 09_Interpretable_Graphs_Eval —   Computing feature attribution score...
+2026-03-25 23:28:11,232 [INFO] 09_Interpretable_Graphs_Eval —   Computing explanation stability...
+2026-03-25 23:28:13,005 [INFO] 09_Interpretable_Graphs_Eval —   Computing faithfulness...
+2026-03-25 23:28:14,070 [INFO] 09_Interpretable_Graphs_Eval — Statistical comparisons computed for 1 datasets
+2026-03-25 23:28:14,075 [INFO] 09_Interpretable_Graphs_Eval — 
+Results saved to /mmfs1/scratch/minakshi.arya/LLMResearch/09_Interpretable_Graphs/results/comprehensive_evaluation/paper2_interpretable_graphs_results.json
+2026-03-25 23:28:14,204 [INFO] 09_Interpretable_Graphs_Eval — Saved accuracy/F1 bar chart to /mmfs1/scratch/minakshi.arya/LLMResearch/09_Interpretable_Graphs/results/comprehensive_evaluation/figures/accuracy_f1_comparison.png
+2026-03-25 23:28:14,397 [INFO] 09_Interpretable_Graphs_Eval — Saved confusion matrix for idb
+2026-03-25 23:28:14,400 [INFO] 09_Interpretable_Graphs_Eval — Evaluation complete.
+
+============================================================
+SANITY CHECK REPORT: 09_Interpretable_Graphs
+============================================================
+  All checks passed. No issues found.
+
+Result: PASSED
+
+INFO: GPU memory cleared after Phase 2 evaluation
+INFO: Archiving results...
+============================================================
+  JOB SUMMARY: MiCAAAI Paper2 - Interpretable Graphs
+============================================================
+  Job ID         : 614425.bright04
+  Node           : /cm/local/apps/openpbs/var/spool/aux/614425.bright04
+  End time       : Wed Mar 25 11:28:17 PM CDT 2026
+  Paper dir      : /mmfs1/scratch/minakshi.arya/LLMResearch/09_Interpretable_Graphs
+  Checkpoint dir : /mmfs1/scratch/minakshi.arya/LLMResearch/09_Interpretable_Graphs/checkpoints
+  Results dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/09_Interpretable_Graphs/results
+  Archive dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/09_Interpretable_Graphs/results/archive_20260325_220902
+  Eval datasets  : idb
+  Training exit  : 0
+  Eval exit      : 0
+============================================================
+INFO: Job completed successfully.

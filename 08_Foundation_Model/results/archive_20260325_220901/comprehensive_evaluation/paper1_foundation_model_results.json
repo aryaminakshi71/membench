@@ -1,0 +1,348 @@
+{
+  "paper": "08_Foundation_Model",
+  "model": "UnifiedFoundationModel",
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "n_folds": 5,
+  "datasets": {
+    "all_idb": {
+      "n_samples": 150,
+      "n_classes": 3,
+      "class_names": [
+        "L1",
+        "L2",
+        "L3"
+      ],
+      "accuracy": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "balanced_accuracy": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "macro_f1": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "weighted_f1": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "macro_auc_roc": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "cohen_kappa": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "mcc": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "ece": {
+        "mean": 0.00044978297287512017,
+        "std": 0.0005898149818809958
+      },
+      "accuracy_ci95": [
+        1.0,
+        1.0
+      ],
+      "aggregate_confusion_matrix": [
+        [
+          150,
+          0,
+          0
+        ],
+        [
+          0,
+          150,
+          0
+        ],
+        [
+          0,
+          0,
+          150
+        ]
+      ],
+      "cm_cross_check_accuracy": 1.0,
+      "sanity_issues": [],
+      "n_params": 0
+    }
+  },
+  "baselines": {
+    "ResNet50Baseline": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "macro_f1": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "DenseNet121Baseline": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "macro_f1": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "EfficientNetB0Baseline": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "macro_f1": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "SVMBaseline": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 0.9755555555555556,
+          "std": 0.025724082006200497
+        },
+        "macro_f1": {
+          "mean": 0.9754379214028336,
+          "std": 0.025881545621393363
+        }
+      }
+    },
+    "ViTB16Baseline": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "macro_f1": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "BiomedCLIP-equivalent": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "macro_f1": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "ConvNeXt-T": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "macro_f1": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "Swin-T": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "macro_f1": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    }
+  },
+  "ablations": {
+    "base_cnn": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "pretrained_imagenet": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "foundation_base": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "plus_multicolorspace": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "full": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    }
+  },
+  "paper_specific": {
+    "cross_domain_generalisation": {
+      "skipped": "fewer than 2 datasets loaded"
+    },
+    "few_shot_learning": {
+      "dataset": "all_idb",
+      "results": {
+        "1": 0.9092970521541951,
+        "5": 0.9925925925925926,
+        "10": 0.9972222222222222,
+        "50": NaN
+      }
+    },
+    "linear_probe": {
+      "dataset": "all_idb",
+      "accuracy": 1.0
+    },
+    "stain_invariance": {
+      "accuracy_variance": NaN,
+      "accuracy_std": NaN,
+      "accuracy_range": NaN
+    }
+  },
+  "sanity": {
+    "passed": true,
+    "errors": [],
+    "warnings": [
+      "[WARN][08_Foundation_Model] all_idb.accuracy=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.",
+      "[WARN][08_Foundation_Model] all_idb.macro_f1=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation."
+    ]
+  },
+  "statistical_comparisons": {
+    "all_idb": {
+      "ResNet50Baseline": {
+        "paired_t_p": NaN,
+        "paired_t_significant": "False",
+        "wilcoxon_p": NaN,
+        "wilcoxon_significant": false,
+        "cohens_d": 0.0,
+        "main_mean": 1.0,
+        "baseline_mean": 1.0,
+        "main_better": false,
+        "bonferroni_p": NaN,
+        "significant_bonferroni": false
+      },
+      "DenseNet121Baseline": {
+        "paired_t_p": NaN,
+        "paired_t_significant": "False",
+        "wilcoxon_p": NaN,
+        "wilcoxon_significant": false,
+        "cohens_d": 0.0,
+        "main_mean": 1.0,
+        "baseline_mean": 1.0,
+        "main_better": false,
+        "bonferroni_p": NaN,
+        "significant_bonferroni": false
+      },
+      "EfficientNetB0Baseline": {
+        "paired_t_p": NaN,
+        "paired_t_significant": "False",
+        "wilcoxon_p": NaN,
+        "wilcoxon_significant": false,
+        "cohens_d": 0.0,
+        "main_mean": 1.0,
+        "baseline_mean": 1.0,
+        "main_better": false,
+        "bonferroni_p": NaN,
+        "significant_bonferroni": false
+      },
+      "SVMBaseline": {
+        "paired_t_p": 0.0031659705218433595,
+        "paired_t_significant": "True",
+        "wilcoxon_p": 0.009374768459434876,
+        "wilcoxon_significant": "True",
+        "cohens_d": 0.918033802929619,
+        "main_mean": 1.0,
+        "baseline_mean": 0.9755555555555556,
+        "main_better": true,
+        "bonferroni_p": 0.025327764174746876,
+        "significant_bonferroni": true
+      },
+      "ViTB16Baseline": {
+        "paired_t_p": NaN,
+        "paired_t_significant": "False",
+        "wilcoxon_p": NaN,
+        "wilcoxon_significant": false,
+        "cohens_d": 0.0,
+        "main_mean": 1.0,
+        "baseline_mean": 1.0,
+        "main_better": false,
+        "bonferroni_p": NaN,
+        "significant_bonferroni": false
+      },
+      "BiomedCLIP-equivalent": {
+        "paired_t_p": NaN,
+        "paired_t_significant": "False",
+        "wilcoxon_p": NaN,
+        "wilcoxon_significant": false,
+        "cohens_d": 0.0,
+        "main_mean": 1.0,
+        "baseline_mean": 1.0,
+        "main_better": false,
+        "bonferroni_p": NaN,
+        "significant_bonferroni": false
+      },
+      "ConvNeXt-T": {
+        "paired_t_p": NaN,
+        "paired_t_significant": "False",
+        "wilcoxon_p": NaN,
+        "wilcoxon_significant": false,
+        "cohens_d": 0.0,
+        "main_mean": 1.0,
+        "baseline_mean": 1.0,
+        "main_better": false,
+        "bonferroni_p": NaN,
+        "significant_bonferroni": false
+      },
+      "Swin-T": {
+        "paired_t_p": NaN,
+        "paired_t_significant": "False",
+        "wilcoxon_p": NaN,
+        "wilcoxon_significant": false,
+        "cohens_d": 0.0,
+        "main_mean": 1.0,
+        "baseline_mean": 1.0,
+        "main_better": false,
+        "bonferroni_p": NaN,
+        "significant_bonferroni": false
+      }
+    }
+  }
+}

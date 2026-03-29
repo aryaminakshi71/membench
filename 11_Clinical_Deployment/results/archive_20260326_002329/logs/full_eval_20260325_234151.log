@@ -1,0 +1,35 @@
+2026-03-25 23:52:38,251 [INFO] 11_Clinical_Deployment_Eval — Paper 4 — Federated Learning for Clinical Deployment evaluation
+2026-03-25 23:52:38,251 [INFO] 11_Clinical_Deployment_Eval — Datasets: ['bmc']
+2026-03-25 23:52:39,021 [INFO] 11_Clinical_Deployment_Eval — Loaded 'bmc': 7000 images, 1 classes
+2026-03-25 23:52:39,021 [INFO] 11_Clinical_Deployment_Eval — 
+============================================================
+Evaluating 'bmc' — centralized model
+============================================================
+2026-03-25 23:52:39,023 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=1/5
+2026-03-26 00:05:59,174 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 00:05:59,175 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 00:05:59,175 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=2/5
+2026-03-26 00:19:15,244 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 00:19:15,245 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 00:19:15,246 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=3/5
+2026-03-26 00:31:53,852 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 00:31:53,852 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 00:31:53,853 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=4/5
+2026-03-26 00:44:22,374 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 00:44:22,374 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 00:44:22,375 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=5/5
+2026-03-26 00:56:49,398 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 00:56:49,398 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 00:56:49,399 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=1/5
+2026-03-26 01:09:20,719 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 01:09:20,720 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 01:09:20,720 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=2/5
+2026-03-26 01:21:53,836 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 01:21:53,837 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 01:21:53,837 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=3/5
+2026-03-26 01:34:21,014 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 01:34:21,015 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 01:34:21,016 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=4/5
+2026-03-26 01:46:46,551 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 01:46:46,551 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 01:46:46,552 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=5/5

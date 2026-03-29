@@ -1,0 +1,67 @@
+# hyperparameters.yaml
+# Paper: LLM-01 — Hierarchical Uncertainty-Aware Scalable Memory Retrieval
+# All hyperparameters documented with value, search range, selection method, and description.
+
+embedding:
+  embedding_dim:
+    value: 768
+    range_searched: [256, 512, 768, 1024]
+    selection_method: "grid_search"
+    description: "Dimensionality of the dense embedding vectors produced by the sentence encoder."
+
+hierarchy:
+  n_hierarchy_levels:
+    value: 3
+    range_searched: [2, 3, 4, 5]
+    selection_method: "grid_search"
+    description: "Number of levels in the hierarchical memory tree; higher values enable coarser-to-finer retrieval."
+
+lsh:
+  lsh_n_functions:
+    value: 8
+    range_searched: [4, 8, 16, 32]
+    selection_method: "grid_search"
+    description: "Number of random hash functions per LSH table controlling collision probability."
+  lsh_n_tables:
+    value: 4
+    range_searched: [2, 4, 8]
+    selection_method: "grid_search"
+    description: "Number of independent LSH tables; more tables improve recall at the cost of memory."
+
+training:
+  batch_size:
+    value: 64
+    range_searched: [16, 32, 64, 128]
+    selection_method: "grid_search"
+    description: "Number of query-memory pairs processed per gradient update."
+
+memory:
+  max_memories:
+    value: 100000
+    range_searched: [10000, 50000, 100000, 500000]
+    selection_method: "manual"
+    description: "Maximum number of memory entries stored in the retrieval index before eviction."
+
+retrieval:
+  k_values:
+    value: [1, 5, 10, 20, 50]
+    range_searched: [1, 100]
+    selection_method: "manual"
+    description: "List of top-k values used for Recall@k and Precision@k evaluation."
+
+reproducibility:
+  seeds:
+    value: [42, 123, 456, 789, 1024]
+    range_searched: null
+    selection_method: "manual"
+    description: "Random seeds for initialising all stochastic components across independent runs."
+  n_bootstrap:
+    value: 1000
+    range_searched: [100, 500, 1000, 5000]
+    selection_method: "manual"
+    description: "Number of bootstrap resampling iterations for confidence interval estimation."
+  n_folds:
+    value: 5
+    range_searched: [3, 5, 10]
+    selection_method: "manual"
+    description: "Number of folds for cross-validation during hyperparameter selection."

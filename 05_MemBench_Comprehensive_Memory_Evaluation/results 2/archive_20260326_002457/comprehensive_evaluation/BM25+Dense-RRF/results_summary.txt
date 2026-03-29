@@ -1,0 +1,18 @@
+=== BM25+Dense-RRF — Evaluation Summary ===
+Timestamp: 2026-03-26T08:27:09.575103Z
+Seeds: [42, 123, 456]
+Bootstrap iterations: 1000
+
+--- MS_MARCO (n_queries=1000, n_memories=1000) ---
+  MRR:        0.5060 ± 0.0000  95%CI=(0.4898001802191061, 0.5234363828780536)
+  MAP:        0.5060 ± 0.0000
+  P@1  :      0.4360 ± 0.0000  R@1=0.4360  NDCG@1=0.4360
+  P@5  :      0.1182 ± 0.0000  R@5=0.5910  NDCG@5=0.5183
+  P@10 :      0.0642 ± 0.0000  R@10=0.6420  NDCG@10=0.5350
+  P@20 :      0.0344 ± 0.0000  R@20=0.6880  NDCG@20=0.5467
+  Latency:    1.01ms (p95=1.68ms, p99=2.33ms)
+  QPS:        986.1
+  Index size: 0.00 MB
+
+=== Sanity Check Log ===
+WARNING: MS_MARCO MRR is identical across all seeds ([0.5060258346138158, 0.5060258346138158, 0.5060258346138158]) — check if seeds are applied

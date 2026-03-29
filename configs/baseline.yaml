@@ -1,0 +1,43 @@
+bloom:
+  enabled: false
+continual:
+  consolidation_frequency: 100
+  enable_consolidation: true
+  enable_transfer: true
+  importance_threshold: 0.5
+  replay_buffer_size: 1000
+datasets:
+  ms_marco: ../../shared_datasets/ms_marco
+  narrativeqa: ../../shared_datasets/narrativeqa
+  natural_questions: ../../shared_datasets/natural_questions
+  persona_chat: ../../shared_datasets/persona_chat
+  triviaqa: ../../shared_datasets/triviaqa
+experiment:
+  batch_size: 64
+  learning_rate: 1e-4
+  max_memories: 10000
+  max_memories_total: 50000
+  num_epochs: 10
+  retrieval_k: 10
+hierarchical:
+  abstraction_method: sampling
+  n_levels: 1
+lsh:
+  enabled: false
+models:
+  embedding: BAAI/bge-large-en-v1.5
+  embedding_dim: 1024
+relational:
+  enable_relation_traversal: true
+  max_relation_depth: 2
+  relation_types:
+  - causes
+  - part_of
+  - similar_to
+  - opposite_of
+temporal:
+  enable_temporal_filtering: true
+  temporal_consistency_threshold: 0.8
+  time_window_size: 86400
+uncertainty:
+  method: distance

@@ -1,0 +1,328 @@
+{
+  "paper": "09_Interpretable_Graphs",
+  "model": "HierarchicalGraphModel",
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "n_folds": 5,
+  "datasets": {
+    "blood_cell_all": {
+      "n_samples": 3242,
+      "n_classes": 4,
+      "class_names": [
+        "Benign",
+        "[Malignant] Pre-B",
+        "[Malignant] Pro-B",
+        "[Malignant] early Pre-B"
+      ],
+      "accuracy": {
+        "mean": 0.9986631855275924,
+        "std": 0.0013644127115715783
+      },
+      "balanced_accuracy": {
+        "mean": 0.9985548523174876,
+        "std": 0.0014037516862781953
+      },
+      "macro_f1": {
+        "mean": 0.9984809670468507,
+        "std": 0.0015526199508216112
+      },
+      "weighted_f1": {
+        "mean": 0.9986641268626204,
+        "std": 0.0013622369513683814
+      },
+      "macro_auc_roc": {
+        "mean": 0.9999961444580746,
+        "std": 8.013866575261494e-06
+      },
+      "cohen_kappa": {
+        "mean": 0.9981859072834622,
+        "std": 0.0018510848125622417
+      },
+      "mcc": {
+        "mean": 0.9981889482570788,
+        "std": 0.0018479268496541454
+      },
+      "ece": {
+        "mean": 0.0010376924922346636,
+        "std": 0.0006731404518562266
+      },
+      "accuracy_ci95": [
+        0.9979430209185389,
+        0.9992830256424892
+      ],
+      "aggregate_confusion_matrix": [
+        [
+          1532,
+          3,
+          0,
+          1
+        ],
+        [
+          0,
+          2862,
+          1,
+          2
+        ],
+        [
+          1,
+          0,
+          2387,
+          0
+        ],
+        [
+          5,
+          0,
+          0,
+          2932
+        ]
+      ],
+      "sanity_issues": [],
+      "n_params": 0
+    }
+  },
+  "baselines": {
+    "ResNet50Baseline": {
+      "blood_cell_all": {
+        "accuracy": {
+          "mean": 0.9985601463473404,
+          "std": 0.0011908890190245815
+        },
+        "macro_f1": {
+          "mean": 0.9983913743684802,
+          "std": 0.0012207232163774795
+        }
+      }
+    },
+    "DenseNet121Baseline": {
+      "blood_cell_all": {
+        "accuracy": {
+          "mean": 0.9986628684839608,
+          "std": 0.0013644603569922366
+        },
+        "macro_f1": {
+          "mean": 0.9985151573187728,
+          "std": 0.001488705025457866
+        }
+      }
+    },
+    "EfficientNetB0Baseline": {
+      "blood_cell_all": {
+        "accuracy": {
+          "mean": 0.9986627099621449,
+          "std": 0.0014765932655367937
+        },
+        "macro_f1": {
+          "mean": 0.9984090066768442,
+          "std": 0.0017276915148222989
+        }
+      }
+    },
+    "ViTB16Baseline": {
+      "blood_cell_all": {
+        "accuracy": {
+          "mean": 0.9960925957630289,
+          "std": 0.0036454259867412264
+        },
+        "macro_f1": {
+          "mean": 0.9953801828512078,
+          "std": 0.00427204590632514
+        }
+      }
+    },
+    "ConvNeXt-T": {
+      "blood_cell_all": {
+        "accuracy": {
+          "mean": 0.9979433379621706,
+          "std": 0.001924467405047974
+        },
+        "macro_f1": {
+          "mean": 0.997626882709941,
+          "std": 0.002138344914367485
+        }
+      }
+    },
+    "Swin-T": {
+      "blood_cell_all": {
+        "accuracy": {
+          "mean": 0.9989715104592694,
+          "std": 0.001078870596323883
+        },
+        "macro_f1": {
+          "mean": 0.9988141232787523,
+          "std": 0.001244398186151483
+        }
+      }
+    },
+    "SVMBaseline": {
+      "blood_cell_all": {
+        "accuracy": {
+          "mean": 0.6961805753707825,
+          "std": 0.014606553872668822
+        }
+      }
+    }
+  },
+  "ablations": {
+    "flat_cnn": {
+      "blood_cell_all": {
+        "accuracy": {
+          "mean": 0.998868788322649,
+          "std": 0.0008847922377027815
+        }
+      }
+    },
+    "graph_no_attention": {
+      "blood_cell_all": {
+        "accuracy": {
+          "mean": 0.9988684712790175,
+          "std": 0.0011908750921629484
+        }
+      }
+    },
+    "graph_with_attention": {
+      "blood_cell_all": {
+        "accuracy": {
+          "mean": 0.9983547020740994,
+          "std": 0.0016388032849547363
+        }
+      }
+    },
+    "full": {
+      "blood_cell_all": {
+        "accuracy": {
+          "mean": 0.9983545435522837,
+          "std": 0.0014319838146884664
+        }
+      }
+    }
+  },
+  "paper_specific": {
+    "graph_structure": {
+      "blood_cell_all": {
+        "average_node_degree": 9.34,
+        "clustering_coefficient": 0.35996691527066993,
+        "graph_diameter": 4.0,
+        "n_nodes": 200
+      }
+    },
+    "interpretability": {
+      "feature_attribution_score": 0.24465998783844253,
+      "explanation_stability_variance": 6.320433006597645e-09,
+      "faithfulness": {
+        "baseline_acc": 1.0,
+        "masked_acc": 0.98,
+        "accuracy_drop": 0.020000000000000018,
+        "topk_fraction": 0.2
+      }
+    },
+    "node_classification_accuracy": {
+      "dataset": "blood_cell_all",
+      "per_class": {
+        "Benign": 0.9805825242718447,
+        "[Malignant] Pre-B": 1.0,
+        "[Malignant] Pro-B": 1.0,
+        "[Malignant] early Pre-B": 1.0
+      },
+      "mean": 0.9951456310679612
+    }
+  },
+  "sanity": {
+    "passed": true,
+    "errors": [],
+    "warnings": [
+      "[WARN][09_Interpretable_Graphs] blood_cell_all.accuracy=0.998663 is suspiciously perfect (>=0.99). Verify this is from real evaluation.",
+      "[WARN][09_Interpretable_Graphs] blood_cell_all.macro_f1=0.998481 is suspiciously perfect (>=0.99). Verify this is from real evaluation."
+    ]
+  },
+  "statistical_comparisons": {
+    "blood_cell_all": {
+      "ResNet50Baseline": {
+        "paired_t_p": 0.8355005387725023,
+        "paired_t_significant": "False",
+        "wilcoxon_p": 0.3284431480551785,
+        "wilcoxon_significant": "False",
+        "cohens_d": 0.05462407627008238,
+        "main_mean": 0.9986631855275924,
+        "baseline_mean": 0.9985601463473404,
+        "main_better": true,
+        "bonferroni_p": 1.0,
+        "significant_bonferroni": false
+      },
+      "DenseNet121Baseline": {
+        "paired_t_p": 0.9993759523598216,
+        "paired_t_significant": "False",
+        "wilcoxon_p": 1.0,
+        "wilcoxon_significant": "False",
+        "cohens_d": 0.00020557996084622667,
+        "main_mean": 0.9986631855275924,
+        "baseline_mean": 0.9986628684839608,
+        "main_better": true,
+        "bonferroni_p": 1.0,
+        "significant_bonferroni": false
+      },
+      "EfficientNetB0Baseline": {
+        "paired_t_p": 0.9992852144821415,
+        "paired_t_significant": "False",
+        "wilcoxon_p": 0.571544057890823,
+        "wilcoxon_significant": "False",
+        "cohens_d": 0.00023547174407148402,
+        "main_mean": 0.9986631855275924,
+        "baseline_mean": 0.9986627099621449,
+        "main_better": true,
+        "bonferroni_p": 1.0,
+        "significant_bonferroni": false
+      },
+      "ViTB16Baseline": {
+        "paired_t_p": 0.013651837709501832,
+        "paired_t_significant": "True",
+        "wilcoxon_p": 0.004892240901835026,
+        "wilcoxon_significant": "True",
+        "cohens_d": 0.7279372802552982,
+        "main_mean": 0.9986631855275924,
+        "baseline_mean": 0.9960925957630289,
+        "main_better": true,
+        "bonferroni_p": 0.09556286396651283,
+        "significant_bonferroni": false
+      },
+      "ConvNeXt-T": {
+        "paired_t_p": 0.16900966231601555,
+        "paired_t_significant": "False",
+        "wilcoxon_p": 0.3704546010385943,
+        "wilcoxon_significant": "False",
+        "cohens_d": 0.3744645639665745,
+        "main_mean": 0.9986631855275924,
+        "baseline_mean": 0.9979433379621706,
+        "main_better": true,
+        "bonferroni_p": 1.0,
+        "significant_bonferroni": false
+      },
+      "Swin-T": {
+        "paired_t_p": 0.457876813056737,
+        "paired_t_significant": "False",
+        "wilcoxon_p": 0.46889018958080375,
+        "wilcoxon_significant": "False",
+        "cohens_d": -0.19711813388818067,
+        "main_mean": 0.9986631855275924,
+        "baseline_mean": 0.9989715104592694,
+        "main_better": false,
+        "bonferroni_p": 1.0,
+        "significant_bonferroni": false
+      },
+      "SVMBaseline": {
+        "paired_t_p": 9.444364188484067e-20,
+        "paired_t_significant": "True",
+        "wilcoxon_p": 6.103515625e-05,
+        "wilcoxon_significant": "True",
+        "cohens_d": 19.722220575104572,
+        "main_mean": 0.9986631855275924,
+        "baseline_mean": 0.6961805753707825,
+        "main_better": true,
+        "bonferroni_p": 6.611054931938847e-19,
+        "significant_bonferroni": true
+      }
+    }
+  }
+}

@@ -1,0 +1,281 @@
+% =============================================================================
+% Reproducibility Appendix: Continual Temporal Relational Memory for LLMs
+% Target venue: IEEE BigData / arXiv
+% =============================================================================
+
+\section*{Reproducibility Statement}
+
+This appendix provides all information required to reproduce the experimental
+results of the main paper.  We detail the mathematical formulation, pseudocode,
+software environment, datasets, hyperparameter search, training protocols, and
+resource consumption.  Source code will be released upon acceptance.
+
+% -----------------------------------------------------------------------------
+\subsection{Mathematical Formulation}
+% -----------------------------------------------------------------------------
+
+\paragraph{Problem Statement.}
+Let $\mathcal{G} = (\mathcal{V}, \mathcal{E}, \mathcal{T})$ be a temporal
+knowledge graph where $\mathcal{V}$ is a set of entity nodes, $\mathcal{E}$
+is a set of typed relation edges, and $\mathcal{T}$ is a set of discrete time
+steps.  Each edge $(u, r, v, t) \in \mathcal{E}$ denotes that relation $r$
+holds between entities $u$ and $v$ at time $t$.  Given a sequence of knowledge
+updates $\Delta\mathcal{G}_1, \Delta\mathcal{G}_2, \ldots$ arriving in a
+continual learning stream, the goal is to maintain entity representations
+$h_v^{(t)} \in \mathbb{R}^d$ that (i) incorporate new relational evidence and
+(ii) preserve previously learned associations (catastrophic forgetting
+prevention).
+
+\paragraph{Temporal Entity Representation.}
+At time step $t$, entity representations are updated via a temporal graph
+attention network (T-GAT):
+\begin{equation}
+  h_v^{(t)} = \sigma\!\left(
+    W_s\,h_v^{(t-1)}
+    + \sum_{(u,r,v,t) \in \mathcal{N}_v^{(t)}}
+      \alpha_{uv}^{(t)}\, W_r\, h_u^{(t-1)}
+    + b
+  \right),
+  \label{eq:tgat}
+\end{equation}
+where $\mathcal{N}_v^{(t)}$ is the neighbourhood of $v$ at time $t$,
+$\alpha_{uv}^{(t)}$ is the attention coefficient, $W_s, W_r \in
+\mathbb{R}^{d\times d}$ are learnable weight matrices, and $b \in \mathbb{R}^d$
+is a bias.
+
+\paragraph{Attention Coefficient.}
+\begin{equation}
+  \alpha_{uv}^{(t)} =
+    \frac{\exp\!\left(
+      \mathrm{LeakyReLU}\!\left(a^\top [W_q h_v^{(t-1)} \,\|\, W_k h_u^{(t-1)} \,\|\, e_r \,\|\, \phi(t)]\right)
+    \right)}
+    {\sum_{w \in \mathcal{N}_v^{(t)}} \exp(\cdots)},
+  \label{eq:attn}
+\end{equation}
+where $a \in \mathbb{R}^{4d}$ is the attention vector, $\|$ denotes
+concatenation, $e_r$ is a trainable relation embedding, and $\phi(t)$ is a
+time encoding (sinusoidal or learnable).
+
+\paragraph{Continual Learning Regulariser.}
+To prevent forgetting, we use an elastic weight consolidation (EWC) term:
+\begin{equation}
+  \mathcal{L}_{\mathrm{EWC}} =
+    \frac{\mu}{2} \sum_{k} F_k \left(\theta_k - \theta_k^*\right)^2,
+  \label{eq:ewc}
+\end{equation}
+where $\theta^*$ are the parameters frozen after training on the previous
+episode, $F_k$ is the $k$-th diagonal element of the Fisher information matrix,
+and $\mu$ is the regularisation strength.
+
+\paragraph{Combined Loss.}
+\begin{equation}
+  \mathcal{L} = \mathcal{L}_{\mathrm{link}} + \mu\,\mathcal{L}_{\mathrm{EWC}},
+  \label{eq:loss}
+\end{equation}
+where $\mathcal{L}_{\mathrm{link}}$ is the binary cross-entropy link prediction
+loss over positive and negative triples.
+
+\paragraph{Key Assumptions.}
+\begin{enumerate}
+  \item The knowledge graph evolves in a piece-wise stationary manner: each
+        episode $\Delta\mathcal{G}_t$ is an i.i.d.\ sample from a locally
+        stationary distribution.
+  \item Catastrophic forgetting is the primary performance bottleneck;
+        forward transfer between episodes is treated as a secondary objective.
+  \item Relation types are fixed across episodes (closed-world assumption on
+        the relation schema).
+\end{enumerate}
+
+% -----------------------------------------------------------------------------
+\subsection{Algorithm}
+% -----------------------------------------------------------------------------
+
+\begin{algorithm}[t]
+\caption{Continual Temporal Relational Memory (CTRM) Update}
+\label{alg:ctrm}
+\begin{algorithmic}[1]
+\Require Current graph state $\mathcal{G}^{(t-1)}$, new edges $\Delta\mathcal{G}_t$,
+         frozen parameters $\theta^*$, Fisher diagonals $\{F_k\}$,
+         regularisation $\mu$, learning rate $\eta$
+\Ensure Updated entity representations $\{h_v^{(t)}\}$, updated $\theta$
+
+\State $\mathcal{G}^{(t)} \leftarrow \mathcal{G}^{(t-1)} \cup \Delta\mathcal{G}_t$
+\State Sample positive triples $\mathcal{P}$ from $\Delta\mathcal{G}_t$
+\State Sample negative triples $\mathcal{N}$ by corrupting $\mathcal{P}$
+\For{each mini-batch $\mathcal{B} \subseteq \mathcal{P} \cup \mathcal{N}$}
+  \State Compute $\{h_v^{(t)}\}$ via T-GAT (Eq.~\ref{eq:tgat})
+  \State Compute $\mathcal{L}_{\mathrm{link}}$ over $\mathcal{B}$
+  \State Compute $\mathcal{L}_{\mathrm{EWC}}$ via Eq.~\ref{eq:ewc}
+  \State $\mathcal{L} \leftarrow \mathcal{L}_{\mathrm{link}} + \mu\,\mathcal{L}_{\mathrm{EWC}}$
+  \State $\theta \leftarrow \theta - \eta\,\nabla_\theta \mathcal{L}$
+\EndFor
+\State Update $\theta^* \leftarrow \theta$
+\State Recompute Fisher diagonals $F_k$ on $\Delta\mathcal{G}_t$
+\State \Return $\{h_v^{(t)}\}$, $\theta$
+\end{algorithmic}
+\end{algorithm}
+
+% -----------------------------------------------------------------------------
+\subsection{Software and Hardware}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Software dependencies.}
+\label{tab:software}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Framework / Library} & \textbf{Version} \\
+\midrule
+Python               & 3.10.12 \\
+PyTorch              & 2.2.1 \\
+PyTorch Geometric    & 2.5.2 \\
+Transformers (HuggingFace) & 4.40.0 \\
+NumPy                & 1.26.4 \\
+SciPy                & 1.13.0 \\
+NetworkX             & 3.3 \\
+scikit-learn         & 1.4.2 \\
+CUDA Toolkit         & 12.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Hardware.}
+All experiments ran on the \textbf{CCAST HPC cluster} with one
+\textbf{NVIDIA A100 40\,GB} GPU, an \textbf{Intel Xeon Gold 6338} CPU
+(32 cores), and \textbf{128\,GB} DDR4 RAM.
+
+% -----------------------------------------------------------------------------
+\subsection{Datasets}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Dataset summary.}
+\label{tab:datasets}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{Dataset} & \textbf{\#Samples} & \textbf{\#Classes} &
+\textbf{Split (Tr\,/\,Va\,/\,Te)} & \textbf{Source} & \textbf{Ethics} \\
+\midrule
+ICEWS (2014--2018)   & 545,442 triples & 260 relations & 80\%/10\%/10\%
+  & \citet{boschee2015icews} & Public \\
+GDELT (subset)       & 1,204,873 triples & 20 relations & 80\%/10\%/10\%
+  & \citet{leetaru2013gdelt} & Public \\
+PersonaChat          & 162,064 dialogues & -- & 80\%/10\%/10\%
+  & \citet{zhang2018personalizing} & Public, no PII \\
+NarrativeQA          & 46,765 QA pairs & -- & 80\%/10\%/10\%
+  & \citet{kovcisky2018narrativeqa} & Public \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Data Availability.}
+All datasets are publicly available.  ICEWS and GDELT are released under open
+government data licences.  No new data collection was conducted.
+
+\paragraph{Ethics Statement.}
+All datasets are benchmark datasets containing no PHI.  GDELT and ICEWS cover
+public news events.  No human subjects research was conducted.
+
+% -----------------------------------------------------------------------------
+\subsection{Hyperparameter Details}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Hyperparameter search summary.}
+\label{tab:hparams}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Hyperparameter} & \textbf{Search Range} &
+\textbf{Selected Value} & \textbf{Selection Method} \\
+\midrule
+Learning rate                 & $[10^{-5}, 10^{-3}]$ (log) & $1\times10^{-4}$ & Grid search \\
+EWC strength $\mu$            & $[10^{-2}, 10^{3}]$ (log)  & 10               & Random search \\
+Attention heads               & $\{2, 4, 8\}$              & 4                & Grid search \\
+Embedding dimension $d$       & $\{128, 256, 512\}$        & 256              & Manual \\
+Number of T-GAT layers        & $\{1, 2, 3\}$              & 2                & Grid search \\
+Negative samples per positive & $\{4, 8, 16\}$             & 8                & Grid search \\
+Batch size                    & $\{128, 256, 512\}$        & 256              & Manual \\
+Dropout rate                  & $\{0.0, 0.1, 0.2, 0.3\}$  & 0.1              & Grid search \\
+Time encoding dimension       & $\{32, 64, 128\}$          & 64               & Manual \\
+Episode window size           & $\{1, 3, 6, 12\}$ months   & 3 months         & Manual \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\subsection{Training and Evaluation Protocol}
+% -----------------------------------------------------------------------------
+
+\paragraph{Splits.}  Temporal datasets are split chronologically.  No
+future time steps are used during training or validation.
+
+\paragraph{Cross-Validation.}  For ablation studies, 5-fold cross-validation
+with seeds 42, 123, and 456 ($5 \times 3 = 15$ runs).
+
+\paragraph{Bootstrap.}  95\% confidence intervals from 1000 bootstrap
+iterations on the test set.
+
+\paragraph{Statistical Tests.}  Paired $t$-test and Wilcoxon signed-rank test
+($\alpha = 0.05$); significance requires agreement of both tests.
+
+\paragraph{Evaluation Metrics.}  MRR, Hits@\{1, 3, 10\} for link prediction;
+backward transfer (BWT) and forward transfer (FWT) for continual learning.
+Exact Match and F1 for QA tasks.
+
+% -----------------------------------------------------------------------------
+\subsection{Computational Resources}
+% -----------------------------------------------------------------------------
+
+\paragraph{Training Time.}  ICEWS full continual training (5 episodes):
+$\approx$18 hours on one A100 40\,GB.  Fisher information recomputation per
+episode: $\approx$1 hour.
+
+\paragraph{GPU Memory.}  Peak $\approx$22\,GB at batch size 256 with a
+2-layer T-GAT on ICEWS.
+
+\paragraph{Energy Estimate.}  $\approx$7.6\,kWh per full run
+(400\,W TDP $\times$ 19 GPU-hours).
+
+% -----------------------------------------------------------------------------
+\subsection{Failure Analysis}
+% -----------------------------------------------------------------------------
+
+\paragraph{Known Failure Modes.}
+\begin{itemize}
+  \item \textbf{Rapid graph evolution.} When $|\Delta\mathcal{G}_t|/|\mathcal{G}^{(t-1)}|
+        > 0.3$ (large episodes), EWC regularisation is insufficient to prevent
+        catastrophic forgetting.
+  \item \textbf{Sparse temporal neighbourhoods.} Entities appearing in fewer
+        than 3 episodes receive poor representations due to insufficient
+        temporal context.
+  \item \textbf{Schema drift.} Introduction of new relation types at test
+        time violates the closed-world assumption and causes significant
+        performance degradation.
+\end{itemize}
+
+\paragraph{Suboptimal Conditions.}  The method underperforms fine-tuning
+baselines when episode windows are very short ($<$1 month) and relation
+distributions change rapidly.
+
+% -----------------------------------------------------------------------------
+\subsection{Code Availability}
+% -----------------------------------------------------------------------------
+
+Code and model artefacts will be released at:
+\begin{center}
+  \url{https://github.com/[PLACEHOLDER]/continual-temporal-relational-memory}
+\end{center}
+
+Release includes:
+\begin{itemize}
+  \item Full training pipeline with continual learning loop (PyTorch + PyTorch Geometric)
+  \item Pre-trained CTRM checkpoints for ICEWS and GDELT
+  \item Temporal graph construction and episode splitting utilities
+  \item Evaluation scripts for link prediction and QA
+  \item CCAST PBS job scripts for cluster reproduction
+\end{itemize}

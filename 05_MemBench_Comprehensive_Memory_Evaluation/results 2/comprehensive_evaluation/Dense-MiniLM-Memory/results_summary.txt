@@ -1,0 +1,18 @@
+=== Dense-MiniLM-Memory — Evaluation Summary ===
+Timestamp: 2026-03-29T01:07:43.700757Z
+Seeds: [42, 123, 456]
+Bootstrap iterations: 1000
+
+--- NaturalQuestions (n_queries=500, n_memories=500) ---
+  MRR:        0.9135 ± 0.0000  95%CI=(0.9007133228038109, 0.9251397754447382)
+  MAP:        0.9135 ± 0.0000
+  P@1  :      0.8740 ± 0.0000  R@1=0.8740  NDCG@1=0.8740
+  P@5  :      0.1924 ± 0.0000  R@5=0.9620  NDCG@5=0.9247
+  P@10 :      0.0968 ± 0.0000  R@10=0.9680  NDCG@10=0.9267
+  P@20 :      0.0486 ± 0.0000  R@20=0.9720  NDCG@20=0.9277
+  Latency:    149.16ms (p95=211.17ms, p99=284.02ms)
+  QPS:        6.7
+  Index size: 0.00 MB
+
+=== Sanity Check Log ===
+WARNING: NaturalQuestions MRR is identical across all seeds ([0.913531741741134, 0.913531741741134, 0.913531741741134]) — check if seeds are applied

@@ -1,0 +1,18 @@
+TRAINING_STATUS=SUCCESS
+TRAINING_STATUS=SUCCESS
+FULL_EVAL_STATUS=SUCCESS
+============================================================
+  JOB SUMMARY: MiCAAAI Paper1 - Foundation Model
+============================================================
+  Job ID         : 614419.bright04
+  Node           : /cm/local/apps/openpbs/var/spool/aux/614419.bright04
+  End time       : Thu Mar 26 01:56:01 AM CDT 2026
+  Paper dir      : /mmfs1/scratch/minakshi.arya/LLMResearch/08_Foundation_Model
+  Checkpoint dir : /mmfs1/scratch/minakshi.arya/LLMResearch/08_Foundation_Model/checkpoints
+  Results dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/08_Foundation_Model/results
+  Archive dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/08_Foundation_Model/results/archive_20260325_220901
+  Eval datasets  : all_idb
+  Training exit  : 0
+  Eval exit      : 0
+============================================================
+FULL_EVAL_STATUS=SUCCESS

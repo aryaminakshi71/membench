@@ -1,0 +1,209 @@
+⚠️  Optimizations not available, using standard mode
+Using device: cuda
+
+Loading dataset: multi_cancer
+Loaded 104001 samples from Multi Cancer (train)
+Loaded 26001 samples from Multi Cancer (test)
+Train samples: 104001, Test samples: 26001
+Number of classes: 1
+
+Initializing model...
+Total parameters: 106,584,584
+Trainable parameters: 106,584,584
+Using uniform LR: 1.00e-03
+Using warmup scheduler: 5 warmup epochs
+
+Starting enhEpoch 1: TrainEpoch 1: Train Acc=Epoch 1: Train Acc=100.00%, Test Acc=100.00%
+  LR: 4.00e-04
+  → Saved bestEpoch 2: Train Acc=41.Epoch 2: Train Acc=100.00%, Test Acc=100.00%
+  LR: 6.00e-04
+  → Saved bEpoch 3: Train Acc=42.79%, Test Acc=36.88%
+  LR: 8.00e-04
+Epoch 4: Train Acc=43.89%, Test Acc=36.71%
+  LR: 1.00e-03
+, Test Acc=100.00%
+  LR: 1.00e-03
+  → Saved best model (Acc: 100.00%)
+Epoch 5: Train Acc=100.00%, Test Acc=100.00%
+  LR: 1.00e-03
+  → Saved best model (Acc: 100.00%)
+Epoch 6: Train Acc=100.00%, Test Acc=100.00%
+  LR: 1.00e-03
+  → Saved best model (Acc: 100.00%)
+Epoch 7: Train Acc=100.00%, Test Acc=100.00%
+  LR: 9.99e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 8: Train Acc=100.00%, Test Acc=100.00%
+  LR: 9.98e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 9: Train Acc=100.00%, Test Acc=100.00%
+  LR: 9.96e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 10: Train Acc=100.00%, Test Acc=100.00%
+  LR: 9.93e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 11: Train Acc=100.00%, Test Acc=100.00%
+  LR: 9.90e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 12: Train Acc=100.00%, Test Acc=100.00%
+  LR: 9.87e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 13: Train Acc=100.00%, Test Acc=100.00%
+  LR: 9.83e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 14: Train Acc=100.00%, Test Acc=100.00%
+  LR: 9.78e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 15: Train Acc=100.00%, Test Acc=100.00%
+  LR: 9.73e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 16: Train Acc=100.00%, Test Acc=100.00%
+  LR: 9.67e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 17: Train Acc=100.00%, Test Acc=100.00%
+  LR: 9.61e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 18: Train Acc=100.00%, Test Acc=100.00%
+  LR: 9.55e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 19: Train Acc=100.00%, Test Acc=100.00%
+  LR: 9.47e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 20: Train Acc=100.00%, Test Acc=100.00%
+  LR: 9.40e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 21: Train Acc=100.00%, Test Acc=100.00%
+  LR: 9.32e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 22: Train Acc=100.00%, Test Acc=100.00%
+  LR: 9.23e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 23: Train Acc=100.00%, Test Acc=100.00%
+  LR: 9.14e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 24: Train Acc=100.00%, Test Acc=100.00%
+  LR: 9.05e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 25: Train Acc=100.00%, Test Acc=100.00%
+  LR: 8.95e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 26: Train Acc=100.00%, Test Acc=100.00%
+  LR: 8.84e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 27: Train Acc=100.00%, Test Acc=100.00%
+  LR: 8.74e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 28: Train Acc=100.00%, Test Acc=100.00%
+  LR: 8.62e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 29: Train Acc=100.00%, Test Acc=100.00%
+  LR: 8.51e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 30: Train Acc=100.00%, Test Acc=100.00%
+  LR: 8.39e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 31: Train Acc=100.00%, Test Acc=100.00%
+  LR: 8.26e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 32: Train Acc=100.00%, Test Acc=100.00%
+  LR: 8.14e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 33: Train Acc=100.00%, Test Acc=100.00%
+  LR: 8.01e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 34: Train Acc=100.00%, Test Acc=100.00%
+  LR: 7.87e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 35: Train Acc=100.00%, Test Acc=100.00%
+  LR: 7.74e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 36: Train Acc=100.00%, Test Acc=100.00%
+  LR: 7.60e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 37: Train Acc=100.00%, Test Acc=100.00%
+  LR: 7.45e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 38: Train Acc=100.00%, Test Acc=100.00%
+  LR: 7.31e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 39: Train Acc=100.00%, Test Acc=100.00%
+  LR: 7.16e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 40: Train Acc=100.00%, Test Acc=100.00%
+  LR: 7.01e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 41: Train Acc=100.00%, Test Acc=100.00%
+  LR: 6.86e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 42: Train Acc=100.00%, Test Acc=100.00%
+  LR: 6.70e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 43: Train Acc=100.00%, Test Acc=100.00%
+  LR: 6.55e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 44: Train Acc=100.00%, Test Acc=100.00%
+  LR: 6.39e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 45: Train Acc=100.00%, Test Acc=100.00%
+  LR: 6.23e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 46: Train Acc=100.00%, Test Acc=100.00%
+  LR: 6.07e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 47: Train Acc=100.00%, Test Acc=100.00%
+  LR: 5.91e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 48: Train Acc=100.00%, Test Acc=100.00%
+  LR: 5.75e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 49: Train Acc=100.00%, Test Acc=100.00%
+  LR: 5.58e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 50: Train Acc=100.00%, Test Acc=100.00%
+  LR: 5.42e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 51: Train Acc=100.00%, Test Acc=100.00%
+  LR: 5.25e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 52: Train Acc=100.00%, Test Acc=100.00%
+  LR: 5.09e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 53: Train Acc=100.00%, Test Acc=100.00%
+  LR: 4.92e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 54: Train Acc=100.00%, Test Acc=100.00%
+  LR: 4.76e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 55: Train Acc=100.00%, Test Acc=100.00%
+  LR: 4.59e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 56: Train Acc=100.00%, Test Acc=100.00%
+  LR: 4.43e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 57: Train Acc=100.00%, Test Acc=100.00%
+  LR: 4.26e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 58: Train Acc=100.00%, Test Acc=100.00%
+  LR: 4.10e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 59: Train Acc=100.00%, Test Acc=100.00%
+  LR: 3.94e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 60: Train Acc=100.00%, Test Acc=100.00%
+  LR: 3.78e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 61: Train Acc=100.00%, Test Acc=100.00%
+  LR: 3.62e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 62: Train Acc=100.00%, Test Acc=100.00%
+  LR: 3.46e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 63: Train Acc=100.00%, Test Acc=100.00%
+  LR: 3.31e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 64: Train Acc=100.00%, Test Acc=100.00%
+  LR: 3.15e-04
+  → Saved best model (Acc: 100.00%)
+Epoch 65: Train Acc=100.00%, Test Acc=100.00%
+  LR: 3.00e-04
+  → Saved best model (Acc: 100.00%)

@@ -1,0 +1,112 @@
+⚠️  Optimizations not available, using standard mode
+Device: cuda
+Loaded 104001 samples from Multi Cancer (train)
+Loaded 26001 sampleEpoch 1: Train=79.Epoch 1: Epoch 1: Train=100.0%, Test=100.0%, LR=4.00e-04
+Epoch 2: Train=100.0%, Test=100.0%, LR=6.00e-04
+Epoch 3: Train=100.0%, Test=100.0%, LR=8.00e-04
+Epoch 4: Train=100.0%, Test=100.0%, LR=1.00e-03
+Epoch 5: Train=100.0%, Test=100.0%, LR=1.00e-03
+Epoch 6: Train=100.0%, Test=100.0%, LR=1.00e-03
+Epoch 7: Train=100.0%, Test=100.0%, LR=9.99e-04
+Epoch 8: Train=100.0%, Test=100.0%, LR=9.98e-04
+Epoch 9: Train=100.0%, Test=100.0%, LR=9.96e-04
+Epoch 10: Train=100.0%, Test=100.0%, LR=9.93e-04
+Epoch 11: Train=100.0%, Test=100.0%, LR=9.90e-04
+Epoch 12: Train=100.0%, Test=100.0%, LR=9.87e-04
+Epoch 13: Train=100.0%, Test=100.0%, LR=9.83e-04
+Epoch 14: Train=100.0%, Test=100.0%, LR=9.78e-04
+Epoch 15: Train=100.0%, Test=100.0%, LR=9.73e-04
+Epoch 16: Train=100.0%, Test=100.0%, LR=9.67e-04
+Epoch 17: Train=100.0%, Test=100.0%, LR=9.61e-04
+Epoch 18: Train=100.0%, Test=100.0%, LR=9.55e-04
+Epoch 19: Train=100.0%, Test=100.0%, LR=9.47e-04
+Epoch 20: Train=100.0%, Test=100.0%, LR=9.40e-04
+Epoch 21: Train=100.0%, Test=100.0%, LR=9.32e-04
+Epoch 22: Train=100.0%, Test=100.0%, LR=9.23e-04
+Epoch 23: Train=100.0%, Test=100.0%, LR=9.14e-04
+: Train=67.1%, Test=67.7%, LR=8.95e-04
+Epoch 26: Train=67.5%, Test=69.5%, LR=8.84e-04
+Epoch 27: Train=67.8%, Test=62.8%, LR=8.74e-04
+Epoch 28: Train=68.0%, Test=67.8%, LR=8.62e-04
+Epoch 29: Train=68.2%, Test=70.1%, LR=8.51e-04
+Epoch 30: Train=68.7%, Test=70.1%, LR=8.39e-04
+Epoch 31: Train=69.0%, Test=68.0%, LR=8.26e-04
+Epoch 32: Train=69.5%, Test=70.1%, LR=8.14e-04
+Epoch 33: Train=69.4%, Test=67.6%, LR=8.01e-04
+Epoch 34: Train=69.6%, Test=71.5%, LR=7.87e-04
+Epoch 35: Train=69.8%, Test=64.0%, LR=7.74e-04
+Epoch 36: Train=70.3%, Test=65.6%, LR=7.60e-04
+Epoch 37: Train=70.2%, Test=68.9%, LR=7.45e-04
+Epoch 38: Train=70.4%, Test=69.3%, LR=7.31e-04
+Epoch 39: Train=70.7%, Test=73.7%, LR=7.16e-04
+Epoch 40: Train=71.3%, Test=72.1%, LR=7.01e-04
+Epoch 41: Train=71.2%, Test=72.3%, LR=6.86e-04
+Epoch 42: Train=71.4%, Test=73.4%, LR=6.70e-04
+Epoch 43: Train=71.5%, Test=72.5%, LR=6.55e-04
+Epoch 44: Train=71.7%, Test=70.0%, LR=6.39e-04
+Epoch 45: Train=72.0%, Test=75.3%, LR=6.23e-04
+Epoch 46: Train=72.6%, Test=69.3%, LR=6.07e-04
+Epoch 47: Train=72.5%, Test=72.8%, LR=5.91e-04
+Epoch 48: Train=72.6%, Test=74.2%, LR=5.75e-04
+Epoch 49: Train=72.6%, Test=72.5%, LR=5.58e-04
+Epoch 50: Train=72.9%, Test=76.3%, LR=5.42e-04
+Epoch 51: Train=73.1%, Test=73.4%, LR=5.25e-04
+Epoch 52: Train=73.3%, Test=73.7%, LR=5.09e-04
+Epoch 53: Train=73.6%, Test=72.8%, LR=4.92e-04
+Epoch 54: Train=73.8%, Test=73.6%, LR=4.76e-04
+Epoch 55: Train=73.8%, Test=73.0%, LR=4.59e-04
+Epoch 56: Train=73.8%, Test=73.7%, LR=4.43e-04
+Epoch 57: Train=74.0%, Test=76.0%, LR=4.26e-04
+Epoch 58: Train=74.2%, Test=73.0%, LR=4.10e-04
+Epoch 59: Train=74.5%, Test=76.6%, LR=3.94e-04
+Epoch 60: Train=74.6%, Test=76.1%, LR=3.78e-04
+Epoch 61: Train=74.9%, Test=74.1%, LR=3.62e-04
+Epoch 62: Train=74.9%, Test=75.1%, LR=3.46e-04
+Epoch 63: Train=74.9%, Test=74.8%, LR=3.31e-04
+.6%, Test=31.8%, LR=3.15e-04
+Epoch 65: Train=89.4%, Test=31.8%, LR=3.00e-04
+Epoch 66: Train=89.4%, Test=89.3%, LR=2.85e-04
+Epoch 67: Train=89.6%, Test=88.8%, LR=2.70e-04
+Epoch 68: Train=89.9%, Test=88.9%, LR=2.56e-04
+Epoch 69: Train=90.1%, Test=87.4%, LR=2.41e-04
+Epoch 70: Train=89.9%, Test=80.1%, LR=2.27e-04
+Epoch 71: Train=90.3%, Test=38.2%, LR=2.14e-04
+Epoch 72: Train=90.2%, Test=81.8%, LR=2.00e-04
+Epoch 73: Train=90.3%, Test=89.8%, LR=1.87e-04
+Epoch 74: Train=89.8%, Test=55.3%, LR=1.75e-04
+Epoch 75: Train=90.4%, Test=86.5%, LR=1.62e-04
+Epoch 76: Train=90.2%, Test=81.7%, LR=1.50e-04
+Epoch 77: Train=90.7%, Test=89.7%, LR=1.39e-04
+Epoch 78: Train=90.5%, Test=78.8%, LR=1.27e-04
+Epoch 79: Train=90.6%, Test=78.3%, LR=1.17e-04
+Epoch 80: Train=90.7%, Test=85.7%, LR=1.06e-04
+Epoch 81: Train=90.3%, Test=87.0%, LR=9.64e-05
+Epoch 82: Train=90.6%, Test=85.7%, LR=8.69e-05
+Epoch 83: Train=90.4%, Test=87.6%, LR=7.79e-05
+Epoch 84: Train=90.4%, Test=75.2%, LR=6.93e-05
+Epoch 85: Train=90.8%, Test=83.5%, LR=6.12e-05
+Epoch 86: Train=90.4%, Test=79.4%, LR=5.36e-05
+Epoch 87: Train=90.6%, Test=88.0%, LR=4.65e-05
+Epoch 88: Train=90.9%, Test=77.7%, LR=3.98e-05
+Epoch 89: Train=90.7%, Test=86.2%, LR=3.37e-05
+Epoch 90: Train=90.6%, Test=83.3%, LR=2.81e-05
+Epoch 91: Train=90.8%, Test=86.9%, LR=2.30e-05
+Epoch 92: Train=90.8%, Test=87.0%, LR=1.84e-05
+Epoch 93: Train=90.9%, Test=87.0%, LR=1.43e-05
+Epoch 94: Train=90.6%, Test=85.0%, LR=1.08e-05
+Epoch 95: Train=91.0%, Test=87.4%, LR=7.81e-06
+Epoch 96: Train=90.7%, Test=86.0%, LR=5.36e-06
+Epoch 97: Train=90.8%, Test=86.1%, LR=3.46e-06
+Epoch 98: Train=90.8%, Test=87.1%, LR=2.09e-06
+Epoch 99: Train=90.6%, Test=86.2%, LR=1.27e-06
+Epoch 100: Train=91.3%, Test=86.6%, LR=1.00e-06
+
+✅ Best accuracy: 90.30%
+9.7%, LR=1.00e-06
+
+✅ Best accuracy: 99.85%
+n=100.0%, Test=100.0%, LR=2.09e-06
+Epoch 99: Train=100.0%, Test=100.0%, LR=1.27e-06
+Epoch 100: Train=100.0%, Test=100.0%, LR=1.00e-06
+
+✅ Best accuracy: 100.00%

@@ -1,0 +1,118 @@
+# hyperparameters.yaml
+# Paper: MiCAAAI-05 — MultiTask Framework
+# All hyperparameters documented with value, search range, selection method, and description.
+
+model:
+  backbone:
+    value: "swin_base_patch4_window7_224"
+    range_searched: ["resnet101", "vit_base_patch16_224", "swin_base_patch4_window7_224", "convnext_large"]
+    selection_method: "grid_search"
+    description: "Shared backbone encoder feeding multiple task-specific decoder heads."
+  input_size:
+    value: 224
+    range_searched: [224, 384, 512]
+    selection_method: "grid_search"
+    description: "Common input resolution for all tasks; enables batching across heterogeneous tasks."
+
+training:
+  batch_size:
+    value: 16
+    range_searched: [4, 8, 16, 32]
+    selection_method: "grid_search"
+    description: "Per-task mini-batch size; effective batch is multiplied by number of active tasks."
+  lr_backbone:
+    value: 1.0e-4
+    range_searched: [1.0e-5, 5.0e-5, 1.0e-4, 5.0e-4]
+    selection_method: "grid_search"
+    description: "Shared backbone learning rate; balanced across all tasks to prevent task dominance."
+  lr_head:
+    value: 5.0e-4
+    range_searched: [1.0e-4, 5.0e-4, 1.0e-3, 5.0e-3]
+    selection_method: "grid_search"
+    description: "Per-task head learning rate; can be set independently per head if tasks diverge."
+  epochs:
+    value: 120
+    range_searched: [80, 100, 120, 200]
+    selection_method: "manual"
+    description: "Longer training to allow multi-task convergence across all task heads."
+  optimizer:
+    value: "AdamW"
+    range_searched: ["Adam", "AdamW", "SGD"]
+    selection_method: "grid_search"
+    description: "Single optimiser managing shared backbone and all task-specific head parameters."
+  weight_decay:
+    value: 1.0e-4
+    range_searched: [1.0e-5, 1.0e-4, 5.0e-4, 1.0e-3]
+    selection_method: "grid_search"
+    description: "Uniform weight decay across backbone and all heads; per-task tuning not performed."
+  scheduler:
+    value: "cosine_annealing"
+    range_searched: ["step_lr", "cosine_annealing", "reduce_on_plateau", "warmup_cosine"]
+    selection_method: "grid_search"
+    description: "Shared LR schedule across all parameters; cosine annealing avoids task-specific tuning."
+
+multi_task:
+  n_tasks:
+    value: 4
+    range_searched: [2, 3, 4, 5]
+    selection_method: "manual"
+    description: "Number of simultaneous tasks (e.g. classification, segmentation, detection, grading)."
+  task_loss_weights:
+    value: [1.0, 1.0, 1.0, 1.0]
+    range_searched: "searched via uncertainty weighting and manual tuning"
+    selection_method: "grid_search"
+    description: "Scalar weights on each task loss; uniform baseline with learned uncertainty weighting tested."
+  gradient_clipping_norm:
+    value: 1.0
+    range_searched: [0.5, 1.0, 5.0, 10.0]
+    selection_method: "grid_search"
+    description: "Max gradient norm for clipping; critical for stability with multiple loss gradients."
+
+augmentation:
+  random_horizontal_flip:
+    value: true
+    range_searched: [true, false]
+    selection_method: "manual"
+    description: "Applied consistently across all tasks within a training sample."
+  random_vertical_flip:
+    value: false
+    range_searched: [true, false]
+    selection_method: "manual"
+    description: "Disabled for all tasks due to clinical orientation constraints."
+  random_rotation_degrees:
+    value: 15
+    range_searched: [0, 10, 15, 30]
+    selection_method: "grid_search"
+    description: "Rotation augmentation applied identically to image and all task labels/masks."
+  color_jitter_brightness:
+    value: 0.2
+    range_searched: [0.0, 0.1, 0.2, 0.4]
+    selection_method: "grid_search"
+    description: "Brightness jitter applied to the shared input image across all tasks."
+  color_jitter_contrast:
+    value: 0.2
+    range_searched: [0.0, 0.1, 0.2, 0.4]
+    selection_method: "grid_search"
+    description: "Contrast jitter applied to shared input; all task heads see the same transformed image."
+  random_crop_scale:
+    value: [0.8, 1.0]
+    range_searched: [[0.7, 1.0], [0.8, 1.0], [0.9, 1.0]]
+    selection_method: "grid_search"
+    description: "Crop scale applied jointly to image and segmentation masks to preserve label alignment."
+  mixup_alpha:
+    value: 0.2
+    range_searched: [0.0, 0.1, 0.2, 0.4]
+    selection_method: "grid_search"
+    description: "Mixup applied to classification tasks only; segmentation and detection tasks excluded."
+
+reproducibility:
+  n_folds:
+    value: 5
+    range_searched: [3, 5, 10]
+    selection_method: "manual"
+    description: "Stratified folds ensuring all task label distributions are preserved in each split."
+  seeds:
+    value: [42, 123, 456, 789, 1024]
+    range_searched: null
+    selection_method: "manual"
+    description: "Seeds for model initialisation, task sampling order, and data augmentation."

@@ -1,0 +1,61 @@
+2026-03-25 22:47:05,701 [WARNING] 10_Generative_Augmentation_Eval — pytorch-fid not installed — FID score will be skipped.
+2026-03-25 22:47:06,197 [INFO] 10_Generative_Augmentation_Eval — Paper 3 — Generative Augmentation evaluation
+2026-03-25 22:47:06,197 [INFO] 10_Generative_Augmentation_Eval — Datasets: ['idb']
+2026-03-25 22:47:07,163 [INFO] 10_Generative_Augmentation_Eval — Loaded 'idb': 260 images, 2 classes: ['disease', 'healthy']
+2026-03-25 22:47:07,164 [INFO] 10_Generative_Augmentation_Eval — 
+============================================================
+Evaluating 'idb' — generative augmentation model
+============================================================
+2026-03-25 22:47:07,165 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=1/5
+2026-03-25 22:47:39,220 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=2/5
+2026-03-25 22:48:10,250 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=3/5
+2026-03-25 22:48:41,336 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=4/5
+2026-03-25 22:49:12,090 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=5/5
+2026-03-25 22:49:43,712 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=1/5
+2026-03-25 22:50:14,490 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=2/5
+2026-03-25 22:50:45,252 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=3/5
+2026-03-25 22:51:16,550 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=4/5
+2026-03-25 22:51:47,080 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=5/5
+2026-03-25 22:52:17,709 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=1/5
+2026-03-25 22:52:48,444 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=2/5
+2026-03-25 22:53:19,345 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=3/5
+2026-03-25 22:53:50,099 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=4/5
+2026-03-25 22:54:20,606 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=5/5
+2026-03-25 22:54:51,226 [INFO] 10_Generative_Augmentation_Eval —   idb: acc=0.9090 ± 0.0333
+2026-03-25 22:54:51,226 [INFO] 10_Generative_Augmentation_Eval — 
+=== Baselines ===
+2026-03-25 23:07:06,722 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 23:07:06,816 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 23:16:28,097 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/convnext_tiny.in12k_ft_in1k)
+2026-03-25 23:16:28,186 [INFO] timm.models._hub — [timm/convnext_tiny.in12k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 23:22:17,387 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/swin_tiny_patch4_window7_224.ms_in1k)
+2026-03-25 23:22:17,543 [INFO] timm.models._hub — [timm/swin_tiny_patch4_window7_224.ms_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-25 23:27:36,344 [INFO] 10_Generative_Augmentation_Eval — 
+=== Ablations ===
+2026-03-25 23:27:36,344 [INFO] 10_Generative_Augmentation_Eval —   Ablation 'no_augmentation' on 'idb'
+2026-03-25 23:31:21,114 [INFO] 10_Generative_Augmentation_Eval —   Ablation 'traditional_augmentation' on 'idb'
+2026-03-25 23:37:43,318 [INFO] 10_Generative_Augmentation_Eval —   Ablation 'generative_augmentation' on 'idb'
+2026-03-25 23:45:23,621 [INFO] 10_Generative_Augmentation_Eval —   Ablation 'combined' on 'idb'
+2026-03-25 23:53:03,030 [INFO] 10_Generative_Augmentation_Eval — 
+=== Paper-specific metrics ===
+2026-03-25 23:53:03,031 [INFO] 10_Generative_Augmentation_Eval —   Computing Inception Score...
+2026-03-25 23:53:04,842 [WARNING] 10_Generative_Augmentation_Eval — pytorch-fid not available — FID set to NaN.
+2026-03-25 23:54:35,511 [INFO] 10_Generative_Augmentation_Eval —   Data efficiency curve: fractions=[0.1, 0.25, 0.5, 1.0]
+2026-03-25 23:54:43,070 [INFO] 10_Generative_Augmentation_Eval —     frac=10%: no_aug=0.7885, gen_aug=0.7115
+2026-03-25 23:54:55,998 [INFO] 10_Generative_Augmentation_Eval —     frac=25%: no_aug=0.9038, gen_aug=0.9038
+2026-03-25 23:55:20,146 [INFO] 10_Generative_Augmentation_Eval —     frac=50%: no_aug=0.9038, gen_aug=0.8269
+2026-03-25 23:55:44,027 [INFO] 10_Generative_Augmentation_Eval —     frac=100%: no_aug=0.9038, gen_aug=0.8077
+2026-03-25 23:55:44,062 [INFO] 10_Generative_Augmentation_Eval — Statistical comparisons computed for 1 datasets
+2026-03-25 23:55:44,066 [INFO] 10_Generative_Augmentation_Eval — 
+Results saved to /mmfs1/scratch/minakshi.arya/LLMResearch/10_Generative_Augmentation/results/comprehensive_evaluation/paper3_generative_augmentation_results.json
+2026-03-25 23:55:44,208 [INFO] 10_Generative_Augmentation_Eval — Saved accuracy/F1 bar chart to /mmfs1/scratch/minakshi.arya/LLMResearch/10_Generative_Augmentation/results/comprehensive_evaluation/figures/accuracy_f1_comparison.png
+2026-03-25 23:55:44,435 [INFO] 10_Generative_Augmentation_Eval — Saved confusion matrix for idb
+2026-03-25 23:55:44,436 [INFO] 10_Generative_Augmentation_Eval — Evaluation complete.
+
+============================================================
+SANITY CHECK REPORT: 10_Generative_Augmentation
+============================================================
+  All checks passed. No issues found.
+
+Result: PASSED
+

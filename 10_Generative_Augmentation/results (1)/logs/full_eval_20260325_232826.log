@@ -1,0 +1,42 @@
+2026-03-26 03:31:13,821 [WARNING] 10_Generative_Augmentation_Eval — pytorch-fid not installed — FID score will be skipped.
+2026-03-26 03:31:14,202 [INFO] 10_Generative_Augmentation_Eval — Paper 3 — Generative Augmentation evaluation
+2026-03-26 03:31:14,202 [INFO] 10_Generative_Augmentation_Eval — Datasets: ['multi_cancer']
+2026-03-26 03:31:17,216 [INFO] 10_Generative_Augmentation_Eval — Loaded 'multi_cancer': 130002 images, 1 classes: ['Multi Cancer']
+2026-03-26 03:31:17,217 [INFO] 10_Generative_Augmentation_Eval — 
+============================================================
+Evaluating 'multi_cancer' — generative augmentation model
+============================================================
+2026-03-26 03:31:17,224 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=1/5
+2026-03-26 07:07:41,764 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 07:07:41,765 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 07:07:41,768 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=2/5
+2026-03-26 10:42:58,637 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 10:42:58,638 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 10:42:58,640 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=3/5
+2026-03-26 14:17:25,565 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 14:17:25,566 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 14:17:25,568 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=4/5
+2026-03-26 17:51:04,254 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 17:51:04,256 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 17:51:04,258 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=5/5
+2026-03-26 21:26:17,306 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 21:26:17,307 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 21:26:17,315 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=1/5
+2026-03-27 01:00:29,840 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-27 01:00:29,842 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-27 01:00:29,844 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=2/5
+2026-03-27 04:34:16,481 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-27 04:34:16,482 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-27 04:34:16,485 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=3/5
+2026-03-27 08:08:51,699 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-27 08:08:51,700 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-27 08:08:51,702 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=4/5
+2026-03-27 11:42:28,251 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-27 11:42:28,252 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-27 11:42:28,254 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=5/5
+2026-03-27 15:16:33,746 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-27 15:16:33,747 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-27 15:16:33,755 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=1/5
+2026-03-27 18:50:27,737 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-27 18:50:27,738 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-27 18:50:27,741 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=2/5

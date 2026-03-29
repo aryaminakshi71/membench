@@ -1,0 +1,12 @@
+=================================================================
+PAPER 2: Interpretable Graph Neural Networks
+=================================================================
+
+Dataset: idb
+  Accuracy:  0.9256 ± 0.0343  95%CI=[0.9063782051282049, 0.9410576923076922]
+  Macro F1:  0.9247 ± 0.0346
+
+--- Interpretability ---
+  Feature attribution score: 0.3181491556830214
+  Explanation stability var:  1.4622202316161293e-05
+  Faithfulness drop:         -0.039999999999999925

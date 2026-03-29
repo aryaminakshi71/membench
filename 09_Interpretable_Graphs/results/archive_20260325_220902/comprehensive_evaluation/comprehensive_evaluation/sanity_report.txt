@@ -1,0 +1,5 @@
+SANITY CHECK REPORT: 09_Interpretable_Graphs
+Result: PASSED
+
+[WARN][09_Interpretable_Graphs] blood_cell_all.accuracy=0.998663 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+[WARN][09_Interpretable_Graphs] blood_cell_all.macro_f1=0.998481 is suspiciously perfect (>=0.99). Verify this is from real evaluation.

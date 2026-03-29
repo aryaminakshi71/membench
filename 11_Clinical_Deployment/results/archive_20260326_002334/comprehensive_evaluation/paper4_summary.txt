@@ -1,0 +1,15 @@
+=================================================================
+PAPER 4: Federated Learning for Clinical Deployment
+=================================================================
+
+Dataset: all_idb
+  Accuracy:  1.0000 ± 0.0000  95%CI=[1.0, 1.0]
+  Macro F1:  1.0000 ± 0.0000
+
+--- Federated Learning ---
+  centralized_upper_bound: acc=1.0
+  fedavg: acc=0.5333333333333333
+  fedprox: acc=0.5333333333333333
+  scaffold: acc=0.7
+--- Robustness ---
+  all_idb: clean=1.0000, adv=1.0000, gap=0.0000

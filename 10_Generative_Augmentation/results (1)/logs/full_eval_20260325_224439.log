@@ -1,0 +1,66 @@
+2026-03-25 22:50:40,784 [WARNING] 10_Generative_Augmentation_Eval — pytorch-fid not installed — FID score will be skipped.
+2026-03-25 22:50:41,273 [INFO] 10_Generative_Augmentation_Eval — Paper 3 — Generative Augmentation evaluation
+2026-03-25 22:50:41,273 [INFO] 10_Generative_Augmentation_Eval — Datasets: ['all_idb']
+2026-03-25 22:50:42,323 [INFO] 10_Generative_Augmentation_Eval — Loaded 'all_idb': 150 images, 3 classes: ['L1', 'L2', 'L3']
+2026-03-25 22:50:42,323 [INFO] 10_Generative_Augmentation_Eval — 
+============================================================
+Evaluating 'all_idb' — generative augmentation model
+============================================================
+2026-03-25 22:50:42,324 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=1/5
+2026-03-25 22:51:45,660 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=2/5
+2026-03-25 22:52:46,991 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=3/5
+2026-03-25 22:53:48,200 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=4/5
+2026-03-25 22:54:53,379 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=5/5
+2026-03-25 22:55:58,593 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=1/5
+2026-03-25 22:56:59,776 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=2/5
+2026-03-25 22:58:06,493 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=3/5
+2026-03-25 22:59:12,385 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=4/5
+2026-03-25 23:00:19,430 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=5/5
+2026-03-25 23:01:24,323 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=1/5
+2026-03-25 23:02:29,979 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=2/5
+2026-03-25 23:03:36,325 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=3/5
+2026-03-25 23:04:42,545 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=4/5
+2026-03-25 23:05:44,996 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=5/5
+2026-03-25 23:06:47,540 [INFO] 10_Generative_Augmentation_Eval —   all_idb: acc=1.0000 ± 0.0000
+2026-03-25 23:06:47,540 [INFO] 10_Generative_Augmentation_Eval — 
+=== Baselines ===
+2026-03-25 23:48:03,170 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-25 23:48:03,321 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:04:42,303 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/convnext_tiny.in12k_ft_in1k)
+2026-03-26 00:04:42,388 [INFO] timm.models._hub — [timm/convnext_tiny.in12k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:20:41,299 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/swin_tiny_patch4_window7_224.ms_in1k)
+2026-03-26 00:20:41,462 [INFO] timm.models._hub — [timm/swin_tiny_patch4_window7_224.ms_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 00:35:26,498 [INFO] 10_Generative_Augmentation_Eval — 
+=== Ablations ===
+2026-03-26 00:35:26,498 [INFO] 10_Generative_Augmentation_Eval —   Ablation 'no_augmentation' on 'all_idb'
+2026-03-26 00:48:43,924 [INFO] 10_Generative_Augmentation_Eval —   Ablation 'traditional_augmentation' on 'all_idb'
+2026-03-26 01:03:50,662 [INFO] 10_Generative_Augmentation_Eval —   Ablation 'generative_augmentation' on 'all_idb'
+2026-03-26 01:19:19,575 [INFO] 10_Generative_Augmentation_Eval —   Ablation 'combined' on 'all_idb'
+2026-03-26 01:34:44,090 [INFO] 10_Generative_Augmentation_Eval — 
+=== Paper-specific metrics ===
+2026-03-26 01:34:44,091 [INFO] 10_Generative_Augmentation_Eval —   Computing Inception Score...
+2026-03-26 01:34:48,564 [WARNING] 10_Generative_Augmentation_Eval — pytorch-fid not available — FID set to NaN.
+2026-03-26 01:38:44,123 [INFO] 10_Generative_Augmentation_Eval —   Data efficiency curve: fractions=[0.1, 0.25, 0.5, 1.0]
+2026-03-26 01:39:04,419 [INFO] 10_Generative_Augmentation_Eval —     frac=10%: no_aug=1.0000, gen_aug=1.0000
+2026-03-26 01:39:34,523 [INFO] 10_Generative_Augmentation_Eval —     frac=25%: no_aug=1.0000, gen_aug=1.0000
+2026-03-26 01:40:31,650 [INFO] 10_Generative_Augmentation_Eval —     frac=50%: no_aug=1.0000, gen_aug=1.0000
+2026-03-26 01:41:28,496 [INFO] 10_Generative_Augmentation_Eval —     frac=100%: no_aug=1.0000, gen_aug=1.0000
+2026-03-26 01:41:28,499 [WARNING] SanityChecker — [WARN][10_Generative_Augmentation] all_idb.accuracy=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+2026-03-26 01:41:28,500 [WARNING] SanityChecker — [WARN][10_Generative_Augmentation] all_idb.macro_f1=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+2026-03-26 01:41:28,514 [INFO] 10_Generative_Augmentation_Eval — Statistical comparisons computed for 1 datasets
+2026-03-26 01:41:28,522 [INFO] 10_Generative_Augmentation_Eval — 
+Results saved to /mmfs1/scratch/minakshi.arya/LLMResearch/10_Generative_Augmentation/results/comprehensive_evaluation/paper3_generative_augmentation_results.json
+2026-03-26 01:41:28,664 [INFO] 10_Generative_Augmentation_Eval — Saved accuracy/F1 bar chart to /mmfs1/scratch/minakshi.arya/LLMResearch/10_Generative_Augmentation/results/comprehensive_evaluation/figures/accuracy_f1_comparison.png
+2026-03-26 01:41:28,872 [INFO] 10_Generative_Augmentation_Eval — Saved confusion matrix for all_idb
+2026-03-26 01:41:28,877 [INFO] 10_Generative_Augmentation_Eval — Evaluation complete.
+
+============================================================
+SANITY CHECK REPORT: 10_Generative_Augmentation
+============================================================
+
+[WARNINGS] 2 warning(s):
+  [WARN][10_Generative_Augmentation] all_idb.accuracy=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+  [WARN][10_Generative_Augmentation] all_idb.macro_f1=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+
+Result: PASSED
+

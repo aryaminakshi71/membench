@@ -1,0 +1,16 @@
+{
+  "title": "Privacy-Preserving Cross-Modal Memory",
+  "venue": "SIGIR 2026 / KDD 2026 / AISTATS 2026",
+  "key_novelty": "Combines privacy-preserving techniques (differential privacy, adversarial robustness) with cross-modal fusion for secure multi-modal memory retrieval",
+  "merged_from": [
+    "Privacy-Preserving Adversarially Robust Memory (4)",
+    "Cross-Modal Memory Fusion Networks (6)"
+  ],
+  "datasets": [
+    "MS MARCO passages",
+    "NarrativeQA",
+    "DeepMind NarrativeQA"
+  ],
+  "hypothesis": "Combining differential privacy, adversarial training, and cross-modal fusion achieves secure multi-modal memory retrieval with <10% privacy-utility trade-off",
+  "model_comparisons": 10
+}

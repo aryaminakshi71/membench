@@ -1,0 +1,16 @@
+TRAINING_STATUS=SUCCESS
+FULL_EVAL_STATUS=SUCCESS
+============================================================
+  JOB SUMMARY: MiCAAAI Paper3 - Generative Augmentation
+============================================================
+  Job ID         : 614429.bright04
+  Node           : /cm/local/apps/openpbs/var/spool/aux/614429.bright04
+  End time       : Fri Mar 27 12:11:18 AM CDT 2026
+  Paper dir      : /mmfs1/scratch/minakshi.arya/LLMResearch/10_Generative_Augmentation
+  Checkpoint dir : /mmfs1/scratch/minakshi.arya/LLMResearch/10_Generative_Augmentation/checkpoints
+  Results dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/10_Generative_Augmentation/results
+  Archive dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/10_Generative_Augmentation/results/archive_20260325_220902
+  Eval datasets  : bmc
+  Training exit  : 0
+  Eval exit      : 0
+============================================================

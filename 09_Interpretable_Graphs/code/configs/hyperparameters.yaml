@@ -1,0 +1,119 @@
+# hyperparameters.yaml
+# Paper: MiCAAAI-02 — Interpretable Graphs
+# Paper-specific extra: torch-geometric (graph neural network layers).
+# All hyperparameters documented with value, search range, selection method, and description.
+
+model:
+  backbone:
+    value: "resnet50"
+    range_searched: ["resnet50", "resnet101", "vit_base_patch16_224", "swin_base_patch4_window7_224"]
+    selection_method: "grid_search"
+    description: "CNN backbone used to extract node features for the image region graph."
+  input_size:
+    value: 224
+    range_searched: [224, 384]
+    selection_method: "grid_search"
+    description: "Input resolution; image is partitioned into graph nodes at this size."
+
+training:
+  batch_size:
+    value: 16
+    range_searched: [4, 8, 16, 32]
+    selection_method: "grid_search"
+    description: "Graph batch size; smaller batches accommodate variable-sized graphs in memory."
+  lr_backbone:
+    value: 1.0e-4
+    range_searched: [1.0e-5, 1.0e-4, 1.0e-3]
+    selection_method: "grid_search"
+    description: "Learning rate for backbone CNN feature extractor."
+  lr_head:
+    value: 1.0e-3
+    range_searched: [1.0e-4, 1.0e-3, 5.0e-3]
+    selection_method: "grid_search"
+    description: "Learning rate for GNN layers and classification head."
+  epochs:
+    value: 100
+    range_searched: [50, 100, 150]
+    selection_method: "manual"
+    description: "Maximum training epochs with early stopping on validation AUC."
+  optimizer:
+    value: "AdamW"
+    range_searched: ["Adam", "AdamW", "SGD"]
+    selection_method: "grid_search"
+    description: "Optimiser; AdamW chosen for stable GNN training with weight decay."
+  weight_decay:
+    value: 5.0e-4
+    range_searched: [1.0e-5, 1.0e-4, 5.0e-4, 1.0e-3]
+    selection_method: "grid_search"
+    description: "Weight decay for GNN parameters; slightly higher than standard CNN to prevent overfitting."
+  scheduler:
+    value: "reduce_on_plateau"
+    range_searched: ["step_lr", "cosine_annealing", "reduce_on_plateau"]
+    selection_method: "grid_search"
+    description: "LR schedule responsive to validation loss plateau, suited for irregular GNN training."
+
+graph:
+  gnn_hidden_dim:
+    value: 256
+    range_searched: [64, 128, 256, 512]
+    selection_method: "grid_search"
+    description: "Hidden dimension of GNN message-passing layers."
+  gnn_n_layers:
+    value: 3
+    range_searched: [1, 2, 3, 4]
+    selection_method: "grid_search"
+    description: "Number of GNN message-passing rounds controlling receptive field size."
+  gnn_dropout:
+    value: 0.3
+    range_searched: [0.0, 0.1, 0.3, 0.5]
+    selection_method: "grid_search"
+    description: "Dropout rate applied after each GNN layer for regularisation."
+
+augmentation:
+  random_horizontal_flip:
+    value: true
+    range_searched: [true, false]
+    selection_method: "manual"
+    description: "Horizontal flip augmentation applied before graph construction."
+  random_vertical_flip:
+    value: false
+    range_searched: [true, false]
+    selection_method: "manual"
+    description: "Vertical flip disabled to preserve anatomical orientation."
+  random_rotation_degrees:
+    value: 10
+    range_searched: [0, 10, 15, 30]
+    selection_method: "grid_search"
+    description: "Rotation augmentation; smaller range used to keep graph adjacency meaningful."
+  color_jitter_brightness:
+    value: 0.1
+    range_searched: [0.0, 0.1, 0.2]
+    selection_method: "grid_search"
+    description: "Brightness jitter for staining/imaging variability simulation."
+  color_jitter_contrast:
+    value: 0.1
+    range_searched: [0.0, 0.1, 0.2]
+    selection_method: "grid_search"
+    description: "Contrast jitter applied uniformly across graph node patches."
+  random_crop_scale:
+    value: [0.85, 1.0]
+    range_searched: [[0.7, 1.0], [0.8, 1.0], [0.85, 1.0]]
+    selection_method: "grid_search"
+    description: "Random crop scale; tighter range preserves spatial graph structure."
+  mixup_alpha:
+    value: 0.0
+    range_searched: [0.0, 0.1, 0.2]
+    selection_method: "manual"
+    description: "Mixup disabled; graph-structured inputs are not straightforwardly interpolatable."
+
+reproducibility:
+  n_folds:
+    value: 5
+    range_searched: [3, 5, 10]
+    selection_method: "manual"
+    description: "Stratified k-fold folds for patient-level train/validation splitting."
+  seeds:
+    value: [42, 123, 456, 789, 1024]
+    range_searched: null
+    selection_method: "manual"
+    description: "Seeds for backbone initialisation, graph construction, and fold assignment."

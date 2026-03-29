@@ -1,0 +1,14 @@
+TRAINING_STATUS=SUCCESS
+FULL_EVAL_STATUS=SUCCESS
+============================================================
+  JOB SUMMARY: Paper05 - MemBench Evaluation Framework
+============================================================
+  Job ID         : 614486.bright04
+  Node           : /cm/local/apps/openpbs/var/spool/aux/614486.bright04
+  End time       : Thu Mar 26 03:56:54 AM CDT 2026
+  Paper dir      : /mmfs1/scratch/minakshi.arya/LLMResearch/05_MemBench_Comprehensive_Memory_Evaluation
+  Results dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/05_MemBench_Comprehensive_Memory_Evaluation/results
+  Archive dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/05_MemBench_Comprehensive_Memory_Evaluation/results/archive_20260326_002457
+  Training exit  : 0
+  Eval exit      : 0
+============================================================

@@ -1,0 +1,41 @@
+2026-03-26 04:21:38,605 [INFO] 12_MultiTask_Framework_Eval — Paper 5 — Multi-Task Framework for Blood Cell Analysis evaluation
+2026-03-26 04:21:38,605 [INFO] 12_MultiTask_Framework_Eval — Datasets: ['multi_cancer']
+2026-03-26 04:21:41,756 [INFO] 12_MultiTask_Framework_Eval — Loaded 'multi_cancer': 130002 images, 1 classes: ['Multi Cancer']
+2026-03-26 04:21:41,760 [INFO] 12_MultiTask_Framework_Eval — 
+============================================================
+Evaluating 'multi_cancer' — full multi-task model
+============================================================
+2026-03-26 04:21:41,773 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=1/5
+2026-03-26 07:58:31,869 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 07:58:31,870 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 08:05:11,646 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=2/5
+2026-03-26 11:41:53,048 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 11:41:53,049 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 11:48:37,561 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=3/5
+2026-03-26 15:25:22,184 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 15:25:22,185 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 15:32:09,599 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=4/5
+2026-03-26 19:07:32,646 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 19:07:32,647 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 19:14:22,562 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=5/5
+2026-03-26 22:48:52,138 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-26 22:48:52,139 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-26 22:55:36,879 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=1/5
+2026-03-27 02:29:57,559 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-27 02:29:57,560 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-27 02:36:46,303 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=2/5
+2026-03-27 06:12:35,961 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-27 06:12:35,962 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-27 06:19:23,852 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=3/5
+2026-03-27 09:53:16,201 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-27 09:53:16,203 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-27 09:59:59,411 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=4/5
+2026-03-27 13:34:28,970 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-27 13:34:28,971 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-27 13:41:12,086 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=5/5
+2026-03-27 17:18:41,174 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-27 17:18:41,176 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-27 17:25:26,503 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=1/5
+2026-03-27 21:03:58,032 [WARNING] ComprehensiveMedicalEvaluator — AUC computation failed: Only one class present in y_true. ROC AUC score is not defined in that case.
+2026-03-27 21:03:58,034 [WARNING] ComprehensiveMedicalEvaluator — Calibration computation failed: y_true contains only one label (0). Please provide the true labels explicitly through the labels argument.
+2026-03-27 21:10:52,810 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=2/5

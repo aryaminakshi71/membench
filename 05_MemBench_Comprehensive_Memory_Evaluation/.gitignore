@@ -1,0 +1,90 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+venv_paper05/
+ENV/
+env/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Results and outputs (keep structure, ignore content)
+results/
+*.json
+*.html
+*.csv
+tables/
+comparison_tables/
+report_tables/
+*.o
+*.e
+logs/
+
+# Model files and large artifacts
+*.pt
+*.pth
+*.bin
+*.safetensors
+checkpoints/
+*.ckpt
+
+# Cache
+.cache/
+*.cache
+.cache_huggingface/
+.cache_torch/
+
+# Local data
+data/
+tmp/
+temp/
+
+# Documentation builds
+docs/_build/
+site/
+
+# Keep examples but ignore their outputs
+examples/*.json
+examples/*.md
+examples/tables/
+examples/*_tables/
+
+# Ignore large result archives but keep structure markers
+!**/archive_*/.gitkeep

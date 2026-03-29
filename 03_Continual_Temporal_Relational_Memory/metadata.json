@@ -1,0 +1,16 @@
+{
+  "title": "Continual Temporal-Relational Memory",
+  "venue": "SIGIR 2026 / KDD 2026 / AISTATS 2026",
+  "key_novelty": "Combines temporal constraints, relational reasoning, and continual learning for adaptive memory retrieval that evolves over time",
+  "merged_from": [
+    "Temporally Constrained Typed Relational Episodic Memory (3)",
+    "Continual Memory Learning (5)"
+  ],
+  "datasets": [
+    "MS MARCO passages",
+    "NarrativeQA",
+    "DeepMind NarrativeQA"
+  ],
+  "hypothesis": "Combining temporal filtering, relational traversal, and continual learning with replay buffers achieves adaptive memory retrieval with improved performance on evolving data distributions",
+  "model_comparisons": 12
+}

@@ -1,0 +1,356 @@
+{
+  "paper": "12_MultiTask_Framework",
+  "model": "MultiTaskModel_MetaLearner",
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "n_folds": 5,
+  "n_morph_features": 5,
+  "morph_feature_names": [
+    "cell_size",
+    "nucleus_ratio",
+    "granularity",
+    "shape_regularity",
+    "stain_intensity"
+  ],
+  "datasets": {
+    "all_idb": {
+      "n_samples": 150,
+      "n_classes": 3,
+      "class_names": [
+        "L1",
+        "L2",
+        "L3"
+      ],
+      "accuracy": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "balanced_accuracy": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "macro_f1": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "weighted_f1": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "macro_auc_roc": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "cohen_kappa": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "mcc": {
+        "mean": 1.0,
+        "std": 0.0
+      },
+      "ece": {
+        "mean": 9.387863915267023e-05,
+        "std": 0.00011555729296399789
+      },
+      "accuracy_ci95": [
+        1.0,
+        1.0
+      ],
+      "aggregate_confusion_matrix": [
+        [
+          150,
+          0,
+          0
+        ],
+        [
+          0,
+          150,
+          0
+        ],
+        [
+          0,
+          0,
+          150
+        ]
+      ],
+      "cm_verified_accuracy": 1.0,
+      "sanity_issues": [],
+      "morphology_mae_per_feature": {
+        "cell_size": {
+          "mean": 0.02589663490653038,
+          "std": 0.005206102505326271
+        },
+        "nucleus_ratio": {
+          "mean": 0.05744883045554161,
+          "std": 0.014302505180239677
+        },
+        "granularity": {
+          "mean": 0.04063726216554642,
+          "std": 0.008742697536945343
+        },
+        "shape_regularity": {
+          "mean": 0.03577081486582756,
+          "std": 0.003981715068221092
+        },
+        "stain_intensity": {
+          "mean": 0.03198336064815521,
+          "std": 0.004819659516215324
+        }
+      },
+      "morphology_mae_mean": {
+        "mean": 0.038347382098436356,
+        "std": 0.013560624793171883
+      },
+      "counting_mae": {
+        "mean": 0.4202740013599396,
+        "std": 0.6342186809452046
+      },
+      "multitask_gain_vs_single": 0.0
+    }
+  },
+  "baselines": {
+    "ResNet50Baseline": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "DenseNet121Baseline": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "EfficientNetB0Baseline": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "ViTB16Baseline": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "ConvNeXt-T": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "Swin-T": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "SVMBaseline": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 0.9755555555555556,
+          "std": 0.025724082006200497
+        }
+      }
+    }
+  },
+  "ablations": {
+    "single_task_classification": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "dual_task_cls_morph": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "dual_task_cls_count": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "full_multitask": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    },
+    "full_plus_metalearning": {
+      "all_idb": {
+        "accuracy": {
+          "mean": 1.0,
+          "std": 0.0
+        }
+      }
+    }
+  },
+  "paper_specific": {
+    "task_interference": {
+      "all_idb": {
+        "error": "The size of tensor a (24558659) must match the size of tensor b (24689733) at non-singleton dimension 0"
+      }
+    },
+    "task_loss_weights": {
+      "classification": 1.0,
+      "morphology": 0.3,
+      "counting": 0.2
+    },
+    "few_shot_adaptation": {
+      "all_idb": {
+        "1": {
+          "accuracy_mean": 0.9551020408163264,
+          "accuracy_std": 0.043367013470773416,
+          "n_trials": 5
+        },
+        "5": {
+          "accuracy_mean": 1.0,
+          "accuracy_std": 0.0,
+          "n_trials": 5
+        },
+        "10": {
+          "accuracy_mean": 1.0,
+          "accuracy_std": 0.0,
+          "n_trials": 5
+        },
+        "adaptation_speed": {
+          "1": 0.9925925925925926,
+          "2": 1.0,
+          "5": 1.0,
+          "10": 1.0
+        }
+      }
+    },
+    "multitask_performance_summary": {
+      "all_idb": {
+        "classification_accuracy": 1.0,
+        "morphology_mae_mean": 0.038347382098436356,
+        "counting_mae": 0.4202740013599396,
+        "multitask_gain": 0.0
+      }
+    }
+  },
+  "sanity": {
+    "passed": true,
+    "errors": [],
+    "warnings": [
+      "[WARN][12_MultiTask_Framework] all_idb.accuracy=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.",
+      "[WARN][12_MultiTask_Framework] all_idb.macro_f1=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation."
+    ]
+  },
+  "statistical_comparisons": {
+    "all_idb": {
+      "ResNet50Baseline": {
+        "paired_t_p": NaN,
+        "paired_t_significant": "False",
+        "wilcoxon_p": NaN,
+        "wilcoxon_significant": false,
+        "cohens_d": 0.0,
+        "main_mean": 1.0,
+        "baseline_mean": 1.0,
+        "main_better": false,
+        "bonferroni_p": NaN,
+        "significant_bonferroni": false
+      },
+      "DenseNet121Baseline": {
+        "paired_t_p": NaN,
+        "paired_t_significant": "False",
+        "wilcoxon_p": NaN,
+        "wilcoxon_significant": false,
+        "cohens_d": 0.0,
+        "main_mean": 1.0,
+        "baseline_mean": 1.0,
+        "main_better": false,
+        "bonferroni_p": NaN,
+        "significant_bonferroni": false
+      },
+      "EfficientNetB0Baseline": {
+        "paired_t_p": NaN,
+        "paired_t_significant": "False",
+        "wilcoxon_p": NaN,
+        "wilcoxon_significant": false,
+        "cohens_d": 0.0,
+        "main_mean": 1.0,
+        "baseline_mean": 1.0,
+        "main_better": false,
+        "bonferroni_p": NaN,
+        "significant_bonferroni": false
+      },
+      "ViTB16Baseline": {
+        "paired_t_p": NaN,
+        "paired_t_significant": "False",
+        "wilcoxon_p": NaN,
+        "wilcoxon_significant": false,
+        "cohens_d": 0.0,
+        "main_mean": 1.0,
+        "baseline_mean": 1.0,
+        "main_better": false,
+        "bonferroni_p": NaN,
+        "significant_bonferroni": false
+      },
+      "ConvNeXt-T": {
+        "paired_t_p": NaN,
+        "paired_t_significant": "False",
+        "wilcoxon_p": NaN,
+        "wilcoxon_significant": false,
+        "cohens_d": 0.0,
+        "main_mean": 1.0,
+        "baseline_mean": 1.0,
+        "main_better": false,
+        "bonferroni_p": NaN,
+        "significant_bonferroni": false
+      },
+      "Swin-T": {
+        "paired_t_p": NaN,
+        "paired_t_significant": "False",
+        "wilcoxon_p": NaN,
+        "wilcoxon_significant": false,
+        "cohens_d": 0.0,
+        "main_mean": 1.0,
+        "baseline_mean": 1.0,
+        "main_better": false,
+        "bonferroni_p": NaN,
+        "significant_bonferroni": false
+      },
+      "SVMBaseline": {
+        "paired_t_p": 0.0031659705218433595,
+        "paired_t_significant": "True",
+        "wilcoxon_p": 0.009374768459434876,
+        "wilcoxon_significant": "True",
+        "cohens_d": 0.918033802929619,
+        "main_mean": 1.0,
+        "baseline_mean": 0.9755555555555556,
+        "main_better": true,
+        "bonferroni_p": 0.022161793652903515,
+        "significant_bonferroni": true
+      }
+    }
+  }
+}

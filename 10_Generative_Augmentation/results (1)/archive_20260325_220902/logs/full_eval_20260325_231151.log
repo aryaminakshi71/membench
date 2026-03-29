@@ -1,0 +1,20 @@
+2026-03-26 00:23:29,932 [WARNING] 10_Generative_Augmentation_Eval — pytorch-fid not installed — FID score will be skipped.
+2026-03-26 00:23:30,206 [INFO] 10_Generative_Augmentation_Eval — Paper 3 — Generative Augmentation evaluation
+2026-03-26 00:23:30,206 [INFO] 10_Generative_Augmentation_Eval — Datasets: ['aml']
+2026-03-26 00:23:31,726 [INFO] 10_Generative_Augmentation_Eval — Loaded 'aml': 81214 images, 5 classes: ['CBFB_MYH11', 'NPM1', 'PML_RARA', 'RUNX1_RUNX1T1', 'control']
+2026-03-26 00:23:31,726 [INFO] 10_Generative_Augmentation_Eval — 
+============================================================
+Evaluating 'aml' — generative augmentation model
+============================================================
+2026-03-26 00:23:31,730 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=1/5
+2026-03-26 02:26:09,388 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=2/5
+2026-03-26 04:29:31,627 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=3/5
+2026-03-26 06:29:24,157 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=4/5
+2026-03-26 08:30:47,970 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=5/5
+2026-03-26 10:29:35,100 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=1/5
+2026-03-26 12:28:38,137 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=2/5
+2026-03-26 14:27:30,470 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=3/5
+2026-03-26 16:27:00,908 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=4/5
+2026-03-26 18:26:12,330 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=5/5
+2026-03-26 20:25:48,781 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=1/5
+2026-03-26 22:27:57,854 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=2/5

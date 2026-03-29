@@ -1,0 +1,66 @@
+2026-03-25 22:24:36,143 [WARNING] 10_Generative_Augmentation_Eval — pytorch-fid not installed — FID score will be skipped.
+2026-03-25 22:24:36,356 [INFO] 10_Generative_Augmentation_Eval — Paper 3 — Generative Augmentation evaluation
+2026-03-25 22:24:36,356 [INFO] 10_Generative_Augmentation_Eval — Datasets: ['blood_cell_all']
+2026-03-25 22:24:36,941 [INFO] 10_Generative_Augmentation_Eval — Loaded 'blood_cell_all': 3242 images, 4 classes: ['Benign', '[Malignant] Pre-B', '[Malignant] Pro-B', '[Malignant] early Pre-B']
+2026-03-25 22:24:36,941 [INFO] 10_Generative_Augmentation_Eval — 
+============================================================
+Evaluating 'blood_cell_all' — generative augmentation model
+============================================================
+2026-03-25 22:24:36,945 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=1/5
+2026-03-25 22:35:04,665 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=2/5
+2026-03-25 22:45:32,832 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=3/5
+2026-03-25 22:56:04,030 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=4/5
+2026-03-25 23:06:29,656 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=5/5
+2026-03-25 23:16:56,542 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=1/5
+2026-03-25 23:27:26,753 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=2/5
+2026-03-25 23:37:53,233 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=3/5
+2026-03-25 23:48:21,925 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=4/5
+2026-03-25 23:58:43,318 [INFO] 10_Generative_Augmentation_Eval —   Seed=123, Fold=5/5
+2026-03-26 00:09:05,448 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=1/5
+2026-03-26 00:19:35,502 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=2/5
+2026-03-26 00:30:04,204 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=3/5
+2026-03-26 00:40:26,984 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=4/5
+2026-03-26 00:50:48,532 [INFO] 10_Generative_Augmentation_Eval —   Seed=456, Fold=5/5
+2026-03-26 01:01:11,618 [INFO] 10_Generative_Augmentation_Eval —   blood_cell_all: acc=0.9980 ± 0.0013
+2026-03-26 01:01:11,618 [INFO] 10_Generative_Augmentation_Eval — 
+=== Baselines ===
+2026-03-26 05:54:12,273 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 05:54:12,396 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 07:29:55,930 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/convnext_tiny.in12k_ft_in1k)
+2026-03-26 07:29:56,079 [INFO] timm.models._hub — [timm/convnext_tiny.in12k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 09:05:17,028 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/swin_tiny_patch4_window7_224.ms_in1k)
+2026-03-26 09:05:17,239 [INFO] timm.models._hub — [timm/swin_tiny_patch4_window7_224.ms_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 10:57:10,174 [INFO] 10_Generative_Augmentation_Eval — 
+=== Ablations ===
+2026-03-26 10:57:10,174 [INFO] 10_Generative_Augmentation_Eval —   Ablation 'no_augmentation' on 'blood_cell_all'
+2026-03-26 12:32:35,550 [INFO] 10_Generative_Augmentation_Eval —   Ablation 'traditional_augmentation' on 'blood_cell_all'
+2026-03-26 14:35:06,746 [INFO] 10_Generative_Augmentation_Eval —   Ablation 'generative_augmentation' on 'blood_cell_all'
+2026-03-26 17:09:17,627 [INFO] 10_Generative_Augmentation_Eval —   Ablation 'combined' on 'blood_cell_all'
+2026-03-26 19:43:25,755 [INFO] 10_Generative_Augmentation_Eval — 
+=== Paper-specific metrics ===
+2026-03-26 19:43:25,756 [INFO] 10_Generative_Augmentation_Eval —   Computing Inception Score...
+2026-03-26 19:43:31,363 [WARNING] 10_Generative_Augmentation_Eval — pytorch-fid not available — FID set to NaN.
+2026-03-26 20:16:53,057 [INFO] 10_Generative_Augmentation_Eval —   Data efficiency curve: fractions=[0.1, 0.25, 0.5, 1.0]
+2026-03-26 20:18:39,156 [INFO] 10_Generative_Augmentation_Eval —     frac=10%: no_aug=0.9923, gen_aug=0.9954
+2026-03-26 20:22:48,629 [INFO] 10_Generative_Augmentation_Eval —     frac=25%: no_aug=0.9938, gen_aug=0.9892
+2026-03-26 20:31:14,570 [INFO] 10_Generative_Augmentation_Eval —     frac=50%: no_aug=0.9923, gen_aug=0.9954
+2026-03-26 20:39:47,546 [INFO] 10_Generative_Augmentation_Eval —     frac=100%: no_aug=0.9969, gen_aug=0.9954
+2026-03-26 20:39:47,548 [WARNING] SanityChecker — [WARN][10_Generative_Augmentation] blood_cell_all.accuracy=0.998047 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+2026-03-26 20:39:47,548 [WARNING] SanityChecker — [WARN][10_Generative_Augmentation] blood_cell_all.macro_f1=0.997835 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+2026-03-26 20:39:47,591 [INFO] 10_Generative_Augmentation_Eval — Statistical comparisons computed for 1 datasets
+2026-03-26 20:39:47,597 [INFO] 10_Generative_Augmentation_Eval — 
+Results saved to /mmfs1/scratch/minakshi.arya/LLMResearch/10_Generative_Augmentation/results/comprehensive_evaluation/paper3_generative_augmentation_results.json
+2026-03-26 20:39:47,717 [INFO] 10_Generative_Augmentation_Eval — Saved accuracy/F1 bar chart to /mmfs1/scratch/minakshi.arya/LLMResearch/10_Generative_Augmentation/results/comprehensive_evaluation/figures/accuracy_f1_comparison.png
+2026-03-26 20:39:47,846 [INFO] 10_Generative_Augmentation_Eval — Saved confusion matrix for blood_cell_all
+2026-03-26 20:39:47,850 [INFO] 10_Generative_Augmentation_Eval — Evaluation complete.
+
+============================================================
+SANITY CHECK REPORT: 10_Generative_Augmentation
+============================================================
+
+[WARNINGS] 2 warning(s):
+  [WARN][10_Generative_Augmentation] blood_cell_all.accuracy=0.998047 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+  [WARN][10_Generative_Augmentation] blood_cell_all.macro_f1=0.997835 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+
+Result: PASSED
+

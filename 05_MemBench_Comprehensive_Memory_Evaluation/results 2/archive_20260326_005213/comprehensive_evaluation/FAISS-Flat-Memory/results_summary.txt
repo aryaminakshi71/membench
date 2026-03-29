@@ -1,0 +1,18 @@
+=== FAISS-Flat-Memory — Evaluation Summary ===
+Timestamp: 2026-03-26T07:08:06.567746Z
+Seeds: [42, 123, 456]
+Bootstrap iterations: 1000
+
+--- TriviaQA (n_queries=500, n_memories=500) ---
+  MRR:        0.0083 ± 0.0000  95%CI=(0.005309924082524602, 0.011827603950860422)
+  MAP:        0.0083 ± 0.0000
+  P@1  :      0.0040 ± 0.0000  R@1=0.0040  NDCG@1=0.0040
+  P@5  :      0.0012 ± 0.0000  R@5=0.0060  NDCG@5=0.0048
+  P@10 :      0.0018 ± 0.0000  R@10=0.0180  NDCG@10=0.0085
+  P@20 :      0.0016 ± 0.0000  R@20=0.0320  NDCG@20=0.0121
+  Latency:    5.06ms (p95=5.26ms, p99=5.32ms)
+  QPS:        197.6
+  Index size: 0.00 MB
+
+=== Sanity Check Log ===
+WARNING: TriviaQA MRR is identical across all seeds ([0.008287172062273461, 0.008287172062273461, 0.008287172062273461]) — check if seeds are applied

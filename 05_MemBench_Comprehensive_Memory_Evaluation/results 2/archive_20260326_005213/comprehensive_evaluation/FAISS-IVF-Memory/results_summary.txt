@@ -1,0 +1,18 @@
+=== FAISS-IVF-Memory — Evaluation Summary ===
+Timestamp: 2026-03-26T07:08:27.110502Z
+Seeds: [42, 123, 456]
+Bootstrap iterations: 1000
+
+--- TriviaQA (n_queries=500, n_memories=500) ---
+  MRR:        0.0067 ± 0.0000  95%CI=(0.004548945168467015, 0.009354368899258185)
+  MAP:        0.0067 ± 0.0000
+  P@1  :      0.0020 ± 0.0000  R@1=0.0020  NDCG@1=0.0020
+  P@5  :      0.0012 ± 0.0000  R@5=0.0060  NDCG@5=0.0036
+  P@10 :      0.0018 ± 0.0000  R@10=0.0180  NDCG@10=0.0074
+  P@20 :      0.0016 ± 0.0000  R@20=0.0320  NDCG@20=0.0110
+  Latency:    6.21ms (p95=7.86ms, p99=8.03ms)
+  QPS:        164.3
+  Index size: 0.00 MB
+
+=== Sanity Check Log ===
+WARNING: TriviaQA MRR is identical across all seeds ([0.006733404592575122, 0.006733404592575122, 0.006733404592575122]) — check if seeds are applied

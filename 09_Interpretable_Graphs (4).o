@@ -1,0 +1,232 @@
+============================================================
+  PBS JOB: MiCAAAI Paper2 - Interpretable Graphs
+============================================================
+  Job ID        : 614423.bright04
+  Node          : /cm/local/apps/openpbs/var/spool/aux/614423.bright04
+  Working dir   : /mmfs1/scratch/minakshi.arya/LLMResearch
+  Paper dir     : /mmfs1/scratch/minakshi.arya/LLMResearch/09_Interpretable_Graphs
+  Datasets      : blood_cell_all
+  Start time    : Wed Mar 25 10:09:02 PM CDT 2026
+  Timestamp     : 20260325_220902
+============================================================
+conda ()
+{ 
+    \local cmd="${1-__missing__}";
+    case "$cmd" in 
+        activate | deactivate)
+            __conda_activate "$@"
+        ;;
+        install | update | upgrade | remove | uninstall)
+            __conda_exe "$@" || \return;
+            __conda_reactivate
+        ;;
+        *)
+            __conda_exe "$@"
+        ;;
+    esac
+}
+INFO: Activated shared llm_research venv
+INFO: Python = /mmfs1/scratch/minakshi.arya/LLMResearch/venv/bin/python (Python 3.9.12)
+INFO: Cleaning up stale CV checkpoints...
+INFO: CUDA_VISIBLE_DEVICES=GPU-78486a1f-9ed4-d4d3-7627-056bb1e2d973
+INFO: PyTorch 2.5.1+cu121 | CUDA: True
+INFO: GPU: NVIDIA L4 | Mem: 23.7 GB
+
+============================================================
+  PHASE 1: TRAINING - python code/training/train.py
+============================================================
+⚠️  Optimizations not available, using standard mode
+Device: cuda
+Loaded 2592 samples from Blood cell Cancer [ALL] (train)
+Loaded 650 samples from Blood cell Cancer [ALL] (test)
+Epoch 1: Train=70.1%, Test=81.5%, LR=4.00e-04
+Epoch 2: Train=82.3%, Test=89.7%, LR=6.00e-04
+Epoch 3: Train=85.5%, Test=81.8%, LR=8.00e-04
+Epoch 4: Train=87.8%, Test=79.1%, LR=1.00e-03
+Epoch 5: Train=88.2%, Test=82.9%, LR=1.00e-03
+Epoch 6: Train=88.7%, Test=80.8%, LR=1.00e-03
+Epoch 7: Train=90.6%, Test=68.0%, LR=9.99e-04
+Epoch 8: Train=90.4%, Test=62.3%, LR=9.98e-04
+Epoch 9: Train=91.2%, Test=82.0%, LR=9.96e-04
+Epoch 10: Train=91.9%, Test=87.1%, LR=9.93e-04
+Epoch 11: Train=93.4%, Test=85.5%, LR=9.90e-04
+Epoch 12: Train=94.0%, Test=84.0%, LR=9.87e-04
+Epoch 13: Train=93.3%, Test=88.5%, LR=9.83e-04
+Epoch 14: Train=93.9%, Test=98.8%, LR=9.78e-04
+Epoch 15: Train=95.5%, Test=96.5%, LR=9.73e-04
+Epoch 16: Train=95.4%, Test=96.3%, LR=9.67e-04
+Epoch 17: Train=95.3%, Test=79.1%, LR=9.61e-04
+Epoch 18: Train=95.8%, Test=89.7%, LR=9.55e-04
+Epoch 19: Train=96.0%, Test=98.8%, LR=9.47e-04
+Epoch 20: Train=95.6%, Test=92.3%, LR=9.40e-04
+Epoch 21: Train=96.8%, Test=95.5%, LR=9.32e-04
+Epoch 22: Train=96.3%, Test=65.7%, LR=9.23e-04
+Epoch 23: Train=96.4%, Test=92.0%, LR=9.14e-04
+Epoch 24: Train=96.2%, Test=95.4%, LR=9.05e-04
+Epoch 25: Train=96.9%, Test=97.7%, LR=8.95e-04
+Epoch 26: Train=95.8%, Test=85.8%, LR=8.84e-04
+Epoch 27: Train=97.2%, Test=97.4%, LR=8.74e-04
+Epoch 28: Train=97.1%, Test=98.8%, LR=8.62e-04
+Epoch 29: Train=96.9%, Test=69.2%, LR=8.51e-04
+Epoch 30: Train=97.0%, Test=97.2%, LR=8.39e-04
+Epoch 31: Train=97.5%, Test=90.9%, LR=8.26e-04
+Epoch 32: Train=97.0%, Test=98.6%, LR=8.14e-04
+Epoch 33: Train=98.0%, Test=98.8%, LR=8.01e-04
+Epoch 34: Train=98.3%, Test=97.4%, LR=7.87e-04
+Epoch 35: Train=97.4%, Test=95.4%, LR=7.74e-04
+Epoch 36: Train=97.9%, Test=49.1%, LR=7.60e-04
+Epoch 37: Train=98.0%, Test=99.5%, LR=7.45e-04
+Epoch 38: Train=97.8%, Test=98.3%, LR=7.31e-04
+Epoch 39: Train=98.1%, Test=81.8%, LR=7.16e-04
+Epoch 40: Train=98.3%, Test=94.9%, LR=7.01e-04
+Epoch 41: Train=98.1%, Test=96.3%, LR=6.86e-04
+Epoch 42: Train=98.0%, Test=98.8%, LR=6.70e-04
+Epoch 43: Train=98.6%, Test=99.5%, LR=6.55e-04
+Epoch 44: Train=98.0%, Test=87.7%, LR=6.39e-04
+Epoch 45: Train=99.1%, Test=92.3%, LR=6.23e-04
+Epoch 46: Train=99.2%, Test=98.8%, LR=6.07e-04
+Epoch 47: Train=97.8%, Test=90.2%, LR=5.91e-04
+Epoch 48: Train=99.1%, Test=96.2%, LR=5.75e-04
+Epoch 49: Train=98.3%, Test=99.7%, LR=5.58e-04
+Epoch 50: Train=98.4%, Test=98.6%, LR=5.42e-04
+Epoch 51: Train=98.9%, Test=99.1%, LR=5.25e-04
+Epoch 52: Train=98.5%, Test=98.6%, LR=5.09e-04
+Epoch 53: Train=99.0%, Test=99.5%, LR=4.92e-04
+Epoch 54: Train=98.8%, Test=88.0%, LR=4.76e-04
+Epoch 55: Train=99.3%, Test=98.0%, LR=4.59e-04
+Epoch 56: Train=99.1%, Test=99.4%, LR=4.43e-04
+Epoch 57: Train=99.3%, Test=99.7%, LR=4.26e-04
+Epoch 58: Train=99.3%, Test=98.9%, LR=4.10e-04
+Epoch 59: Train=98.8%, Test=99.7%, LR=3.94e-04
+Epoch 60: Train=99.2%, Test=99.7%, LR=3.78e-04
+Epoch 61: Train=99.1%, Test=98.9%, LR=3.62e-04
+Epoch 62: Train=99.0%, Test=99.4%, LR=3.46e-04
+Epoch 63: Train=99.1%, Test=99.5%, LR=3.31e-04
+Epoch 64: Train=99.2%, Test=99.5%, LR=3.15e-04
+Epoch 65: Train=99.1%, Test=99.4%, LR=3.00e-04
+Epoch 66: Train=99.5%, Test=99.1%, LR=2.85e-04
+Epoch 67: Train=99.7%, Test=99.7%, LR=2.70e-04
+Epoch 68: Train=99.5%, Test=99.5%, LR=2.56e-04
+Epoch 69: Train=99.2%, Test=99.4%, LR=2.41e-04
+Epoch 70: Train=99.7%, Test=99.7%, LR=2.27e-04
+Epoch 71: Train=99.4%, Test=98.5%, LR=2.14e-04
+Epoch 72: Train=99.5%, Test=98.9%, LR=2.00e-04
+Epoch 73: Train=99.5%, Test=98.9%, LR=1.87e-04
+Epoch 74: Train=99.5%, Test=98.8%, LR=1.75e-04
+Epoch 75: Train=99.5%, Test=99.4%, LR=1.62e-04
+Epoch 76: Train=99.3%, Test=99.7%, LR=1.50e-04
+Epoch 77: Train=99.5%, Test=98.3%, LR=1.39e-04
+Epoch 78: Train=99.7%, Test=99.7%, LR=1.27e-04
+Epoch 79: Train=99.7%, Test=99.8%, LR=1.17e-04
+Epoch 80: Train=99.6%, Test=99.7%, LR=1.06e-04
+Epoch 81: Train=99.7%, Test=99.7%, LR=9.64e-05
+Epoch 82: Train=99.7%, Test=99.7%, LR=8.69e-05
+Epoch 83: Train=99.7%, Test=99.7%, LR=7.79e-05
+Epoch 84: Train=99.7%, Test=99.7%, LR=6.93e-05
+Epoch 85: Train=99.7%, Test=99.5%, LR=6.12e-05
+Epoch 86: Train=99.4%, Test=99.7%, LR=5.36e-05
+Epoch 87: Train=99.6%, Test=99.7%, LR=4.65e-05
+Epoch 88: Train=99.8%, Test=99.5%, LR=3.98e-05
+Epoch 89: Train=99.7%, Test=99.5%, LR=3.37e-05
+Epoch 90: Train=99.7%, Test=99.7%, LR=2.81e-05
+Epoch 91: Train=99.7%, Test=99.7%, LR=2.30e-05
+Epoch 92: Train=99.7%, Test=99.8%, LR=1.84e-05
+Epoch 93: Train=99.9%, Test=99.7%, LR=1.43e-05
+Epoch 94: Train=99.8%, Test=99.5%, LR=1.08e-05
+Epoch 95: Train=99.9%, Test=99.7%, LR=7.81e-06
+Epoch 96: Train=99.8%, Test=99.7%, LR=5.36e-06
+Epoch 97: Train=99.8%, Test=99.7%, LR=3.46e-06
+Epoch 98: Train=99.8%, Test=99.7%, LR=2.09e-06
+Epoch 99: Train=99.7%, Test=99.8%, LR=1.27e-06
+Epoch 100: Train=99.8%, Test=99.7%, LR=1.00e-06
+
+✅ Best accuracy: 99.85%
+INFO: GPU memory cleared after Phase 1 training
+
+============================================================
+  PHASE 2: COMPREHENSIVE PUBLICATION EVALUATION
+  Datasets: blood_cell_all
+============================================================
+INFO: Running full publication evaluation...
+2026-03-25 22:30:38,066 [WARNING] 09_Interpretable_Graphs_Eval — torch-geometric not available — GNN model will use CNN proxy.
+2026-03-25 22:30:38,354 [WARNING] 09_Interpretable_Graphs_Eval — Hierarchical graph model import failed: No module named 'torch_geometric'
+2026-03-25 22:30:38,355 [INFO] 09_Interpretable_Graphs_Eval — Paper 2 — Interpretable Graph Neural Networks evaluation
+2026-03-25 22:30:38,355 [INFO] 09_Interpretable_Graphs_Eval — Datasets: ['blood_cell_all']
+2026-03-25 22:30:39,125 [INFO] 09_Interpretable_Graphs_Eval — Loaded 'blood_cell_all': 3242 images, 4 classes: ['Benign', '[Malignant] Pre-B', '[Malignant] Pro-B', '[Malignant] early Pre-B']
+2026-03-25 22:30:39,125 [INFO] 09_Interpretable_Graphs_Eval — 
+============================================================
+Evaluating 'blood_cell_all' — main GNN model
+============================================================
+2026-03-25 22:30:39,126 [INFO] 09_Interpretable_Graphs_Eval —   Seed=42, Fold=1/5
+2026-03-25 22:41:15,586 [INFO] 09_Interpretable_Graphs_Eval —   Seed=42, Fold=2/5
+2026-03-25 22:51:59,896 [INFO] 09_Interpretable_Graphs_Eval —   Seed=42, Fold=3/5
+2026-03-25 23:02:39,661 [INFO] 09_Interpretable_Graphs_Eval —   Seed=42, Fold=4/5
+2026-03-25 23:13:30,064 [INFO] 09_Interpretable_Graphs_Eval —   Seed=42, Fold=5/5
+2026-03-25 23:24:08,879 [INFO] 09_Interpretable_Graphs_Eval —   Seed=123, Fold=1/5
+2026-03-25 23:34:47,923 [INFO] 09_Interpretable_Graphs_Eval —   Seed=123, Fold=2/5
+2026-03-25 23:45:25,591 [INFO] 09_Interpretable_Graphs_Eval —   Seed=123, Fold=3/5
+2026-03-25 23:55:55,625 [INFO] 09_Interpretable_Graphs_Eval —   Seed=123, Fold=4/5
+2026-03-26 00:06:25,539 [INFO] 09_Interpretable_Graphs_Eval —   Seed=123, Fold=5/5
+2026-03-26 00:16:58,278 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=1/5
+2026-03-26 00:27:32,222 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=2/5
+2026-03-26 00:38:09,826 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=3/5
+2026-03-26 00:48:45,215 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=4/5
+2026-03-26 00:59:18,673 [INFO] 09_Interpretable_Graphs_Eval —   Seed=456, Fold=5/5
+2026-03-26 01:09:56,861 [INFO] 09_Interpretable_Graphs_Eval —   blood_cell_all: acc=0.9987 ± 0.0014
+2026-03-26 01:09:56,861 [INFO] 09_Interpretable_Graphs_Eval — 
+=== Baselines ===
+2026-03-26 09:15:47,664 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 09:15:47,873 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 11:53:51,133 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/convnext_tiny.in12k_ft_in1k)
+2026-03-26 11:53:51,283 [INFO] timm.models._hub — [timm/convnext_tiny.in12k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 14:31:04,957 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/swin_tiny_patch4_window7_224.ms_in1k)
+2026-03-26 14:31:05,131 [INFO] timm.models._hub — [timm/swin_tiny_patch4_window7_224.ms_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 17:34:12,706 [INFO] 09_Interpretable_Graphs_Eval — 
+=== Ablations ===
+2026-03-26 17:34:12,706 [INFO] 09_Interpretable_Graphs_Eval —   Ablation 'flat_cnn' on 'blood_cell_all'
+2026-03-26 20:10:53,586 [INFO] 09_Interpretable_Graphs_Eval —   Ablation 'graph_no_attention' on 'blood_cell_all'
+2026-03-26 23:02:43,370 [INFO] 09_Interpretable_Graphs_Eval —   Ablation 'graph_with_attention' on 'blood_cell_all'
+2026-03-27 01:59:31,975 [INFO] 09_Interpretable_Graphs_Eval —   Ablation 'full' on 'blood_cell_all'
+2026-03-27 04:55:21,363 [INFO] 09_Interpretable_Graphs_Eval — 
+=== Paper-specific metrics ===
+2026-03-27 04:55:21,363 [INFO] 09_Interpretable_Graphs_Eval —   Computing graph structure metrics...
+2026-03-27 04:55:24,758 [INFO] 09_Interpretable_Graphs_Eval —   Training model for interpretability metrics...
+2026-03-27 04:59:20,204 [INFO] 09_Interpretable_Graphs_Eval —   Computing feature attribution score...
+2026-03-27 04:59:21,351 [INFO] 09_Interpretable_Graphs_Eval —   Computing explanation stability...
+2026-03-27 04:59:34,219 [INFO] 09_Interpretable_Graphs_Eval —   Computing faithfulness...
+2026-03-27 04:59:47,894 [WARNING] SanityChecker — [WARN][09_Interpretable_Graphs] blood_cell_all.accuracy=0.998663 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+2026-03-27 04:59:47,894 [WARNING] SanityChecker — [WARN][09_Interpretable_Graphs] blood_cell_all.macro_f1=0.998481 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+2026-03-27 04:59:47,919 [INFO] 09_Interpretable_Graphs_Eval — Statistical comparisons computed for 1 datasets
+2026-03-27 04:59:47,923 [INFO] 09_Interpretable_Graphs_Eval — 
+Results saved to /mmfs1/scratch/minakshi.arya/LLMResearch/09_Interpretable_Graphs/results/comprehensive_evaluation/paper2_interpretable_graphs_results.json
+2026-03-27 04:59:48,058 [INFO] 09_Interpretable_Graphs_Eval — Saved accuracy/F1 bar chart to /mmfs1/scratch/minakshi.arya/LLMResearch/09_Interpretable_Graphs/results/comprehensive_evaluation/figures/accuracy_f1_comparison.png
+2026-03-27 04:59:48,249 [INFO] 09_Interpretable_Graphs_Eval — Saved confusion matrix for blood_cell_all
+2026-03-27 04:59:48,251 [INFO] 09_Interpretable_Graphs_Eval — Evaluation complete.
+
+============================================================
+SANITY CHECK REPORT: 09_Interpretable_Graphs
+============================================================
+
+[WARNINGS] 2 warning(s):
+  [WARN][09_Interpretable_Graphs] blood_cell_all.accuracy=0.998663 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+  [WARN][09_Interpretable_Graphs] blood_cell_all.macro_f1=0.998481 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+
+Result: PASSED
+
+INFO: GPU memory cleared after Phase 2 evaluation
+INFO: Archiving results...
+============================================================
+  JOB SUMMARY: MiCAAAI Paper2 - Interpretable Graphs
+============================================================
+  Job ID         : 614423.bright04
+  Node           : /cm/local/apps/openpbs/var/spool/aux/614423.bright04
+  End time       : Fri Mar 27 04:59:53 AM CDT 2026
+  Paper dir      : /mmfs1/scratch/minakshi.arya/LLMResearch/09_Interpretable_Graphs
+  Checkpoint dir : /mmfs1/scratch/minakshi.arya/LLMResearch/09_Interpretable_Graphs/checkpoints
+  Results dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/09_Interpretable_Graphs/results
+  Archive dir    : /mmfs1/scratch/minakshi.arya/LLMResearch/09_Interpretable_Graphs/results/archive_20260325_220902
+  Eval datasets  : blood_cell_all
+  Training exit  : 0
+  Eval exit      : 0
+============================================================
+INFO: Job completed successfully.

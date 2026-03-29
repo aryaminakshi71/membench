@@ -1,0 +1,49 @@
+#!/bin/bash
+#PBS -N Paper07_MultiAgent_Memory
+#PBS -q gpus
+#PBS -l select=1:ncpus=8:mem=128gb:ngpus=1
+#PBS -l walltime=168:00:00
+#PBS -W group_list=x-ccast-prj-juali
+#PBS -j oe
+#PBS -M minakshi.arya@ndsu.edu
+#PBS -m abe
+#PBS -o /mmfs1/scratch/minakshi.arya/LLMResearch/logs/
+#PBS -e /mmfs1/scratch/minakshi.arya/LLMResearch/logs/
+
+set -euo pipefail
+
+echo "============================================================"
+echo "  Paper 07: Multi-Agent Collaborative Memory - Dataset: ${DATASET:-all}"
+echo "============================================================"
+
+SCRATCH="/mmfs1/scratch/minakshi.arya"
+BASE="${SCRATCH}/LLMResearch"
+PAPER_DIR="${BASE}/07_Multi_Agent_Collaborative_Memory"
+
+cd "${PAPER_DIR}"
+
+# Load modules
+module load anaconda3/2022.05
+module load cuda/11.8
+
+# Activate environment
+source "${BASE}/venv/bin/activate"
+
+# Set environment variables
+export TMPDIR="${SCRATCH}/tmp"
+export HF_HOME="${SCRATCH}/.cache/huggingface"
+export PYTHONNOUSERSITE=1
+export CUDA_VISIBLE_DEVICES=0
+
+# Run evaluation for specific dataset
+if [ -n "${DATASET:-}" ]; then
+    echo "Running evaluation for dataset: ${DATASET}"
+    python code/evaluation/run_full_publication_evaluation.py --dataset "${DATASET}"
+else
+    echo "Running evaluation for all datasets"
+    python code/evaluation/run_full_publication_evaluation.py
+fi
+
+echo "============================================================"
+echo "  Job Complete"
+echo "============================================================"

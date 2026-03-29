@@ -1,0 +1,4 @@
+SANITY CHECK REPORT: MemBench.Dense-MiniLM-Memory
+Result: PASSED
+
+[WARN][MemBench.Dense-MiniLM-Memory] NaturalQuestions.recall@50=0.988000 is suspiciously perfect (>=0.98). Verify this is from real evaluation.

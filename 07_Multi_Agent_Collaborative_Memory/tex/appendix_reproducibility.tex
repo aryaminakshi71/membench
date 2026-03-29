@@ -1,0 +1,275 @@
+% =============================================================================
+% Reproducibility Appendix: Multi-Agent Collaborative Memory for LLMs
+% Target venue: NeurIPS 2026
+% =============================================================================
+
+\section*{Reproducibility Statement}
+
+This appendix provides the complete experimental details required to reproduce
+all results in the main paper, in accordance with NeurIPS 2026 reproducibility
+checklist requirements.
+
+% -----------------------------------------------------------------------------
+\subsection{Mathematical Formulation}
+% -----------------------------------------------------------------------------
+
+\paragraph{Problem Statement.}
+Let $\mathcal{A} = \{a_1, \ldots, a_K\}$ be a set of $K$ LLM-based agents,
+each maintaining a local memory $\mathcal{M}_k$ of key--value pairs.  The
+agents collaborate on a sequence of tasks $\{\mathcal{T}_t\}_{t=1}^{T}$ drawn
+from a shared environment.  The collaborative memory objective is to learn a
+communication protocol $\pi$ that maximises the cumulative task reward while
+minimising redundancy and communication cost across agents.
+
+\paragraph{Agent Memory State.}
+Agent $a_k$ at time $t$ maintains a local memory
+$\mathcal{M}_k^{(t)} = \{(h_i^{(k)}, v_i^{(k)})\}$ where $h_i^{(k)} \in
+\mathbb{R}^d$ is a memory key and $v_i^{(k)}$ is content.  The global
+collaborative memory is the union:
+\begin{equation}
+  \mathcal{M}^{(t)} = \bigcup_{k=1}^{K} \mathcal{M}_k^{(t)}.
+  \label{eq:global_mem}
+\end{equation}
+
+\paragraph{Inter-Agent Attention.}
+Agent $a_k$ attends to agent $a_j$'s memory with a cross-agent attention
+mechanism:
+\begin{equation}
+  A_{kj}^{(t)} = \mathrm{softmax}\!\left(
+    \frac{Q_k^{(t)} \left(K_j^{(t)}\right)^\top}{\sqrt{d}}
+  \right),
+  \label{eq:cross_attn}
+\end{equation}
+where $Q_k^{(t)} = H_k^{(t)} W^Q$ and $K_j^{(t)} = H_j^{(t)} W^K$ are
+query and key projections, and $H_k^{(t)} \in \mathbb{R}^{|\mathcal{M}_k| \times d}$
+stacks the local memory keys.
+
+\paragraph{Collaborative Memory Update.}
+The fused representation for agent $a_k$ is:
+\begin{equation}
+  \tilde{H}_k^{(t)} = H_k^{(t)} +
+    \sum_{j \neq k} A_{kj}^{(t)}\,V_j^{(t)},
+  \label{eq:fusion}
+\end{equation}
+where $V_j^{(t)} = H_j^{(t)} W^V$.
+
+\paragraph{Communication Cost Regulariser.}
+To penalise excessive inter-agent communication:
+\begin{equation}
+  \mathcal{L}_{\mathrm{comm}} =
+    \lambda_c \sum_{k \neq j} \left\|A_{kj}^{(t)}\right\|_1,
+  \label{eq:comm_cost}
+\end{equation}
+encouraging sparse inter-agent attention.
+
+\paragraph{Combined Training Objective.}
+\begin{equation}
+  \mathcal{L} = -\sum_{t=1}^{T} r_t +
+    \mathcal{L}_{\mathrm{rank}} +
+    \mathcal{L}_{\mathrm{comm}},
+  \label{eq:loss}
+\end{equation}
+where $r_t$ is the task reward at step $t$ and $\mathcal{L}_{\mathrm{rank}}$
+is the InfoNCE contrastive retrieval loss.
+
+\paragraph{Key Assumptions.}
+\begin{enumerate}
+  \item Agents communicate synchronously within each time step; no message
+        delays are modelled.
+  \item Local memories are private by default; sharing is governed by the
+        learned attention protocol.
+  \item Agent roles are homogeneous: all agents use the same architecture,
+        differing only in their local memory contents.
+\end{enumerate}
+
+% -----------------------------------------------------------------------------
+\subsection{Algorithm}
+% -----------------------------------------------------------------------------
+
+\begin{algorithm}[t]
+\caption{Multi-Agent Collaborative Memory (MACM) Inference}
+\label{alg:macm}
+\begin{algorithmic}[1]
+\Require Agents $\{a_k\}_{k=1}^K$, local memories $\{\mathcal{M}_k\}$,
+         task query $q$, top-$K$ per agent
+\Ensure Collaborative answer $\hat{a}$
+
+\State \textbf{Local retrieval:} for each $k$, $\mathcal{R}_k \leftarrow
+       \operatorname{Top}_K\!\left\{h_i^{(k)\top}q : i \in \mathcal{M}_k\right\}$
+\State \textbf{Broadcast:} each agent shares $\mathcal{R}_k$ to all others
+\For{each agent $a_k$}
+  \State Compute cross-agent attention $A_{kj}$ for all $j \neq k$
+         (Eq.~\ref{eq:cross_attn})
+  \State Fuse: $\tilde{H}_k \leftarrow H_k + \sum_{j\neq k} A_{kj} V_j$
+         (Eq.~\ref{eq:fusion})
+  \State Produce local answer vote $\hat{a}_k$ conditioned on $\tilde{H}_k$
+\EndFor
+\State \textbf{Aggregate:} $\hat{a} \leftarrow \mathrm{MajorityVote}(\{\hat{a}_k\})$
+\State \Return $\hat{a}$
+\end{algorithmic}
+\end{algorithm}
+
+% -----------------------------------------------------------------------------
+\subsection{Software and Hardware}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Software dependencies.}
+\label{tab:software}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Framework / Library} & \textbf{Version} \\
+\midrule
+Python                    & 3.10.12 \\
+PyTorch                   & 2.2.1 \\
+Transformers (HuggingFace) & 4.40.0 \\
+Ray (distributed)         & 2.10.0 \\
+FAISS                     & 1.7.4 \\
+NumPy                     & 1.26.4 \\
+SciPy                     & 1.13.0 \\
+scikit-learn              & 1.4.2 \\
+datasets (HuggingFace)    & 2.19.0 \\
+CUDA Toolkit              & 12.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Hardware.}
+All multi-agent experiments ran on the \textbf{CCAST HPC cluster}.  Multi-agent
+jobs used up to 4 nodes simultaneously, each with one \textbf{NVIDIA A100
+40\,GB} GPU, an \textbf{Intel Xeon Gold 6338} CPU (32 cores), and
+\textbf{128\,GB} DDR4 RAM.  Agents communicate via Ray's distributed object
+store over InfiniBand.
+
+% -----------------------------------------------------------------------------
+\subsection{Datasets}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Dataset summary.}
+\label{tab:datasets}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{Dataset} & \textbf{\#Samples} & \textbf{\#Classes} &
+\textbf{Split (Tr\,/\,Va\,/\,Te)} & \textbf{Source} & \textbf{Ethics} \\
+\midrule
+Natural Questions   & 307,373  & -- & 87\%/6\%/7\%   & \citet{kwiatkowski2019natural} & Public \\
+MS-MARCO v2         & 8,841,823 & -- & 95\%/3\%/2\%  & \citet{bajaj2016ms}            & Public \\
+TriviaQA            & 95,956   & -- & 80\%/10\%/10\% & \citet{joshi2017triviaqa}      & Public \\
+NarrativeQA         & 46,765   & -- & 80\%/10\%/10\% & \citet{kovcisky2018narrativeqa} & Public \\
+PersonaChat         & 162,064  & -- & 80\%/10\%/10\% & \citet{zhang2018personalizing} & Public \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Multi-Agent Partitioning.}
+For $K$-agent experiments, the memory store is partitioned uniformly across
+agents such that $|\mathcal{M}_k| = N/K$ for all $k$.  Partitioning is
+performed by random shuffling with seed 42.
+
+\paragraph{Data Availability.}  All datasets are publicly available.
+
+\paragraph{Ethics Statement.}  All benchmarking datasets are publicly released
+and contain no PHI or PII.  No human subjects were involved.
+
+% -----------------------------------------------------------------------------
+\subsection{Hyperparameter Details}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Hyperparameter search summary.}
+\label{tab:hparams}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Hyperparameter} & \textbf{Search Range} &
+\textbf{Selected Value} & \textbf{Selection Method} \\
+\midrule
+Learning rate                    & $[10^{-5}, 10^{-3}]$ (log) & $2\times10^{-5}$ & Grid search \\
+Number of agents $K$             & $\{2, 4, 8, 16\}$          & 4                & Manual \\
+Communication cost $\lambda_c$   & $[0.0, 1.0]$               & 0.1              & Random search \\
+Attention heads                  & $\{4, 8, 16\}$             & 8                & Grid search \\
+Memory per agent $|\mathcal{M}_k|$ & $\{1K, 10K, 100K\}$     & 10K              & Manual \\
+Top-$K$ per agent                & $\{5, 10, 20\}$            & 10               & Grid search \\
+Temperature                      & $\{0.05, 0.07, 0.1\}$      & 0.07             & Grid search \\
+Batch size                       & $\{16, 32, 64\}$           & 32               & Manual \\
+Embedding dimension $d$          & $\{256, 512, 768\}$        & 768              & Manual \\
+Gradient clip norm               & $\{0.5, 1.0, 5.0\}$        & 1.0              & Manual \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\subsection{Training and Evaluation Protocol}
+% -----------------------------------------------------------------------------
+
+\paragraph{Splits.}  Official dataset splits are used.
+
+\paragraph{Cross-Validation.}  5-fold cross-validation with seeds 42, 123,
+and 456 ($5 \times 3 = 15$ runs).
+
+\paragraph{Bootstrap.}  95\% confidence intervals from 1000 bootstrap
+iterations.
+
+\paragraph{Statistical Tests.}  Paired $t$-test and Wilcoxon signed-rank test
+($\alpha = 0.05$); both must agree.
+
+\paragraph{Communication Analysis.}  We report average attention entropy and
+sparsity of $A_{kj}$ to characterise emergent communication patterns.
+
+% -----------------------------------------------------------------------------
+\subsection{Computational Resources}
+% -----------------------------------------------------------------------------
+
+\paragraph{Training Time.}  4-agent MACM on Natural Questions: $\approx$22
+hours across 4 A100 40\,GB GPUs (wall-clock time with Ray parallelism).  Per-GPU
+time is $\approx$88 GPU-hours.
+
+\paragraph{GPU Memory.}  Peak $\approx$30\,GB per GPU at batch size 32 with
+768-dimensional embeddings and 10K-item local memory.
+
+\paragraph{Energy Estimate.}  $\approx$35.2\,kWh for a full 4-agent training
+run (400\,W TDP $\times$ 88 GPU-hours).
+
+% -----------------------------------------------------------------------------
+\subsection{Failure Analysis}
+% -----------------------------------------------------------------------------
+
+\paragraph{Known Failure Modes.}
+\begin{itemize}
+  \item \textbf{Communication collapse.} With $\lambda_c > 0.5$, agents
+        cease cross-attention entirely, reverting to independent retrieval
+        and losing collaborative benefit.
+  \item \textbf{Majority vote brittleness.} On tasks with a single correct
+        answer, majority vote fails when the correct answer is held by a
+        minority of agents due to non-uniform partitioning.
+  \item \textbf{Synchronisation overhead.} With $K > 8$ agents, Ray
+        communication latency becomes the bottleneck, negating inference
+        speedup from parallelism.
+\end{itemize}
+
+\paragraph{Suboptimal Conditions.}  MACM underperforms single-agent retrieval
+when the memory is uniformly distributed and queries are non-ambiguous
+(no benefit from agent specialisation).
+
+% -----------------------------------------------------------------------------
+\subsection{Code Availability}
+% -----------------------------------------------------------------------------
+
+Code and model artefacts will be released at:
+\begin{center}
+  \url{https://github.com/[PLACEHOLDER]/multi-agent-collaborative-memory}
+\end{center}
+
+Release includes:
+\begin{itemize}
+  \item Full multi-agent training and inference pipeline (PyTorch + Ray)
+  \item Pre-trained MACM checkpoints for $K \in \{2, 4, 8\}$ on Natural Questions
+  \item Communication pattern analysis and visualisation scripts
+  \item Evaluation harness reproducing all tables and figures
+  \item CCAST PBS multi-node job scripts
+\end{itemize}

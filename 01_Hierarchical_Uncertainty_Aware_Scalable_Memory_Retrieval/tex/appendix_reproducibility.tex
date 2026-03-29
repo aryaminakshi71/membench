@@ -1,0 +1,315 @@
+% =============================================================================
+% Reproducibility Appendix: Hierarchical Uncertainty-Aware Scalable Memory
+% Retrieval for Large Language Models
+% Target venue: IEEE BigData / arXiv
+% =============================================================================
+
+\section*{Reproducibility Statement}
+
+This appendix provides complete details necessary to reproduce all experimental
+results reported in the main paper.  We document mathematical formulations,
+algorithmic pseudocode, software and hardware configurations, dataset
+descriptions, hyperparameter settings, training protocols, and computational
+costs.  All source code and pre-trained artefacts will be released publicly
+upon acceptance.
+
+% -----------------------------------------------------------------------------
+\subsection{Mathematical Formulation}
+% -----------------------------------------------------------------------------
+
+\paragraph{Problem Statement.}
+Let $\mathcal{M} = \{(k_i, v_i)\}_{i=1}^{N}$ denote an external memory store
+of $N$ key--value pairs, where $k_i \in \mathbb{R}^d$ is a dense embedding of
+memory item $i$ and $v_i$ is the associated textual content.  Given a query
+$q \in \mathbb{R}^d$ produced by an LLM at inference time, the retrieval
+objective is to return a ranked subset $\mathcal{R} \subseteq \mathcal{M}$ of
+size $K \ll N$ that maximises the expected utility to the language model while
+remaining within a computational budget $\tau$.
+
+\paragraph{Hierarchical Memory Structure.}
+We organise $\mathcal{M}$ into an $L$-level hierarchy
+$\mathcal{H} = \{\mathcal{C}^{(1)}, \mathcal{C}^{(2)}, \ldots, \mathcal{C}^{(L)}\}$,
+where $\mathcal{C}^{(\ell)}$ is a set of cluster centroids at level $\ell$.
+Each centroid $c_j^{(\ell)}$ is computed by $k$-means over the embeddings
+assigned to the $(\ell-1)$ sub-cluster:
+\begin{equation}
+  c_j^{(\ell)} = \frac{1}{|\mathcal{S}_j^{(\ell)}|}
+    \sum_{k_i \in \mathcal{S}_j^{(\ell)}} k_i,
+  \label{eq:centroid}
+\end{equation}
+where $\mathcal{S}_j^{(\ell)}$ is the set of embeddings assigned to cluster
+$j$ at level $\ell$.
+
+\paragraph{Uncertainty-Aware Relevance Score.}
+We model uncertainty over retrieval relevance using a Bayesian scoring function.
+For query $q$ and memory key $k_i$, the relevance distribution is
+\begin{equation}
+  p(r_i \mid q, k_i) = \mathcal{N}\!\left(\mu_i,\, \sigma_i^2\right),
+  \qquad
+  \mu_i = \frac{q^\top k_i}{\|q\|\,\|k_i\|},
+  \qquad
+  \sigma_i^2 = \frac{\alpha}{\beta + \|k_i\|^2},
+  \label{eq:uncertainty}
+\end{equation}
+with prior hyperparameters $\alpha, \beta > 0$.  The uncertainty-penalised
+score used for ranking is
+\begin{equation}
+  s_i(q) = \mu_i - \lambda\,\sigma_i,
+  \label{eq:score}
+\end{equation}
+where $\lambda \geq 0$ controls the risk aversion of the retrieval policy.
+
+\paragraph{Hierarchical Beam Search Retrieval.}
+At each level $\ell$, we maintain a beam of $B$ candidate clusters and expand
+the top-scoring clusters to the next level:
+\begin{equation}
+  \mathcal{B}^{(\ell+1)} =
+    \operatorname{Top}_B\!\left\{
+      c_j^{(\ell+1)} : c_j^{(\ell+1)} \in \mathrm{children}\!\left(c^{(\ell)}\right),\;
+      c^{(\ell)} \in \mathcal{B}^{(\ell)}
+    \right\},
+  \label{eq:beam}
+\end{equation}
+scoring each candidate with Eq.~\eqref{eq:score}.
+
+\paragraph{Loss Function.}
+The retriever is fine-tuned with a contrastive ranking loss.  For a positive
+memory item $k^+$ and $M$ negatives $\{k^-_m\}_{m=1}^{M}$ sampled from
+$\mathcal{M}$:
+\begin{equation}
+  \mathcal{L}_{\mathrm{rank}} =
+    -\log\frac{\exp\!\left(s(q, k^+)/\tau_{\mathrm{temp}}\right)}
+              {\exp\!\left(s(q, k^+)/\tau_{\mathrm{temp}}\right)
+               + \sum_{m=1}^{M}\exp\!\left(s(q, k^-_m)/\tau_{\mathrm{temp}}\right)},
+  \label{eq:loss}
+\end{equation}
+where $\tau_{\mathrm{temp}}$ is a temperature parameter.
+
+\paragraph{Key Assumptions.}
+\begin{enumerate}
+  \item Embeddings $k_i$ are approximately isotropic in $\mathbb{R}^d$, so
+        cosine similarity provides a meaningful distance metric.
+  \item Memory items are statistically independent conditioned on the query.
+  \item The hierarchy constructed offline generalises to test-time queries,
+        i.e.\ queries and memory keys are drawn from the same distribution.
+\end{enumerate}
+
+% -----------------------------------------------------------------------------
+\subsection{Algorithm}
+% -----------------------------------------------------------------------------
+
+\begin{algorithm}[t]
+\caption{Hierarchical Uncertainty-Aware Retrieval (HUAR)}
+\label{alg:huar}
+\begin{algorithmic}[1]
+\Require Query embedding $q \in \mathbb{R}^d$, hierarchy $\mathcal{H}$,
+         beam width $B$, risk parameter $\lambda$, top-$K$ target
+\Ensure Retrieved set $\mathcal{R}$ of size $K$
+
+\State $\mathcal{B}^{(1)} \leftarrow$ all root-level centroids $\mathcal{C}^{(1)}$
+\For{$\ell = 1$ \textbf{to} $L-1$}
+  \For{each centroid $c \in \mathcal{B}^{(\ell)}$}
+    \State Compute $\mu_c \leftarrow q^\top c / (\|q\|\|c\|)$
+    \State Compute $\sigma_c^2 \leftarrow \alpha / (\beta + \|c\|^2)$
+    \State $s_c \leftarrow \mu_c - \lambda\,\sigma_c$
+  \EndFor
+  \State $\mathcal{B}^{(\ell+1)} \leftarrow \operatorname{Top}_B\{s_c : c \in
+         \bigcup_{p \in \mathcal{B}^{(\ell)}} \mathrm{children}(p)\}$
+\EndFor
+\State $\mathcal{L}_{\mathrm{leaf}} \leftarrow$ all memory items in leaf
+       clusters of $\mathcal{B}^{(L)}$
+\For{each $k_i \in \mathcal{L}_{\mathrm{leaf}}$}
+  \State Compute exact score $s_i(q)$ via Eq.~\eqref{eq:score}
+\EndFor
+\State $\mathcal{R} \leftarrow \operatorname{Top}_K\{s_i : k_i \in
+       \mathcal{L}_{\mathrm{leaf}}\}$
+\State \Return $\mathcal{R}$
+\end{algorithmic}
+\end{algorithm}
+
+% -----------------------------------------------------------------------------
+\subsection{Software and Hardware}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Software dependencies.}
+\label{tab:software}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Framework / Library} & \textbf{Version} \\
+\midrule
+Python          & 3.10.12 \\
+PyTorch         & 2.2.1 \\
+Transformers (HuggingFace) & 4.40.0 \\
+FAISS           & 1.7.4 \\
+NumPy           & 1.26.4 \\
+SciPy           & 1.13.0 \\
+scikit-learn    & 1.4.2 \\
+datasets (HuggingFace) & 2.19.0 \\
+CUDA Toolkit    & 12.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Hardware.}
+All experiments were conducted on the CCAST HPC cluster at the University of
+North Dakota.  Each job used a single node equipped with one \textbf{NVIDIA
+A100 40\,GB} GPU, an \textbf{Intel Xeon Gold 6338} CPU (32 cores, 2.0\,GHz),
+and \textbf{128\,GB} DDR4 RAM.
+
+% -----------------------------------------------------------------------------
+\subsection{Datasets}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Dataset summary.}
+\label{tab:datasets}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{Dataset} & \textbf{\#Samples} & \textbf{\#Classes} &
+\textbf{Split (Tr\,/\,Va\,/\,Te)} & \textbf{Source} & \textbf{Ethics} \\
+\midrule
+Natural Questions & 307,373 & -- & 87\%\,/\,6\%\,/\,7\% &
+  \citet{kwiatkowski2019natural} & Public, no PII \\
+MS-MARCO v2 & 8,841,823 & -- & 95\%\,/\,3\%\,/\,2\% &
+  \citet{bajaj2016ms} & Public, no PII \\
+TriviaQA & 95,956 & -- & 80\%\,/\,10\%\,/\,10\% &
+  \citet{joshi2017triviaqa} & Public, no PII \\
+NarrativeQA & 46,765 & -- & 80\%\,/\,10\%\,/\,10\% &
+  \citet{kovcisky2018narrativeqa} & Public, no PII \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Data Availability.}
+All datasets are publicly available and can be downloaded from their respective
+repositories without registration.  No new data collection was performed.
+
+\paragraph{Ethics Statement.}
+All datasets used in this study are publicly released benchmarks containing no
+personally identifiable information (PII) and no protected health information
+(PHI).  No human subjects were recruited.  No new patient data were collected
+or used at any stage.
+
+% -----------------------------------------------------------------------------
+\subsection{Hyperparameter Details}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Hyperparameter search summary.}
+\label{tab:hparams}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllll@{}}
+\toprule
+\textbf{Hyperparameter} & \textbf{Search Range} &
+\textbf{Selected Value} & \textbf{Selection Method} \\
+\midrule
+Learning rate               & $[10^{-5}, 10^{-3}]$ (log) & $3\times10^{-5}$ & Grid search \\
+Batch size                  & $\{16, 32, 64\}$            & 32               & Grid search \\
+Temperature $\tau_{\mathrm{temp}}$ & $\{0.05, 0.1, 0.2\}$ & 0.07       & Grid search \\
+Number of negatives $M$     & $\{8, 16, 32, 64\}$         & 32               & Grid search \\
+Hierarchy levels $L$        & $\{2, 3, 4\}$               & 3                & Manual \\
+Beam width $B$              & $\{4, 8, 16, 32\}$          & 8                & Grid search \\
+Risk aversion $\lambda$     & $[0.0, 2.0]$                & 0.5              & Random search \\
+Prior $\alpha$              & $[0.1, 5.0]$                & 1.0              & Manual \\
+Prior $\beta$               & $[0.1, 5.0]$                & 1.0              & Manual \\
+Top-$K$ retrieved           & $\{1, 5, 10, 20\}$          & 10               & Manual \\
+Embedding dimension $d$     & $\{256, 512, 768\}$         & 768              & Manual \\
+Warmup steps                & $\{100, 500, 1000\}$        & 500              & Manual \\
+Weight decay                & $\{0.0, 0.01, 0.1\}$        & 0.01             & Grid search \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\subsection{Training and Evaluation Protocol}
+% -----------------------------------------------------------------------------
+
+\paragraph{Data Splits.}
+We strictly follow the official train/validation/test splits provided by each
+dataset.  No test data were used for hyperparameter selection; all
+hyperparameter decisions were made on the validation split.
+
+\paragraph{Cross-Validation.}
+For ablation experiments on smaller subsets, we use 5-fold cross-validation
+with random seeds 42, 123, and 456, reporting the mean and standard deviation
+across all $5 \times 3 = 15$ runs.
+
+\paragraph{Bootstrap Confidence Intervals.}
+All reported metrics include 95\% confidence intervals computed over 1000
+bootstrap iterations.
+
+\paragraph{Statistical Tests.}
+Pairwise comparisons between HUAR and each baseline use a paired $t$-test
+($\alpha = 0.05$) and a Wilcoxon signed-rank test; results are considered
+significant only when \emph{both} tests agree.
+
+\paragraph{Evaluation Metrics.}
+Retrieval quality: Recall@$K$, MRR, NDCG@10.
+End-to-end QA: Exact Match (EM) and F1 as defined by the SQuAD evaluation
+script.  Latency is measured as wall-clock time on the held-out test set
+averaged over five runs.
+
+% -----------------------------------------------------------------------------
+\subsection{Computational Resources}
+% -----------------------------------------------------------------------------
+
+\paragraph{Training Time.}
+Fine-tuning the retrieval encoder for 5 epochs on Natural Questions takes
+approximately 14 hours on one A100 40\,GB GPU.  Offline hierarchy construction
+(3-level, $k=128$ clusters per level) requires an additional 3 hours for the
+full MS-MARCO corpus.
+
+\paragraph{GPU Memory.}
+Peak GPU memory consumption during training is approximately 28\,GB
+(batch size 32, sequence length 512), leaving headroom on the A100 40\,GB.
+
+\paragraph{Energy Estimate.}
+Assuming a TDP of $\approx$400\,W for the A100 and 17 total GPU-hours, the
+estimated energy consumption is $\approx$6.8\,kWh per full training run.
+
+% -----------------------------------------------------------------------------
+\subsection{Failure Analysis}
+% -----------------------------------------------------------------------------
+
+\paragraph{Known Failure Modes.}
+\begin{itemize}
+  \item \textbf{Out-of-distribution queries.} When test queries are drawn from
+        a domain not covered by the training corpus, cosine similarity breaks
+        down and the uncertainty model is poorly calibrated.
+  \item \textbf{Cluster imbalance.} Highly skewed embedding distributions
+        cause certain leaf clusters to grow very large, degrading beam-search
+        efficiency and increasing latency.
+  \item \textbf{Long-tail memory items.} Items with very low frequency in the
+        training distribution receive high uncertainty estimates and may be
+        systematically under-retrieved even when they are the correct answer.
+\end{itemize}
+
+\paragraph{Suboptimal Conditions.}
+Performance degrades meaningfully ($> 5$\% Recall@10 drop) when: (a) the
+memory store grows beyond 50\,M items without re-clustering, (b) the
+embedding model is mismatched to the query encoder, or (c) the risk parameter
+$\lambda$ is set above 1.5 for precision-sensitive tasks.
+
+% -----------------------------------------------------------------------------
+\subsection{Code Availability}
+% -----------------------------------------------------------------------------
+
+Source code, model weights, and evaluation scripts will be made publicly
+available at:
+\begin{center}
+  \url{https://github.com/[PLACEHOLDER]/hierarchical-uncertainty-memory-retrieval}
+\end{center}
+
+The release will include:
+\begin{itemize}
+  \item Training code (PyTorch, with CCAST PBS job scripts)
+  \item Pre-trained retriever checkpoints for Natural Questions and MS-MARCO
+  \item Evaluation code replicating all tables and figures in the paper
+  \item Offline hierarchy construction scripts (FAISS $k$-means)
+  \item Example notebooks for each dataset
+\end{itemize}

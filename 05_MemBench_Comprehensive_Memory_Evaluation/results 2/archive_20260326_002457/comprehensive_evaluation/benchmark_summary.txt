@@ -1,0 +1,36 @@
+========================================================================
+MemBench — Comprehensive Memory Evaluation Framework
+Benchmark Summary Table
+========================================================================
+
+System: BM25-Memory
+  MS_MARCO              MRR=0.6691  NDCG@10=0.6960  P@10=0.0790  lat=0.99ms  QPS=1006.9  MemEff=696.02360  Fresh=0.5708  Rob=0.6939
+  Scalability  QPS@10k=165.9  QPS@100k=13.7  Ratio=0.0828
+
+System: TF-IDF-Memory
+  MS_MARCO              MRR=0.7631  NDCG@10=0.7883  P@10=0.0874  lat=1.54ms  QPS=648.9  MemEff=788.28194  Fresh=0.6463  Rob=0.7861
+  Scalability  QPS@10k=421.5  QPS@100k=63.9  Ratio=0.1516
+
+System: FAISS-Flat-Memory
+  MS_MARCO              MRR=0.8739  NDCG@10=0.8918  P@10=0.0951  lat=5.22ms  QPS=191.4  MemEff=891.75407  Fresh=0.7238  Rob=0.8904
+  Scalability  QPS@10k=175.8  QPS@100k=82.3  Ratio=0.4681
+
+System: FAISS-IVF-Memory
+  MS_MARCO              MRR=0.8383  NDCG@10=0.8530  P@10=0.0901  lat=5.16ms  QPS=193.8  MemEff=852.96352  Fresh=0.7039  Rob=0.8520
+  Scalability  QPS@10k=196.3  QPS@100k=174.0  Ratio=0.8864
+
+System: Dense-MiniLM-Memory
+  MS_MARCO              MRR=0.8739  NDCG@10=0.8918  P@10=0.0951  lat=5.91ms  QPS=169.2  MemEff=891.75407  Fresh=0.7238  Rob=0.8904
+  Scalability  QPS@10k=75.4  QPS@100k=9.1  Ratio=0.1201
+
+System: BM25+Dense-RRF
+  MS_MARCO              MRR=0.5060  NDCG@10=0.5350  P@10=0.0642  lat=1.01ms  QPS=986.1  MemEff=534.95496  Fresh=0.4315  Rob=0.5335
+  Scalability  QPS@10k=166.5  QPS@100k=13.7  Ratio=0.0824
+
+
+=== Dimension Ablation (Spearman ρ with NDCG@10) ===
+  precision_P10                   ρ=1.0000  p=0.000000
+  latency_inverted                ρ=-0.9276  p=0.007666
+  mem_efficiency                  ρ=1.0000  p=0.000000
+  robustness                      ρ=1.0000  p=0.000000
+  freshness                       ρ=1.0000  p=0.000000

@@ -1,0 +1,12 @@
+2026-03-25 22:50:12,356 [WARNING] 10_Generative_Augmentation_Eval — pytorch-fid not installed — FID score will be skipped.
+2026-03-25 22:50:12,855 [INFO] 10_Generative_Augmentation_Eval — Paper 3 — Generative Augmentation evaluation
+2026-03-25 22:50:12,855 [INFO] 10_Generative_Augmentation_Eval — Datasets: ['cnmc']
+2026-03-25 22:50:14,226 [INFO] 10_Generative_Augmentation_Eval — Loaded 'cnmc': 15114 images, 3 classes: ['testing_data', 'training_data', 'validation_data']
+2026-03-25 22:50:14,227 [INFO] 10_Generative_Augmentation_Eval — 
+============================================================
+Evaluating 'cnmc' — generative augmentation model
+============================================================
+2026-03-25 22:50:14,233 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=1/5
+2026-03-25 23:34:31,924 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=2/5
+2026-03-26 00:18:04,305 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=3/5
+2026-03-26 01:01:44,073 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=4/5

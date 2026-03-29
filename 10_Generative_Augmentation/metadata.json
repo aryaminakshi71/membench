@@ -1,0 +1,15 @@
+{
+  "title": "Generative Data Augmentation for Medical Imaging",
+  "venue": "MICCAI 2026",
+  "key_novelty": "Generative models for data augmentation in medical imaging, improving model robustness and accuracy",
+  "datasets": [
+    "all_idb",
+    "idb",
+    "aml",
+    "blood_cancer",
+    "blood_cell_all",
+    "cnmc"
+  ],
+  "hypothesis": "Generative data augmentation improves model performance on limited medical imaging datasets",
+  "model_comparisons": 8
+}

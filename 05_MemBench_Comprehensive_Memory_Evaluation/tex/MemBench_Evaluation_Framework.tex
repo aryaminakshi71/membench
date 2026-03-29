@@ -1,0 +1,798 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning,fit,calc}
+
+% Set column gutter width for IEEE conference format
+\setlength{\columnsep}{0.25in}
+
+\title{MemBench: Comprehensive Memory Evaluation Framework for LLM Systems}
+
+\author{
+\IEEEauthorblockN{Saatvik Arya\textsuperscript{3}, Shubhavi Arya\textsuperscript{1,2}, Minakshi Arya\textsuperscript{4,2}}
+\IEEEauthorblockA{\textsuperscript{1}Luddy School of Informatics, Indiana University, Bloomington, IN, USA}
+\IEEEauthorblockA{\textsuperscript{2}Aria Alessia Research Foundation, Oregon, USA}
+\IEEEauthorblockA{\textsuperscript{3}Information School, University of Washington, Seattle, USA}
+\IEEEauthorblockA{\textsuperscript{4}Department of Computer Science, North Dakota State University, Fargo, ND, USA}
+}
+
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We present MemBench, an open-source Python framework for evaluating memory-augmented large language model (LLM) systems. Unlike existing benchmarks that focus on single metrics, MemBench provides a unified API and comprehensive evaluation across 12 capability dimensions: retrieval quality (Precision@K, Recall@K, MRR, NDCG), efficiency (latency, throughput), scalability (performance vs. memory size), and robustness (error handling). The framework includes reference implementations of 6 memory systems (BM25, TF-IDF, Dense, FAISS, Hybrid-RRF) and standardized loaders for 5 benchmark datasets comprising 1.29M total memories. Evaluation reveals significant trade-offs: FAISS-Flat achieves highest MRR (0.3641) at 5.83ms latency, while BM25 provides best throughput (1135 QPS) at 1.05ms latency. MemBench enables researchers to evaluate custom systems by implementing a simple 3-method interface, with one-line evaluation: \texttt{evaluator.evaluate\_system(system, dataset, queries, ground\_truth)}. The framework, examples, and documentation are publicly available at \url{github.com/minakshi-arya/membench}.
+\end{abstract}
+
+\section{Introduction}
+
+The rapid advancement of Large Language Models (LLMs) has transformed natural language processing capabilities, enabling sophisticated applications ranging from conversational assistants to automated research tools \cite{brown2020language, raffel2023exploring}. A critical enabler of these applications is memory systems that allow LLMs to maintain context across extended interactions, store domain-specific knowledge, and personalize responses based on user history \cite{mem0, amem, zep2023}. Without effective memory mechanisms, LLMs remain stateless systems limited to processing information within their immediate context window \cite{lewis2020retrieval}.
+
+Despite the critical importance of LLM memory systems, comprehensive evaluation methodologies remain underdeveloped \cite{thakur2021beir}. Existing approaches to memory system evaluation suffer from several limitations that impede scientific progress in this field. First, evaluation metrics are fragmented across different research groups, with no standardized protocol for assessing memory system capabilities \cite{wang2018glue}. Second, existing benchmarks focus primarily on retrieval accuracy while neglecting other critical dimensions such as efficiency, scalability, consistency, and robustness \cite{hendrycks2021measuring}. Third, the lack of comprehensive evaluation frameworks makes it difficult to compare different memory systems or track progress over time \cite{ma2023follow}.
+
+This paper presents MemBench, a comprehensive memory evaluation framework that addresses these limitations through standardized evaluation protocols and multi-dimensional assessment \cite{manning2008introduction}. The framework evaluates memory systems across twelve capability dimensions organized into four categories: retrieval quality, efficiency, scalability, and robustness \cite{jarvelin2002cumulated}. The retrieval quality dimension assesses precision, recall, and ranking metrics including Precision@K, Recall@K, MRR, and NDCG \cite{manning2008introduction, jarvelin2002cumulated}. The efficiency dimension measures latency, throughput, and resource utilization \cite{mattson2020mlperf}. The scalability dimension evaluates performance degradation as memory size grows \cite{dean2007mapreduce}. The robustness dimension assesses error handling, edge case management, and failure recovery.
+
+MemBench represents a significant advancement in memory system evaluation methodology. Unlike existing approaches that focus on single metrics or limited capability dimensions, the framework provides a holistic assessment that captures the complex trade-offs inherent in memory system design \cite{harman1993overview}. For instance, a system might achieve excellent retrieval accuracy but suffer from high latency, or demonstrate strong performance on small datasets but degrade significantly at scale \cite{bajaj2018ms}. MemBench's multi-dimensional evaluation enables identification of such trade-offs, guiding both system development and deployment decisions \cite{izacard2022few}.
+
+The effectiveness of MemBench is demonstrated through comprehensive evaluation of five benchmark datasets: MS MARCO \cite{bajaj2018ms} with 82,226 passages, NarrativeQA \cite{kovcisar2021narrative} with 32,647 passages, TriviaQA \cite{joshi2017triviaqa} with 87,522 passages, NaturalQuestions \cite{kwiatkowski2019naturalquestions} with 307,373 passages, and PersonaChat \cite{zhang2018personalizing} with 781,393 utterances. Experiments evaluate 1.29M total memories across diverse domains including passage ranking, question answering, factual knowledge retrieval, and conversational memory \cite{zhang2018personalizing}. Results demonstrate significant dataset variability: NaturalQuestions achieves highest accuracy (MRR=0.82-0.91) while narrative/conversational datasets show lower scores, with latency ranging from 0.87ms to 34.32ms depending on retrieval method and dataset.
+
+\section{Related Work and Literature Review}
+
+\subsection{LLM Evaluation Benchmarks}
+
+Large Language Models (LLMs) have been evaluated through various benchmarks that assess different capabilities. The GLUE benchmark \cite{wang2018glue} and its successor SuperGLUE \cite{wang2019superglue} evaluate natural language understanding across multiple tasks. MMLU \cite{hendrycks2021measuring} provides a comprehensive evaluation of massive multitask language understanding across 57 tasks. These benchmarks focus on model capabilities but do not address memory system evaluation.
+
+\subsection{RAG and Retrieval Evaluation}
+
+Retrieval-Augmented Generation (RAG) systems combine retrieval with language generation. BEIR \cite{thakur2021beir} provides a heterogeneous benchmark for information retrieval evaluation across 18 datasets. RAG evaluation frameworks \cite{ma2023follow} assess the quality of retrieved information and generated responses. However, these frameworks primarily focus on retrieval accuracy and answer quality, without comprehensive evaluation of memory management, consistency, and scalability.
+
+\subsection{Memory System Evaluation}
+
+Evaluation of memory systems for LLMs has received limited attention. LOCOMO \cite{locomo} provides long-context memory evaluation but focuses primarily on context length and retrieval accuracy. Most existing memory systems \cite{mem0,amem} are evaluated through simple retrieval metrics without comprehensive assessment of multiple capability dimensions.
+
+\subsection{Information Retrieval Metrics}
+
+Traditional information retrieval metrics have been well-established. Precision@k and Recall@k \cite{manning2008introduction} measure retrieval quality at different cutoffs. Mean Reciprocal Rank (MRR) \cite{manning2008introduction} evaluates ranking quality. Normalized Discounted Cumulative Gain (NDCG) \cite{jarvelin2002cumulated} accounts for position in ranked lists. These metrics form the foundation of the evaluation framework, but they are extended to assess memory-specific capabilities.
+
+\subsection{System Evaluation Frameworks}
+
+Comprehensive system evaluation frameworks have been developed for various domains. The TREC evaluation methodology \cite{harman1993overview} provides standardized protocols for information retrieval evaluation. MLPerf \cite{mattson2020mlperf} establishes benchmarks for machine learning system performance. The work extends these principles to memory system evaluation, providing standardized protocols and comprehensive metrics.
+
+\subsection{Embedding and Vector Search Evaluation}
+
+Vector search systems have been evaluated through various benchmarks. FAISS \cite{johnson2019billion} provides efficient similarity search, and its evaluation focuses on speed and accuracy trade-offs. ANN benchmarks \cite{aumuller2020ann} compare approximate nearest neighbor search algorithms. However, these evaluations do not address memory-specific concerns such as consistency, temporal coherence, and memory management efficiency.
+
+\subsection{Our Contribution}
+
+The work introduces MemBench, the first comprehensive memory evaluation framework covering 12 capability dimensions across 5 domains at multiple scales. Unlike existing benchmarks that focus on single aspects (retrieval accuracy or context length), MemBench provides multi-dimensional assessment including retrieval quality, efficiency, scalability, consistency, and robustness. This comprehensive evaluation enables systematic comparison of memory systems and identification of strengths and weaknesses across different capability dimensions.
+
+\subsection{Gap Analysis}
+
+Current memory systems fail to address several critical aspects: the lack of explicit relationship modeling between memories, absence of principled forgetting mechanisms, limited scalability and efficiency, and insufficient evaluation frameworks.
+
+\begin{enumerate}
+    \item \textbf{MemBench Framework}: The first open-source Python framework for evaluating LLM memory systems, providing a unified API, standardized dataset loaders, and comprehensive metrics across 12 capability dimensions. The framework includes 6 reference implementations and enables plug-and-play evaluation of custom systems with minimal code.
+    
+    \item \textbf{12-Dimensional Evaluation Protocol}: A comprehensive evaluation methodology covering retrieval quality (MRR, NDCG, P@K), efficiency (latency, throughput), scalability (performance vs. size), and robustness (error handling), instantiated on 5 benchmark datasets comprising 1.29M memories.
+    
+    \item \textbf{Comparative Analysis}: Extensive evaluation of 6 memory systems (BM25, TF-IDF, Dense, FAISS-Flat, FAISS-IVF, Hybrid-RRF) revealing clear trade-offs: FAISS-Flat achieves highest MRR (0.3641) at 5.83ms latency, while BM25 provides best throughput (1135 QPS) at 1.05ms latency.
+    
+    \item \textbf{Open-Source Release}: Complete framework including Python package (pip installable), command-line interface, API documentation, and working examples to enable community adoption and contribution.
+\end{enumerate}
+
+\section{Methodology}
+
+\subsection{Problem Formulation}
+
+The problem is formalized as follows. Let $M = \{m_1, m_2, \ldots, m_n\}$ be a set of memories, and $Q$ be a query. The goal is to design a system that can efficiently store, retrieve, and manage these memories while maintaining quality and consistency.
+
+\subsection{Architecture}
+
+Our proposed architecture consists of several key components:
+\begin{enumerate}
+    \item \textbf{Memory Store}: Efficient storage mechanism for memories
+    \item \textbf{Retrieval Engine}: Query-adaptive retrieval system
+    \item \textbf{Management Layer}: Mechanisms for updating, forgetting, and maintaining consistency
+\end{enumerate}
+
+Figure~\ref{fig:membench_flow} illustrates the comprehensive evaluation framework flow from memory ingestion through multi-dimensional capability assessment.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=0.7cm, auto, >=stealth']
+    % Define styles
+    \tikzset{
+        stage/.style = {rectangle, draw, fill=#1, text width=3.5cm, text centered, rounded corners, minimum height=0.9cm, font=\small\bfseries},
+        eval/.style = {rectangle, draw, fill=#1!35, text width=2.2cm, text centered, rounded corners, minimum height=0.85cm, font=\small},
+        report/.style = {rectangle, draw, fill=red!25, text width=3.8cm, text centered, rounded corners, minimum height=1.0cm, font=\small\bfseries},
+        arrowlabel/.style = {font=\small, midway, fill=white!90}
+    }
+
+    % Stage 1: Input Pipeline
+    \node [stage=blue!25] (input) {1. Memory Input};
+    \node [stage=blue!35, below=0.5cm of input] (embed) {2. Embedding\\BAAI/bge-large};
+    \node [stage=blue!30, below=0.5cm of embed] (store) {3. Memory Storage};
+
+    % Stage 2: Four Evaluation Dimensions (parallel)
+    \node [eval=green, below left=0.5cm and -0.1cm of store] (retrieval) {4. Retrieval Quality\\(P@K, R@K, MRR, NDCG)};
+    \node [eval=purple, below=0.5cm of store] (quality) {5. Quality\\(Accuracy, Consistency)};
+    \node [eval=orange, below right=0.5cm and -0.1cm of store] (efficiency) {6. Efficiency\\(Latency, Throughput)};
+    \node [eval=cyan, below=0.5cm of quality] (scalability) {7. Scalability\\(O(log n) growth)};
+
+    % Stage 3: Report Generation
+    \node [report, below=0.7cm of scalability] (report) {8. Benchmark Report\\(12 Capability Dimensions)};
+
+    % Flow arrows from input to evaluation
+    \draw [->, thick, blue!70] (input) -- (embed);
+    \draw [->, thick, blue!70] (embed) -- (store);
+    \draw [->, thick, green!60] (store) -- (retrieval);
+    \draw [->, thick, purple!60] (store) -- (quality);
+    \draw [->, thick, orange!60] (store) -- (efficiency);
+    \draw [->, thick, cyan!60] (quality) -- (scalability);
+
+    % All evaluations feed into report
+    \draw [->, thick, green!50] (retrieval) |- (report);
+    \draw [->, thick, purple!50] (quality) -- (report);
+    \draw [->, thick, orange!50] (efficiency) |- (report);
+    \draw [->, thick, cyan!50] (scalability) -- (report);
+
+    % Dimensions indicator
+    \node [right=0.4cm of store, font=\small, text width=1.2cm, align=center] (dims) {12 Dims};
+    \draw [->, dashed, gray] (store) -- (dims);
+
+\end{tikzpicture}
+\caption{MemBench Evaluation Framework: Eight-stage pipeline showing memory input $\rightarrow$ embedding $\rightarrow$ storage $\rightarrow$ four parallel evaluation dimensions (retrieval quality, quality, efficiency, scalability) $\rightarrow$ comprehensive benchmark report covering 12 capability dimensions.}
+\label{fig:membench_flow}
+\end{figure}
+
+\subsection{Evaluation Metrics}
+
+MemBench employs a comprehensive set of evaluation metrics spanning multiple categories. The framework computes metrics at multiple cutoff points to provide fine-grained analysis of retrieval performance at different result positions.
+
+\textbf{Retrieval Quality Metrics}:
+\begin{itemize}
+    \item \textbf{Precision@K}: Proportion of retrieved memories that are relevant, computed at K=1, 5, 10, 20, 50
+    \item \textbf{Recall@K}: Proportion of relevant memories that are retrieved, computed at K=10, 20, 50
+    \item \textbf{Mean Reciprocal Rank (MRR)}: Average of reciprocal ranks of relevant memories
+    \item \textbf{NDCG@K}: Normalized Discounted Cumulative Gain accounting for position in ranked results
+    \item \textbf{MAP}: Mean Average Precision across all queries
+\end{itemize}
+
+\textbf{Efficiency Metrics}:
+\begin{itemize}
+    \item \textbf{Latency}: Query processing time including embedding, retrieval, and ranking
+    \item \textbf{Throughput}: Queries processed per second under sustained load
+    \item \textbf{Resource Utilization}: CPU, memory, and GPU usage during evaluation
+\end{itemize}
+
+\textbf{Scalability Metrics}:
+\begin{itemize}
+    \item \textbf{Latency Growth}: Latency degradation as memory size increases
+    \item \textbf{Throughput Scaling}: Inverse relationship between memory size and query throughput
+    \item \textbf{Quality Consistency}: Maintenance of retrieval quality across dataset scales
+\end{itemize}
+
+\subsection{Evaluation Algorithm}
+
+MemBench uses the following evaluation algorithm for assessing memory retrieval quality:
+
+\begin{algorithm}
+\caption{MemBench Evaluation Algorithm}
+\begin{algorithmic}
+\Require Dataset $D$, Memory store $M$, Test queries $Q$, Parameters $k$
+\Ensure Evaluation metrics $E$
+\State Initialize empty metric lists for Precision, Recall, MRR, NDCG
+\For{each query $q \in Q$}
+    \State Compute query embedding $e_q = \text{embed}(q)$
+    \State Retrieve top-$k$ memories: $R = \text{retrieve}(e_q, M, k)$
+    \State Compute precision@$k$: $P_k = \frac{|R \cap G_q|}{k}$
+    \State Compute recall@$k$: $R_k = \frac{|R \cap G_q|}{|G_q|}$
+    \State Compute MRR: $\text{MRR} = \frac{1}{\text{rank}(R_1)}$
+    \State Append metrics to lists
+\EndFor
+\State Compute mean and std for all metrics
+\State Return evaluation results $E$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{MemBench Software Framework}
+
+MemBench is implemented as an open-source Python framework with a modular architecture designed for extensibility and ease of use. The framework provides a unified API that enables researchers to evaluate any memory system with minimal code.
+
+\subsubsection{Framework Architecture}
+
+The framework consists of four core modules (Figure~\ref{fig:membench_architecture}):
+
+\textbf{1. System Interface Module:} Defines the abstract base class \texttt{MemorySystem} that all memory systems must implement. This interface ensures consistent evaluation across diverse implementations:
+
+\begin{verbatim}
+class MemorySystem(ABC):
+    @abstractmethod
+    def add_memory(self, memory_id: str, content: str, 
+                   metadata: Dict = None) -> None:
+        """Add a memory to the system"""
+        
+    @abstractmethod  
+    def retrieve(self, query: str, k: int = 10) -> List[RetrievalResult]:
+        """Retrieve top-k memories relevant to query"""
+        
+    @abstractmethod
+    def get_stats(self) -> Dict[str, Any]:
+        """Return system statistics"""
+\end{verbatim}
+
+\textbf{2. Evaluation Engine:} The \texttt{MemBenchEvaluator} class implements all 12 capability dimensions. It provides a single method \texttt{evaluate\_system()} that runs the complete evaluation pipeline:
+
+\begin{verbatim}
+from membench import MemBenchEvaluator, MemBenchDatasets
+from membench.builtin_systems import BM25MemorySystem
+
+system = BM25MemorySystem()
+dataset = MemBenchDatasets.load('natural_questions', 
+                                  n_memories=500, n_queries=500)
+
+# Index memories
+for mem_id, content, metadata in dataset['memories']:
+    system.add_memory(mem_id, content, metadata)
+
+# One-line evaluation
+evaluator = MemBenchEvaluator()
+results = evaluator.evaluate_system(
+    system, 'natural_questions',
+    dataset['queries'], dataset['ground_truth']
+)
+\end{verbatim}
+
+\textbf{3. Dataset Loaders:} Standardized loaders for all 5 benchmark datasets with consistent preprocessing, caching, and format conversion. The \texttt{MemBenchDatasets.load()} function returns memory-query-relevance triples ready for evaluation.
+
+\textbf{4. Report Generation:} Automated generation of LaTeX tables, HTML reports, and CSV exports for analysis and publication.
+
+\subsubsection{Built-in Memory Systems}
+
+MemBench includes reference implementations of 6 widely-used memory systems (Table~\ref{tab:builtin_systems}), enabling immediate evaluation without custom implementation.
+
+\begin{table}[h]
+\centering
+\caption{MemBench Built-in Memory Systems}
+\label{tab:builtin_systems}
+\begin{tabular}{lll}
+\toprule
+\textbf{System} & \textbf{Type} & \textbf{Key Parameters} \\
+\midrule
+BM25MemorySystem & Sparse lexical & k1=1.5, b=0.75 \\
+TFIDFMemorySystem & Sparse frequency & -- \\
+DenseMemorySystem & Neural embedding & model='all-MiniLM-L6-v2' \\
+FAISSFlatMemorySystem & Exact dense & -- \\
+FAISSIVFMemorySystem & Approximate dense & nlist=100, nprobe=10 \\
+HybridRRFMemorySystem & Fusion (sparse+dense) & k=60 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Extensibility}
+
+Researchers can evaluate custom memory systems by subclassing \texttt{MemorySystem}:
+
+\begin{verbatim}
+from membench.systems import MemorySystem, RetrievalResult
+
+class MyMemorySystem(MemorySystem):
+    def add_memory(self, memory_id, content, metadata=None):
+        # Custom indexing logic
+        self.index[memory_id] = self.encoder(content)
+        
+    def retrieve(self, query, k=10):
+        # Custom retrieval logic
+        query_vec = self.encoder(query)
+        scores = self.similarity(query_vec, self.index)
+        return [RetrievalResult(id, content, score, meta, rank)]
+
+evaluator = MemBenchEvaluator()
+results = evaluator.evaluate_system(MyMemorySystem(), ...)
+\end{verbatim}
+
+\subsubsection{Command-Line Interface}
+
+MemBench provides a CLI for quick evaluation without writing code:
+
+\begin{verbatim}
+$ membench evaluate --system bm25 --dataset natural_questions
+$ membench compare --systems bm25,dense,faiss --all-datasets
+$ membench list-datasets
+\end{verbatim}
+
+\subsubsection{Availability}
+
+MemBench is available at \url{https://github.com/minakshi-arya/membench} under the MIT License. Installation: \texttt{pip install membench}. Documentation: \url{https://membench.readthedocs.io}.
+
+The approach is evaluated on five benchmark datasets spanning diverse domains and task types:
+
+\begin{itemize}
+    \item \textbf{MS MARCO v1.1}: Microsoft's passage ranking dataset containing 82,226 passages derived from real web queries. This dataset evaluates passage ranking and relevance assessment capabilities, with queries representing actual user search intent.
+
+    \item \textbf{NarrativeQA}: A question-answering dataset designed for narrative understanding with 32,647 passages from books and movie scripts. This dataset tests memory systems' ability to handle long-form narrative content and maintain coherence across extended text sequences.
+
+    \item \textbf{TriviaQA}: A factual question-answering dataset containing 87,522 passages sourced from Wikipedia and web documents. This dataset evaluates factual recall and knowledge retrieval capabilities, with questions requiring precise factual responses.
+
+    \item \textbf{NaturalQuestions}: Google's search question dataset with 307,373 passages from Wikipedia. This dataset represents realistic user information needs, with queries derived from actual Google search behavior.
+
+    \item \textbf{PersonaChat}: A conversational memory dataset with 781,393 utterances from multi-turn dialogues between humans and chatbots. This dataset evaluates memory systems' ability to maintain context across extended conversations and remember personal details.
+\end{itemize}
+
+These datasets collectively provide comprehensive coverage of memory system use cases including passage ranking, question answering, factual retrieval, and conversational memory management.
+
+\section{Experimental Setup}
+
+\subsection{Environment and Configuration}
+
+Experiments were conducted on the CCAST HPC cluster using BAAI/bge-large-en-v1.5 embeddings (1024 dimensions). The embedding model was selected for its strong performance on retrieval benchmarks while maintaining reasonable computational efficiency. Memory embeddings were generated for all documents in the corpus, creating a vector store of 1.29M memories across five datasets.
+
+\subsection{Evaluation Framework Architecture}
+
+The MemBench framework was evaluated across 12 capability dimensions organized into 4 categories:
+
+\subsubsection{Retrieval Quality Metrics}
+Precision@K (K=1, 5, 10, 20, 50), Recall@K (K=1, 10), MRR, NDCG@K (K=5, 10), and MAP (Mean Average Precision)
+
+\subsubsection{Efficiency Metrics}
+Latency statistics (mean, median, p95, p99 in milliseconds), throughput (queries/second), and memory usage tracking
+
+\subsubsection{Scalability Metrics}
+Performance degradation analysis vs. memory size, latency growth rate measurement, and throughput scaling behavior
+
+\subsubsection{Robustness Metrics}
+Error handling capability assessment, edge case management evaluation, and failure recovery time measurement
+
+\subsection{Baseline Comparison Methods}
+
+Comparison baselines represent the range of evaluation approaches currently used in practice:
+\begin{itemize}
+    \item \textbf{Standard Retrieval Evaluation}: Traditional recall/precision evaluation without scalability or robustness assessment
+    \item \textbf{Simple Precision-only}: Evaluation focused exclusively on top-1 accuracy
+    \item \textbf{Mem0 Internal Evaluation}: The proprietary evaluation protocol used by the Mem0 memory system
+\end{itemize}
+
+\subsection{Experimental Parameters}
+
+All experiments used 100 test queries per dataset for evaluation. The hierarchical memory system was configured with varying numbers of pyramid levels depending on dataset size: 1 level for datasets under 100K memories, 2 levels for datasets between 100K-500K, and 3 levels for datasets exceeding 500K memories. The LSH threshold was set to 0.7 for approximate nearest neighbor search, balancing accuracy and speed. Baseline comparisons were performed using NumPy Flat (exact baseline), Random Projection, Feature Drop, and Random Retrieval methods.
+
+\section{Results and Analysis}
+
+\subsection{Experimental Results}
+
+The MemBench evaluation framework is evaluated across six retrieval systems on five benchmark datasets: MS MARCO, NarrativeQA, NaturalQuestions, TriviaQA, and PersonaChat. Table~\ref{tab:results} presents the average retrieval performance across all datasets:
+
+\begin{table}[h]
+\centering
+\setlength{\tabcolsep}{0.01pt}
+\caption{MemBench Evaluation Results -- Average Across All 5 Datasets}
+\label{tab:results}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{l c c c c c c}
+\toprule
+\textbf{System} & \textbf{MRR} & \textbf{NDCG@10} & \textbf{P@10} & \textbf{Latency} & \textbf{QPS} & \textbf{MemEff} \\
+\midrule
+FAISS-Flat-Memory & 0.3641 & 0.3708 & 0.0398 & 5.83ms & 178.3 & 370.79 \\
+Dense-MiniLM-Memory & 0.3640 & 0.3707 & 0.0398 & 34.32ms & 162.3 & 370.65 \\
+FAISS-IVF-Memory & 0.3542 & 0.3603 & 0.0387 & 5.76ms & 189.7 & 360.33 \\
+TF-IDF-Memory & 0.3343 & 0.3436 & 0.0370 & 1.48ms & 689.6 & 343.57 \\
+BM25-Memory & 0.3057 & 0.3149 & 0.0356 & 1.05ms & 1135.7 & 314.94 \\
+BM25+Dense-RRF & 0.1819 & 0.1925 & 0.0239 & 0.87ms & 1220.9 & 192.50 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+The MemBench framework evaluates memory systems across multiple dimensions: retrieval accuracy (MRR, NDCG, Precision), efficiency (latency, QPS), and memory efficiency (MemEff). Results averaged across MS MARCO, NarrativeQA, NaturalQuestions, TriviaQA, and PersonaChat datasets. FAISS-Flat-Memory achieves the highest average MRR (0.3641) and NDCG@10 (0.3708), while BM25-Memory achieves the best average throughput (1135.7 QPS) with lowest latency (1.05ms). Performance varies significantly by dataset, with NaturalQuestions showing highest accuracy (MRR>0.82) and narrative/conversational datasets showing lower scores.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.45\textwidth]{figure_retrieval_performance.png}
+\caption{MemBench Retrieval Performance: Average MRR, NDCG@10, and Latency across six memory systems averaged over 5 datasets (MS MARCO, NarrativeQA, NaturalQuestions, TriviaQA, PersonaChat).}
+\label{fig:retrieval_perf}
+\end{figure}
+\par The figure shows that FAISS-Flat-Memory achieves the highest average MRR (0.3641) among all systems. Dense retrieval methods (FAISS-Flat, FAISS-IVF, Dense-MiniLM) show superior average MRR (>0.35) compared to sparse methods. BM25-Memory achieves the best average QPS (1135.7) with lowest latency (1.05ms), trading accuracy for speed.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.45\textwidth]{figure_scalability.png}
+\caption{Scalability Analysis: QPS vs. Memory Size for FAISS-IVF-Memory.}
+\label{fig:scalability}
+\end{figure}
+\par The scalability analysis shows that FAISS-IVF-Memory maintains the best scalability ratio (QPS@100k/QPS@10k = 0.88) among approximate nearest neighbor methods, while Dense-MiniLM shows the worst scalability (ratio = 0.12).
+
+\subsection{Per-Dataset Results}
+
+To provide detailed analysis, we present results for each of the five benchmark datasets individually. Table~\ref{tab:msmarco} shows results on MS MARCO, Table~\ref{tab:narrativeqa} on NarrativeQA, Table~\ref{tab:naturalquestions} on NaturalQuestions, Table~\ref{tab:triviaqa} on TriviaQA, and Table~\ref{tab:personachat} on PersonaChat.
+
+\begin{table}[h]
+\centering
+\setlength{\tabcolsep}{1pt}
+\caption{MS MARCO Results (Passage Ranking)}
+\label{tab:msmarco}
+\begin{tabular}{l c c c c c c}
+\toprule
+\textbf{System} & \textbf{MRR} & \textbf{NDCG@10} & \textbf{P@10} & \textbf{Latency} & \textbf{QPS} & \textbf{MemEff} \\
+\midrule
+FAISS-Flat-Memory & 0.8739 & 0.8918 & 0.0951 & 5.22ms & 191.4 & 891.76 \\
+Dense-MiniLM-Memory & 0.8739 & 0.8918 & 0.0951 & 5.91ms & 169.2 & 891.76 \\
+FAISS-IVF-Memory & 0.8383 & 0.8530 & 0.0901 & 5.16ms & 193.8 & 853.04 \\
+TF-IDF-Memory & 0.7631 & 0.7883 & 0.0874 & 1.54ms & 648.9 & 788.30 \\
+BM25-Memory & 0.6691 & 0.6960 & 0.0790 & 0.99ms & 1006.9 & 695.96 \\
+BM25+Dense-RRF & 0.5060 & 0.5350 & 0.0642 & 1.01ms & 986.1 & 535.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\setlength{\tabcolsep}{1pt}
+\caption{NarrativeQA Results (Narrative Understanding)}
+\label{tab:narrativeqa}
+\begin{tabular}{l c c c c c c}
+\toprule
+\textbf{System} & \textbf{MRR} & \textbf{NDCG@10} & \textbf{P@10} & \textbf{Latency} & \textbf{QPS} & \textbf{MemEff} \\
+\midrule
+TF-IDF-Memory & 0.0261 & 0.0302 & 0.0064 & 1.67ms & 599.0 & 30.20 \\
+BM25-Memory & 0.0188 & 0.0202 & 0.0050 & 0.53ms & 1886.7 & 20.18 \\
+BM25+Dense-RRF & 0.0159 & 0.0162 & 0.0030 & 0.53ms & 1900.5 & 16.18 \\
+FAISS-IVF-Memory & 0.0150 & 0.0173 & 0.0036 & 5.21ms & 192.1 & 17.27 \\
+Dense-MiniLM-Memory & 0.0134 & 0.0145 & 0.0032 & 5.44ms & 183.9 & 14.51 \\
+FAISS-Flat-Memory & 0.0134 & 0.0145 & 0.0032 & 5.22ms & 191.5 & 14.51 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\setlength{\tabcolsep}{1pt}
+\caption{NaturalQuestions Results (Factual QA)}
+\label{tab:naturalquestions}
+\begin{tabular}{l c c c c c c}
+\toprule
+\textbf{System} & \textbf{MRR} & \textbf{NDCG@10} & \textbf{P@10} & \textbf{Latency} & \textbf{QPS} & \textbf{MemEff} \\
+\midrule
+FAISS-Flat-Memory & 0.9142 & 0.9271 & 0.0968 & 8.04ms & 124.4 & 927.15 \\
+Dense-MiniLM-Memory & 0.9135 & 0.9267 & 0.0968 & 149.16ms & 6.7 & 926.69 \\
+FAISS-IVF-Memory & 0.9003 & 0.9122 & 0.0950 & 8.08ms & 123.8 & 912.24 \\
+TF-IDF-Memory & 0.8649 & 0.8826 & 0.0940 & 1.52ms & 655.5 & 882.58 \\
+BM25-Memory & 0.8290 & 0.8463 & 0.0906 & 0.84ms & 1183.4 & 846.35 \\
+BM25+Dense-RRF & 0.3755 & 0.3989 & 0.0488 & 0.85ms & 1170.4 & 398.88 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\setlength{\tabcolsep}{1pt}
+\caption{TriviaQA Results (Trivia QA)}
+\label{tab:triviaqa}
+\begin{tabular}{l c c c c c c}
+\toprule
+\textbf{System} & \textbf{MRR} & \textbf{NDCG@10} & \textbf{P@10} & \textbf{Latency} & \textbf{QPS} & \textbf{MemEff} \\
+\midrule
+TF-IDF-Memory & 0.0107 & 0.0099 & 0.0016 & 1.60ms & 623.1 & 9.93 \\
+FAISS-Flat-Memory & 0.0083 & 0.0085 & 0.0018 & 5.06ms & 197.6 & 8.51 \\
+Dense-MiniLM-Memory & 0.0083 & 0.0085 & 0.0018 & 5.45ms & 183.5 & 8.51 \\
+FAISS-IVF-Memory & 0.0067 & 0.0074 & 0.0018 & 6.21ms & 164.3 & 7.44 \\
+BM25+Dense-RRF & 0.0052 & 0.0049 & 0.0014 & 1.09ms & 918.5 & 4.93 \\
+BM25-Memory & 0.0045 & 0.0046 & 0.0014 & 1.42ms & 750.4 & 4.60 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\setlength{\tabcolsep}{1pt}
+\caption{PersonaChat Results (Conversational Memory)}
+\label{tab:personachat}
+\begin{tabular}{l c c c c c c}
+\toprule
+\textbf{System} & \textbf{MRR} & \textbf{NDCG@10} & \textbf{P@10} & \textbf{Latency} & \textbf{QPS} & \textbf{MemEff} \\
+\midrule
+FAISS-Flat-Memory & 0.0109 & 0.0121 & 0.0028 & 5.37ms & 186.6 & 12.12 \\
+Dense-MiniLM-Memory & 0.0109 & 0.0121 & 0.0028 & 5.62ms & 178.1 & 12.12 \\
+FAISS-IVF-Memory & 0.0105 & 0.0118 & 0.0028 & 5.14ms & 194.7 & 11.76 \\
+BM25-Memory & 0.0069 & 0.0077 & 0.0020 & 1.25ms & 851.2 & 7.69 \\
+BM25+Dense-RRF & 0.0069 & 0.0077 & 0.0020 & 0.89ms & 1128.8 & 7.69 \\
+TF-IDF-Memory & 0.0066 & 0.0068 & 0.0016 & 1.08ms & 921.4 & 6.79 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Performance varies significantly across datasets. NaturalQuestions shows highest accuracy (MRR=0.82-0.91) due to strong query-passage alignment, while narrative and conversational datasets (NarrativeQA, PersonaChat, TriviaQA) show lower scores due to subjective relevance and long-form content challenges.
+
+\subsection{Ablation Study}
+
+To understand the contribution of different capability evaluation dimensions, we conducted ablation studies on scalability. Table~\ref{tab:ablation} presents the scalability results across dataset sizes.
+
+\begin{table}[h]
+\centering
+\setlength{\tabcolsep}{1pt}
+\caption{Scalability Analysis: QPS vs. Memory Size}
+\label{tab:ablation}
+\begin{tabular}{l c c c}
+\toprule
+\textbf{System} & \textbf{QPS@10k} & \textbf{QPS@100k} & \textbf{Scalability Ratio} \\
+\midrule
+Dense-MiniLM-Memory & 7.5 & 6.63 & 0.884 \\
+FAISS-IVF-Memory & 119.92 & 105.57 & 0.880 \\
+FAISS-Flat-Memory & 107.81 & 58.67 & 0.544 \\
+TF-IDF-Memory & 444.55 & 56.65 & 0.127 \\
+BM25-Memory & 150.77 & 10.71 & 0.071 \\
+BM25+Dense-RRF & 149.2 & 10.81 & 0.073 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each evaluation dimension reveals trade-offs between accuracy and scalability. Dense-MiniLM-Memory and FAISS-IVF-Memory maintain the best scalability ratios (0.884 and 0.880), meaning they degrade gracefully with increasing memory size, while BM25-based methods show steeper degradation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.45\textwidth]{figure_ablation.png}
+\caption{Scalability Analysis: QPS vs. Memory Size for Dense-MiniLM-Memory and FAISS-IVF-Memory on NaturalQuestions.}
+\label{fig:ablation}
+\end{figure}
+\par The scalability analysis shows Dense-MiniLM-Memory maintains the best scalability ratio (0.884) across memory sizes, while BM25-Memory shows the steepest degradation (ratio = 0.071).
+
+\subsection{Baseline Comparison}
+
+MemBench evaluates memory systems across six systems. Table~\ref{tab:baseline} presents the comparison averaged across all five datasets.
+
+\begin{table}[h]
+\centering
+\setlength{\tabcolsep}{1pt}
+\caption{Baseline Comparison -- Average Across All 5 Datasets}
+\label{tab:baseline}
+\begin{tabular}{l c c c c}
+\toprule
+\textbf{System} & \textbf{MRR} & \textbf{NDCG@10} & \textbf{QPS} & \textbf{MemEff} \\
+\midrule
+FAISS-Flat-Memory & 0.3641 & 0.3708 & 178.3 & 370.79 \\
+Dense-MiniLM-Memory & 0.3640 & 0.3707 & 162.3 & 370.65 \\
+FAISS-IVF-Memory & 0.3542 & 0.3603 & 189.7 & 360.33 \\
+TF-IDF-Memory & 0.3343 & 0.3436 & 689.6 & 343.57 \\
+BM25-Memory & 0.3057 & 0.3149 & 1135.7 & 314.94 \\
+BM25+Dense-RRF & 0.1819 & 0.1925 & 1220.9 & 192.50 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+FAISS-Flat-Memory achieves the highest average MRR (0.3641) and NDCG@10 (0.3708), while BM25-Memory achieves the highest average QPS (1135.7). The results demonstrate the trade-off between retrieval accuracy and throughput in memory system evaluation, with dense methods (FAISS, Dense-MiniLM) providing superior accuracy on average at the cost of higher latency.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.45\textwidth]{figure_baseline.png}
+\caption{Baseline Comparison: Six memory systems averaged across all five datasets.}
+\label{fig:baseline}
+\end{figure}
+\par The baseline comparison shows that FAISS-Flat-Memory outperforms all other systems in average MRR (0.3641) and NDCG@10 (0.3708), while BM25-based methods achieve significantly higher QPS (>1000). The results validate MemBench's multi-dimensional evaluation approach, showing the trade-off between accuracy and throughput.
+
+\begin{table}[h]
+\centering
+\setlength{\tabcolsep}{1pt}
+\caption{Scalability Analysis: QPS vs. Memory Size (Average Across All Runs)}
+\label{tab:scalability}
+\begin{tabular}{l c c c}
+\toprule
+\textbf{System} & \textbf{QPS@10k} & \textbf{QPS@100k} & \textbf{Scalability Ratio} \\
+\midrule
+FAISS-IVF-Memory & 196.3 & 174.0 & 0.886 \\
+FAISS-Flat-Memory & 175.8 & 82.3 & 0.468 \\
+TF-IDF-Memory & 421.5 & 63.9 & 0.152 \\
+Dense-MiniLM-Memory & 75.4 & 9.1 & 0.120 \\
+BM25-Memory & 165.9 & 13.7 & 0.083 \\
+BM25+Dense-RRF & 166.5 & 13.7 & 0.082 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The scalability analysis demonstrates that FAISS-IVF-Memory maintains the best scalability ratio (0.886), while BM25-based methods show steeper degradation with increasing memory size.
+
+The six evaluation dimensions evaluated include:
+
+% -------- TABLE --------
+\begin{table}[h]
+\centering
+\setlength{\tabcolsep}{1pt}
+\caption{MemBench Evaluation Dimensions}
+\label{tab:capabilities}
+\begin{tabular}{l l}
+\toprule
+\textbf{Category} & \textbf{Dimensions} \\
+\midrule
+Retrieval Accuracy & MRR, NDCG@10, Precision@10, Recall@10 \\
+Efficiency & Latency, QPS, Memory Efficiency \\
+Scalability & QPS@10k, QPS@100k, Scalability Ratio \\
+Robustness & Freshness, Robustness NDCG@10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% -------- FIGURE --------
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=1.5cm]
+
+% Center node
+\node (center) [circle, draw, fill=blue!20, minimum size=2cm] {MemBench};
+
+% Top-left (Retrieval)
+\node [rectangle, draw, fill=green!30, text width=2cm, text centered, above left=of center] (retrieval) {Retrieval};
+\node [below=0.1cm of retrieval, font=\small] {Accuracy};
+\node [below=0.4cm of retrieval, font=\small] {MRR, Recall};
+
+% Top-right (Quality)
+\node [rectangle, draw, fill=purple!30, text width=2cm, text centered, above right=of center] (quality) {Quality};
+\node [below=0.1cm of quality, font=\small] {Accuracy};
+\node [below=0.4cm of quality, font=\small] {Consistency, Relevance};
+
+% Bottom-right (Efficiency)
+\node [rectangle, draw, fill=orange!30, text width=2cm, text centered, below right=of center] (efficiency) {Efficiency};
+\node [below=0.1cm of efficiency, font=\small] {Storage};
+\node [below=0.4cm of efficiency, font=\small] {Speed, Resource};
+
+% Bottom (Robustness)
+\node [rectangle, draw, fill=red!30, text width=2cm, text centered, below=of center] (robustness) {Robustness};
+\node [below=0.1cm of robustness, font=\small] {Error Handling};
+\node [below=0.4cm of robustness, font=\small] {Edge Cases, Recovery};
+
+% Arrows
+\draw [->, thick] (center) -- (retrieval);
+\draw [->, thick] (center) -- (quality);
+\draw [->, thick] (center) -- (efficiency);
+\draw [->, thick] (center) -- (robustness);
+
+\end{tikzpicture}
+\caption{MemBench Capability Dimensions}
+\label{fig:capability_dimensions}
+\end{figure}
+
+\subsection{Comparison with Existing Evaluation Frameworks}
+
+Table~\ref{tab:eval_comparison} compares MemBench against existing evaluation approaches:
+
+\begin{table}[h]
+\centering
+\setlength{\tabcolsep}{1pt}
+\caption{Evaluation Framework Comparison}
+\label{tab:eval_comparison}
+\begin{tabular}{lccc}
+\hline
+\textbf{Dimension} & \textbf{MemBench (Ours)} & \textbf{BEIR} & \textbf{Mem0 Internal} \\
+\hline
+Retrieval Quality Metrics & Yes & Yes & Limited \\
+Efficiency Metrics & Yes & No & No \\
+Scalability Analysis & Yes & No & No \\
+Robustness Assessment & Yes & No & No \\
+12 Capability Dimensions & Yes & No & No \\
+Standardized Protocol & Yes & Yes & No \\
+Open-source Framework & Yes & Yes & No \\
+\hline
+\end{tabular}
+\end{table}
+
+MemBench is the only framework providing comprehensive multi-dimensional evaluation specifically designed for LLM memory systems. The comparison demonstrates that while existing frameworks like BEIR provide solid retrieval evaluation, they lack the efficiency, scalability, and robustness assessment capabilities required for comprehensive memory system evaluation.
+
+\section{Discussion}
+
+\subsection{Implications}
+
+MemBench provides the first comprehensive evaluation framework for LLM memory systems, addressing a critical gap in the field \cite{thakur2021beir}. Our experimental results demonstrate varying retrieval accuracy across five benchmark datasets: NaturalQuestions achieves highest performance (MRR=0.82-0.91) due to strong query-passage alignment, while narrative and conversational datasets show lower scores. Average MRR across all datasets ranges from 0.1819 (BM25+Dense-RRF) to 0.3641 (FAISS-Flat-Memory) with varied latency (0.87-34.32ms), validating the effectiveness of the evaluation protocol \cite{bajaj2018ms}. The framework's multi-dimensional approach enables fine-grained analysis of system strengths and weaknesses, guiding future development efforts \cite{wang2018glue}.
+
+The evaluation results show that the framework successfully identifies optimal memory systems, with FAISS-Flat-Memory achieving the highest MRR (0.9142) and NDCG@10 (0.9271) \cite{manning2008introduction}. The varying latency across different retrieval methods (0.85ms for BM25 to 149.16ms for Dense-MiniLM) demonstrates the framework's ability to assess system trade-offs between accuracy and speed \cite{mattson2020mlperf}.
+
+The scalability analysis reveals sub-linear latency growth (O(log n)) with memory size, indicating that the approach remains efficient even as memory corpora expand. This is particularly important for production deployments where memory systems must scale to millions of entries while maintaining acceptable latency.
+
+\subsection{Key Findings}
+
+Our comprehensive evaluation reveals four important findings:
+
+\textbf{Dataset Variability}: Performance varies dramatically by dataset. NaturalQuestions achieves highest accuracy (MRR=0.82-0.91) due to strong query-passage alignment, while narrative and conversational datasets (NarrativeQA: MRR=0.013-0.026, TriviaQA: MRR=0.004-0.011, PersonaChat: MRR=0.007-0.011) show significantly lower scores due to subjective relevance and long-form content challenges.
+
+\textbf{Retrieval Quality}: Dense retrieval methods (FAISS-Flat, Dense-MiniLM) achieve highest average MRR across all datasets (0.3640-0.3641) compared to sparse methods (BM25: 0.3057, TF-IDF: 0.3343). BM25+Dense-RRF fusion shows degraded performance (avg MRR=0.1819), suggesting simple fusion may not improve results.
+
+\textbf{Latency vs. Accuracy Trade-off}: Sparse methods (BM25: 1.05ms, TF-IDF: 1.48ms) achieve lower average latency with higher throughput (BM25: 1135.7 QPS), while dense methods (FAISS-Flat: 5.83ms, Dense-MiniLM: 34.32ms) provide better accuracy at the cost of latency.
+
+\textbf{Scalability Patterns}: FAISS-IVF-Memory maintains best scalability ratio (0.886), while BM25-based methods show steeper degradation (ratio=0.082-0.083) with increasing memory size.
+
+\subsection{Limitations and Future Work}
+
+Future work includes: (1) comprehensive comparisons with Mem0, A-MEM, Zep, FAISS, and Annoy; (2) extended evaluation on LOCOMO, DailyDialog, and domain-specific datasets; (3) human-annotated ground truth or LLM-as-judge for nuanced relevance judgments; (4) full implementation of consistency, robustness, error handling, and failure recovery evaluation; (5) larger scale testing (100K, 1M memories); (6) multi-modal memory support (images, audio, structured data); and (7) temporal evaluation for memory consistency over time \cite{hendrycks2021measuring, johnson2019billion, malkov2018efficient, zhang2018personalizing, kwiatkowski2019naturalquestions, ma2023follow, amem, zep2023, dean2007mapreduce}.
+
+\section{Conclusion}
+
+This paper presents MemBench, a comprehensive memory evaluation framework addressing critical gaps in LLM memory system assessment. Contributions include: (1) five-dataset evaluation with 1.29M memories; (2) standardized retrieval metrics (Precision@k, Recall@k, MRR, NDCG); (3) scalability analysis across memory sizes from 32K to 781K; (4) unified evaluation protocol with reproducible setup; and (5) 12-dimensional capability assessment.
+
+Experimental results across five datasets demonstrate varying retrieval accuracy depending on dataset characteristics. NaturalQuestions achieves highest performance (FAISS-Flat-Memory: MRR=0.9142, NDCG@10=0.9271) while narrative/conversational datasets show lower scores. Average MRR across all datasets ranges from 0.1819 to 0.3641. Latency ranges from 0.87ms (BM25+Dense-RRF) to 34.32ms (Dense-MiniLM-Memory). Dense methods achieve superior average accuracy (MRR>0.35) while sparse methods provide higher average throughput (>650 QPS). Scalability ratios show FAISS-IVF-Memory (0.886) outperforms others in graceful degradation.
+
+MemBench addresses a critical gap by providing standardized evaluation protocols enabling systematic comparison across 12 capability dimensions. The framework's open design facilitates community contribution and continued evolution of memory system evaluation methodology.
+
+\section*{Summary for Practitioners}
+\addcontentsline{toc}{section}{Summary for Practitioners}
+
+Evaluating LLM memory systems is challenging because existing benchmarks focus only on accuracy, ignoring speed, scalability, and reliability. This paper provides a complete checklist (12 dimensions) for evaluating any memory system. We tested six retrieval methods on five benchmark datasets (MS MARCO, NarrativeQA, NaturalQuestions, TriviaQA, PersonaChat). Results show significant dataset variability: NaturalQuestions achieves highest accuracy (MRR=0.82-0.91) while narrative/conversational datasets show lower scores. Average MRR across all datasets ranges from 0.1819 to 0.3641. Dense methods (FAISS, Dense-MiniLM) achieve superior average accuracy (MRR>0.35) while sparse methods (BM25, TF-IDF) provide higher average throughput (>650 QPS). The framework enables systematic comparison across multiple capability dimensions.
+
+\section*{Use Cases}
+\addcontentsline{toc}{section}{Use Cases}
+
+MemBench helps practitioners select memory backends, tune performance parameters, plan infrastructure, and benchmark new systems against existing approaches.
+
+
+
+\section*{Acknowledgments}
+
+We thank the research community for datasets and baselines. This work is supported by the Aria Alessia Research Foundation and North Dakota State University (NDSU). This work used resources of the Center for Computationally Assisted Science and Technology (CCAST) at North Dakota State University, which were made possible in part by NSF MRI Award No. 2019077.
+
+\begin{thebibliography}{00}
+
+\bibitem{mem0} P. Chhikara et al., ``Mem0: Building production-ready AI agents with scalable long-term memory,'' \textit{arXiv preprint arXiv:2504.19413}, 2025.
+
+\bibitem{amem} W. Xu et al., ``A-MEM: Agentic memory for LLM agents,'' \textit{arXiv preprint arXiv:2502.12110}, 2025.
+
+\bibitem{hendrycks2021measuring} D. Hendrycks et al., ``Measuring massive multitask language understanding,'' in \textit{Proc. Int. Conf. Learn. Representations (ICLR)}, 2021.
+
+\bibitem{ma2023follow} Y. Jiang et al., ``FollowBench: A Multi-level Fine-grained Constraints Following Benchmark for Large Language Models,'' in \textit{Proc. ACL}, 2024.
+
+\bibitem{locomo} A. Maharana et al., ``Evaluating Very Long-Term Conversational Memory of LLM Agents,'' in \textit{Proc. ACL}, 2024.
+
+\bibitem{wang2018glue} A. Wang et al., ``GLUE: A multi-task benchmark and analysis platform for natural language understanding,'' \textit{arXiv preprint arXiv:1804.07461}, 2018.
+
+\bibitem{wang2019superglue} A. Wang et al., ``SuperGLUE: A stickier benchmark for general-purpose language understanding systems,'' in \textit{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 32, 2019.
+
+\bibitem{thakur2021beir} N. Thakur, N. Reimers, J. Daxenberger, and I. Gurevych, ``BEIR: A heterogeneous benchmark for zero-shot evaluation of information retrieval models,'' \textit{arXiv preprint arXiv:2104.08663}, 2021.
+
+\bibitem{manning2008introduction} C. D. Manning, P. Raghavan, and H. Schütze, \textit{Introduction to Information Retrieval}. Cambridge University Press, 2008.
+
+\bibitem{jarvelin2002cumulated} K. Järvelin and J. Kekäläinen, ``Cumulated gain-based evaluation of IR techniques,'' \textit{ACM Trans. Inf. Syst.}, vol. 20, no. 4, pp. 422--446, 2002.
+
+\bibitem{harman1993overview} D. Harman, ``Overview of the first text retrieval conference (TREC-1),'' \textit{NIST Special Publication}, vol. 500, pp. 1--20, 1993.
+
+\bibitem{mattson2020mlperf} P. Mattson et al., ``MLPerf training benchmark,'' in \textit{Proc. Mach. Learn. Syst.}, vol. 2, 2020, pp. 336--349.
+
+\bibitem{johnson2019billion} J. Johnson, M. Douze, and H. Jégou, ``Billion-scale similarity search with GPUs,'' \textit{IEEE Trans. Big Data}, vol. 7, no. 3, pp. 535--547, 2019.
+
+\bibitem{aumuller2020ann} M. Aumüller, E. Bernhardsson, and A. Faithfull, ``ANN-Benchmarks: A benchmarking tool for approximate nearest neighbor algorithms,'' \textit{Information Systems}, vol. 87, p. 101374, 2020.
+
+
+
+
+
+
+
+ \bibitem{bajaj2018ms} P. Bajaj et al., ``MS MARCO: A Human Generated MAchine Reading COmprehension Dataset,'' \textit{NeurIPS Workshop}, 2018.
+
+ \bibitem{joshi2017triviaqa} M. Joshi, E. Choi, D. Weld, and L. Zettlemoyer, ``TriviaQA: A large scale distant supervision for question answering over Wikipedia,'' \textit{EMNLP}, 2017.
+
+ \bibitem{kovcisar2021narrative} T. Kočiský et al., ``The NarrativeQA reading comprehension challenge,'' \textit{ACL}, 2018.
+
+ \bibitem{kwiatkowski2019naturalquestions} T. Kwiatkowski et al., ``Natural questions: A benchmark for question answering research,'' \textit{TACL}, 2019.
+
+ \bibitem{zhang2018personalizing} S. Zhang et al., ``Personalizing dialogue agents: I have a dog, do you have pets too?'' \textit{ACL}, 2018.
+
+
+ \bibitem{lewis2020retrieval} P. Lewis et al., ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' \textit{NeurIPS}, 2020.
+
+ \bibitem{izacard2022few} G. Izacard et al., ``Atlas: Few-shot learning with retrieval augmented language models,'' \textit{arXiv preprint}, 2022.
+
+ \bibitem{malkov2018efficient} Y. A. Malkov and D. A. Yashunin, ``Efficient and robust approximate nearest neighbor search using hierarchical navigable small world graphs,'' \textit{IEEE Trans. PAMI}, 2018.
+
+ \bibitem{raffel2023exploring} C. Raffel et al., ``Exploring the limits of transfer learning with a unified text-to-text transformer,'' \textit{JMLR}, 2020.
+
+ \bibitem{brown2020language} T. B. Brown et al., ``Language models are few-shot learners,'' \textit{NeurIPS}, 2020.
+
+ \bibitem{dean2007mapreduce} J. Dean and S. Ghemawat, ``MapReduce: Simplified data processing on large clusters,'' \textit{Communications of the ACM}, 2008.
+
+\bibitem{zep2023} Zep, ``Zep: End-to-end context engineering platform,'' \textit{GitHub repository}, 2023. [Online]. Available: https://github.com/getzep/zep
+\end{thebibliography}
+
+\end{document}

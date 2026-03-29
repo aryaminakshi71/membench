@@ -1,0 +1,15 @@
+{
+  "title": "Multi-Task Learning Framework for Medical Image Analysis",
+  "venue": "MICCAI 2026",
+  "key_novelty": "Multi-task learning framework for simultaneous analysis of multiple medical imaging tasks",
+  "datasets": [
+    "all_idb",
+    "idb",
+    "aml",
+    "blood_cancer",
+    "blood_cell_all",
+    "cnmc"
+  ],
+  "hypothesis": "Multi-task learning improves performance and efficiency for multiple medical imaging tasks",
+  "model_comparisons": 9
+}

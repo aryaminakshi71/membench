@@ -1,0 +1,19 @@
+{
+  "failures": 0,
+  "error_patterns": {},
+  "systematic_biases": {
+    "class_biases": {
+      "0": {
+        "accuracy": 1.0,
+        "n_samples": 678,
+        "n_errors": 0
+      },
+      "1": {
+        "accuracy": 1.0,
+        "n_samples": 1455,
+        "n_errors": 0
+      }
+    },
+    "overall_error_rate": 0.0
+  }
+}

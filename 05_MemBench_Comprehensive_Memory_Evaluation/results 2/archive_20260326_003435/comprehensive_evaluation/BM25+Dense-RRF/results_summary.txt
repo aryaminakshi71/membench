@@ -1,0 +1,18 @@
+=== BM25+Dense-RRF — Evaluation Summary ===
+Timestamp: 2026-03-26T13:03:03.691127Z
+Seeds: [42, 123, 456]
+Bootstrap iterations: 1000
+
+--- NarrativeQA (n_queries=500, n_memories=355) ---
+  MRR:        0.0159 ± 0.0000  95%CI=(0.01164284947982097, 0.020304732514754766)
+  MAP:        0.0159 ± 0.0000
+  P@1  :      0.0060 ± 0.0000  R@1=0.0060  NDCG@1=0.0060
+  P@5  :      0.0040 ± 0.0000  R@5=0.0200  NDCG@5=0.0129
+  P@10 :      0.0030 ± 0.0000  R@10=0.0300  NDCG@10=0.0162
+  P@20 :      0.0026 ± 0.0000  R@20=0.0520  NDCG@20=0.0218
+  Latency:    0.53ms (p95=0.85ms, p99=1.11ms)
+  QPS:        1900.5
+  Index size: 0.00 MB
+
+=== Sanity Check Log ===
+WARNING: NarrativeQA MRR is identical across all seeds ([0.015860069186655234, 0.015860069186655234, 0.015860069186655234]) — check if seeds are applied

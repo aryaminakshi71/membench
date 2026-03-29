@@ -1,0 +1,3 @@
+SANITY CHECK REPORT: 10_Generative_Augmentation
+Result: PASSED
+

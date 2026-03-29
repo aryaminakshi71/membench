@@ -1,0 +1,136 @@
+# hyperparameters.yaml
+# Paper: MiCAAAI-03 — Generative Augmentation
+# Paper-specific extras: diffusers (latent diffusion generation), pytorch-fid (FID evaluation).
+# All hyperparameters documented with value, search range, selection method, and description.
+
+model:
+  backbone:
+    value: "convnext_base"
+    range_searched: ["resnet50", "efficientnet_b3", "convnext_base", "swin_base_patch4_window7_224"]
+    selection_method: "grid_search"
+    description: "Downstream classifier backbone trained on real + generated augmented data."
+  input_size:
+    value: 256
+    range_searched: [224, 256, 512]
+    selection_method: "grid_search"
+    description: "Image resolution for both the diffusion model and downstream classifier."
+
+training:
+  batch_size:
+    value: 16
+    range_searched: [4, 8, 16, 32]
+    selection_method: "grid_search"
+    description: "Classifier training batch size; generation batch is set separately below."
+  lr_backbone:
+    value: 5.0e-5
+    range_searched: [1.0e-5, 5.0e-5, 1.0e-4]
+    selection_method: "grid_search"
+    description: "Backbone learning rate when fine-tuning on augmented dataset."
+  lr_head:
+    value: 5.0e-4
+    range_searched: [1.0e-4, 5.0e-4, 1.0e-3]
+    selection_method: "grid_search"
+    description: "Classification head learning rate; pretrained features kept at lower LR."
+  epochs:
+    value: 100
+    range_searched: [50, 100, 200]
+    selection_method: "manual"
+    description: "Classifier training epochs with early stopping on validation F1."
+  optimizer:
+    value: "AdamW"
+    range_searched: ["Adam", "AdamW", "SGD"]
+    selection_method: "grid_search"
+    description: "Classifier optimiser; AdamW provides stable training with mixed real/synthetic data."
+  weight_decay:
+    value: 1.0e-4
+    range_searched: [1.0e-5, 1.0e-4, 1.0e-3]
+    selection_method: "grid_search"
+    description: "L2 regularisation; important when training on partially synthetic datasets."
+  scheduler:
+    value: "cosine_annealing"
+    range_searched: ["step_lr", "cosine_annealing", "reduce_on_plateau"]
+    selection_method: "grid_search"
+    description: "Cosine annealing schedule for smooth LR decay over training."
+
+generative_model:
+  diffusion_model_id:
+    value: "stabilityai/stable-diffusion-2-1"
+    range_searched: ["stabilityai/stable-diffusion-2-1", "runwayml/stable-diffusion-v1-5"]
+    selection_method: "manual"
+    description: "Pretrained diffusion model ID from HuggingFace used as the generative backbone."
+  gen_batch_size:
+    value: 4
+    range_searched: [1, 2, 4, 8]
+    selection_method: "manual"
+    description: "Batch size for synthetic image generation; limited by GPU VRAM."
+  n_inference_steps:
+    value: 50
+    range_searched: [20, 50, 100]
+    selection_method: "grid_search"
+    description: "Diffusion denoising steps at inference; more steps improve quality at cost of speed."
+  guidance_scale:
+    value: 7.5
+    range_searched: [3.0, 5.0, 7.5, 10.0]
+    selection_method: "grid_search"
+    description: "Classifier-free guidance scale; controls adherence to conditioning prompt."
+  synthetic_ratio:
+    value: 0.5
+    range_searched: [0.1, 0.25, 0.5, 0.75, 1.0]
+    selection_method: "grid_search"
+    description: "Fraction of training batch drawn from synthetic images vs real images."
+
+evaluation:
+  fid_n_samples:
+    value: 10000
+    range_searched: [1000, 5000, 10000, 50000]
+    selection_method: "manual"
+    description: "Number of real and generated samples used to compute FID score via pytorch-fid."
+
+augmentation:
+  random_horizontal_flip:
+    value: true
+    range_searched: [true, false]
+    selection_method: "manual"
+    description: "Standard horizontal flip applied to real images before mixing with synthetic."
+  random_vertical_flip:
+    value: false
+    range_searched: [true, false]
+    selection_method: "manual"
+    description: "Vertical flip not applied; anatomical orientation preserved."
+  random_rotation_degrees:
+    value: 15
+    range_searched: [0, 10, 15, 30]
+    selection_method: "grid_search"
+    description: "Rotation range for real-image augmentation pipeline."
+  color_jitter_brightness:
+    value: 0.2
+    range_searched: [0.0, 0.1, 0.2, 0.4]
+    selection_method: "grid_search"
+    description: "Brightness jitter on real images; synthetic images have inherent style variation."
+  color_jitter_contrast:
+    value: 0.2
+    range_searched: [0.0, 0.1, 0.2, 0.4]
+    selection_method: "grid_search"
+    description: "Contrast jitter on real images for training robustness."
+  random_crop_scale:
+    value: [0.8, 1.0]
+    range_searched: [[0.7, 1.0], [0.8, 1.0], [0.9, 1.0]]
+    selection_method: "grid_search"
+    description: "Crop scale range applied to real images during classifier training."
+  mixup_alpha:
+    value: 0.0
+    range_searched: [0.0, 0.1, 0.2]
+    selection_method: "manual"
+    description: "Mixup disabled to avoid blending real and synthetic images in an uncontrolled way."
+
+reproducibility:
+  n_folds:
+    value: 5
+    range_searched: [3, 5, 10]
+    selection_method: "manual"
+    description: "Cross-validation folds; synthetic images generated independently per fold."
+  seeds:
+    value: [42, 123, 456, 789, 1024]
+    range_searched: null
+    selection_method: "manual"
+    description: "Seeds for generation, augmentation, model initialisation, and data splitting."

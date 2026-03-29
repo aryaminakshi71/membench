@@ -1,0 +1,12 @@
+{
+  "title": "Multi-Agent Collaborative Memory Architecture",
+  "venue": "ICLR 2026 / AAMAS 2026",
+  "key_novelty": "Three-tier memory hierarchy, Selective sharing protocols, Conflict resolution mechanism",
+  "datasets": [
+    "Generative Agents Benchmark",
+    "SOTOPIA",
+    "Overcooked-AI",
+    "Custom Multi-Agent Memory Eval"
+  ],
+  "hypothesis": "Hierarchical shared memory architecture improves multi-agent coordination by 30-40%"
+}

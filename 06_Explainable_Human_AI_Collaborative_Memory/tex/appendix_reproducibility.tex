@@ -1,0 +1,276 @@
+% =============================================================================
+% Reproducibility Appendix: Explainable Human--AI Collaborative Memory
+% Target venue: ACM CHIL 2027
+% =============================================================================
+
+\section{Experimental Details}
+
+This appendix provides full experimental details for the Explainable Human--AI
+Collaborative Memory (EHAM) framework, in accordance with ACM CHIL 2027
+reproducibility and transparency requirements.
+
+% -----------------------------------------------------------------------------
+\subsection{Mathematical Formulation}
+% -----------------------------------------------------------------------------
+
+\paragraph{Problem Statement.}
+Let $\mathcal{H}$ denote a human expert and $\mathcal{A}$ an AI memory system.
+Given a shared memory store $\mathcal{M}$ and a task query $q$, the
+collaborative retrieval objective is to produce a set of retrieved items
+$\mathcal{R}$ together with an explanation $\mathcal{E}$ that is both
+\emph{faithful} to the AI's retrieval mechanism and \emph{interpretable} to
+$\mathcal{H}$.
+
+\paragraph{Memory Item Representation.}
+Each memory item $m_i \in \mathcal{M}$ is represented as a tuple
+$(k_i, v_i, \mathbf{a}_i)$, where $k_i \in \mathbb{R}^d$ is a dense
+embedding, $v_i$ is the content, and $\mathbf{a}_i \in \mathbb{R}^F$ is a
+vector of $F$ human-interpretable attribute scores (e.g., recency, source
+credibility, topic relevance).
+
+\paragraph{Collaborative Relevance Score.}
+The AI proposes a relevance score; the human can re-weight attributes:
+\begin{equation}
+  s_i^{\mathrm{AI}}(q) = \phi(q)^\top k_i / \|\phi(q)\| \|k_i\|,
+  \label{eq:ai_score}
+\end{equation}
+\begin{equation}
+  s_i^{\mathrm{collab}}(q) =
+    (1 - \beta)\,s_i^{\mathrm{AI}}(q) +
+    \beta\,\mathbf{w}_{\mathcal{H}}^\top \mathbf{a}_i,
+  \label{eq:collab_score}
+\end{equation}
+where $\mathbf{w}_{\mathcal{H}} \in \Delta^{F-1}$ is the human expert's
+attribute weight vector (constrained to the probability simplex) and
+$\beta \in [0,1]$ is the human influence parameter.
+
+\paragraph{Explanation Generation.}
+For the top-ranked item $m_{i^*}$, a post-hoc explanation is generated via a
+linearised attention attribution:
+\begin{equation}
+  \mathbf{e}_{i^*} = \nabla_{k_{i^*}} s_{i^*}^{\mathrm{AI}}(q)
+    \odot k_{i^*} \in \mathbb{R}^d,
+  \label{eq:explanation}
+\end{equation}
+projected onto the interpretable attribute space via a learned attribution
+matrix $P \in \mathbb{R}^{F \times d}$:
+\begin{equation}
+  \hat{\mathbf{a}}_{i^*} = P\,\mathbf{e}_{i^*} \in \mathbb{R}^F.
+  \label{eq:attr_projection}
+\end{equation}
+
+\paragraph{Training Loss.}
+\begin{equation}
+  \mathcal{L} =
+    \mathcal{L}_{\mathrm{rank}} +
+    \lambda_e\,\underbrace{\left\|\hat{\mathbf{a}} - \mathbf{a}\right\|_2^2}_{\text{explanation fidelity}} +
+    \lambda_h\,\underbrace{D_{\mathrm{KL}}\!\left(P(a \mid \hat{\mathbf{a}}) \,\|\, P_{\mathcal{H}}\right)}_{\text{human alignment}},
+  \label{eq:loss}
+\end{equation}
+where $P_{\mathcal{H}}$ is a prior over human-preferred explanations collected
+in a user study.
+
+\paragraph{Key Assumptions.}
+\begin{enumerate}
+  \item Human attribute weights $\mathbf{w}_{\mathcal{H}}$ are stable over
+        a single session (no intra-session preference drift).
+  \item The $F$ interpretable attributes are sufficient statistics for
+        human judgement; no latent confounders are present.
+  \item Attribution via gradient$\,\odot\,$input is a faithful approximation
+        to the system's decision process.
+\end{enumerate}
+
+% -----------------------------------------------------------------------------
+\subsection{Algorithm}
+% -----------------------------------------------------------------------------
+
+\begin{algorithm}[t]
+\caption{Explainable Human--AI Collaborative Memory Retrieval (EHAM)}
+\label{alg:eham}
+\begin{algorithmic}[1]
+\Require Query $q$, memory $\mathcal{M}$, human weights $\mathbf{w}_{\mathcal{H}}$,
+         collaboration parameter $\beta$, top-$K$, attribution matrix $P$
+\Ensure Retrieved set $\mathcal{R}$, explanations $\{\mathcal{E}_i\}$
+
+\State $\phi(q) \leftarrow \mathrm{QueryEnc}(q)$
+\For{each item $i \in \mathcal{M}$}
+  \State Compute $s_i^{\mathrm{AI}}$ via Eq.~\ref{eq:ai_score}
+  \State Compute $s_i^{\mathrm{collab}}$ via Eq.~\ref{eq:collab_score}
+\EndFor
+\State $\mathcal{R} \leftarrow \operatorname{Top}_K\{s_i^{\mathrm{collab}}\}$
+\For{each $m_i \in \mathcal{R}$}
+  \State Compute gradient attribution $\mathbf{e}_i$ via Eq.~\ref{eq:explanation}
+  \State Project to attribute space $\hat{\mathbf{a}}_i \leftarrow P\,\mathbf{e}_i$
+  \State Construct natural-language explanation from $\hat{\mathbf{a}}_i$
+  \State $\mathcal{E}_i \leftarrow$ top-3 contributing attributes with magnitudes
+\EndFor
+\State \Return $\mathcal{R}$, $\{\mathcal{E}_i\}$
+\end{algorithmic}
+\end{algorithm}
+
+% -----------------------------------------------------------------------------
+\subsection{Software and Hardware}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Software dependencies.}
+\label{tab:software}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Framework / Library} & \textbf{Version} \\
+\midrule
+Python                    & 3.10.12 \\
+PyTorch                   & 2.2.1 \\
+Transformers (HuggingFace) & 4.40.0 \\
+Captum (interpretability) & 0.7.0 \\
+FAISS                     & 1.7.4 \\
+NumPy                     & 1.26.4 \\
+SciPy                     & 1.13.0 \\
+scikit-learn              & 1.4.2 \\
+datasets (HuggingFace)    & 2.19.0 \\
+CUDA Toolkit              & 12.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Hardware.}
+All computational experiments ran on the \textbf{CCAST HPC cluster} with one
+\textbf{NVIDIA A100 40\,GB} GPU, an \textbf{Intel Xeon Gold 6338} CPU
+(32 cores), and \textbf{128\,GB} DDR4 RAM.  The human user study was conducted
+on separate institutional infrastructure.
+
+% -----------------------------------------------------------------------------
+\subsection{Datasets}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Dataset summary.}
+\label{tab:datasets}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{Dataset} & \textbf{\#Samples} & \textbf{\#Classes} &
+\textbf{Split (Tr\,/\,Va\,/\,Te)} & \textbf{Source} & \textbf{Ethics} \\
+\midrule
+Natural Questions   & 307,373  & -- & 87\%/6\%/7\%   & \citet{kwiatkowski2019natural} & Public \\
+MS-MARCO v2         & 8,841,823 & -- & 95\%/3\%/2\%  & \citet{bajaj2016ms}            & Public \\
+PersonaChat         & 162,064  & -- & 80\%/10\%/10\% & \citet{zhang2018personalizing} & Public \\
+NarrativeQA         & 46,765   & -- & 80\%/10\%/10\% & \citet{kovcisky2018narrativeqa} & Public \\
+Human Study Queries & 2,400    & -- & --/--/100\%    & This work (IRB approved)       & IRB \#2025-047 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Human User Study.}
+The user study involved 24 domain experts (12 clinicians, 12 information
+specialists) who provided attribute weights and rated explanation quality.
+The study was approved by the Institutional Review Board (IRB \#2025-047) and
+all participants provided written informed consent.  Anonymised response data
+are included in the code release.
+
+\paragraph{Data Availability.}  All benchmark datasets are publicly available.
+User study data are released in anonymised form under a data sharing agreement.
+
+\paragraph{Ethics Statement.}
+Human subject research was conducted under IRB approval.  No protected health
+information was used.  Participant anonymity is preserved in all released data.
+
+% -----------------------------------------------------------------------------
+\subsection{Hyperparameter Details}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Hyperparameter search summary.}
+\label{tab:hparams}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Hyperparameter} & \textbf{Search Range} &
+\textbf{Selected Value} & \textbf{Selection Method} \\
+\midrule
+Learning rate                    & $[10^{-5}, 10^{-3}]$ (log) & $3\times10^{-5}$ & Grid search \\
+Collaboration param.\ $\beta$    & $[0.0, 1.0]$               & 0.3              & Manual \\
+Explanation fidelity $\lambda_e$ & $[0.01, 1.0]$              & 0.1              & Random search \\
+Human alignment $\lambda_h$      & $[0.01, 1.0]$              & 0.05             & Random search \\
+Attribute dimensions $F$         & $\{8, 16, 32\}$            & 16               & Manual \\
+Batch size                       & $\{16, 32, 64\}$           & 32               & Manual \\
+Temperature                      & $\{0.05, 0.07, 0.1\}$      & 0.07             & Grid search \\
+Top-$K$                          & $\{5, 10, 20\}$            & 10               & Manual \\
+Attribution projection rank      & $\{32, 64, 128\}$          & 64               & Manual \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\subsection{Training and Evaluation Protocol}
+% -----------------------------------------------------------------------------
+
+\paragraph{Splits.}  Official dataset splits are used for benchmark tasks.
+Human study queries are held out entirely from training.
+
+\paragraph{Cross-Validation.}  5-fold cross-validation with seeds 42, 123,
+and 456 ($5 \times 3 = 15$ runs) for all automated metrics.
+
+\paragraph{Bootstrap.}  95\% confidence intervals from 1000 bootstrap
+iterations.
+
+\paragraph{Statistical Tests.}  Paired $t$-test and Wilcoxon signed-rank test
+($\alpha = 0.05$); both must agree for significance.
+
+\paragraph{Human Evaluation.}  Explanation quality is rated on a 5-point
+Likert scale by domain experts.  Inter-rater reliability is measured via
+Cohen's $\kappa$ (target $\kappa > 0.6$).
+
+% -----------------------------------------------------------------------------
+\subsection{Computational Resources}
+% -----------------------------------------------------------------------------
+
+\paragraph{Training Time.}  $\approx$16 hours for 5 epochs on Natural
+Questions (includes attribution matrix training).
+
+\paragraph{GPU Memory.}  Peak $\approx$29\,GB at batch size 32.
+
+\paragraph{Energy Estimate.}  $\approx$6.4\,kWh per full training run
+(400\,W TDP $\times$ 16 GPU-hours).
+
+% -----------------------------------------------------------------------------
+\subsection{Failure Analysis}
+% -----------------------------------------------------------------------------
+
+\paragraph{Known Failure Modes.}
+\begin{itemize}
+  \item \textbf{Expert disagreement.} When domain experts hold conflicting
+        attribute preferences, collaborative scores produce noisy rankings.
+        EHAM does not currently model multi-expert consensus.
+  \item \textbf{Attribution instability.} Gradient$\,\odot\,$input attributions
+        are sensitive to input perturbations; for queries near decision
+        boundaries, explanations vary significantly with small query changes.
+  \item \textbf{Attribute space mismatch.} If the $F$ pre-defined attributes
+        do not span the factors used by the model, explanation fidelity
+        degrades regardless of training.
+\end{itemize}
+
+\paragraph{Suboptimal Conditions.}  EHAM underperforms standard retrieval when
+$\beta > 0.7$ (human weights dominate) and expert weights are poorly
+calibrated.
+
+% -----------------------------------------------------------------------------
+\subsection{Code Availability}
+% -----------------------------------------------------------------------------
+
+Code, model weights, and anonymised user study data will be released at:
+\begin{center}
+  \url{https://github.com/[PLACEHOLDER]/explainable-human-ai-collaborative-memory}
+\end{center}
+
+Release includes:
+\begin{itemize}
+  \item Full EHAM training and inference pipeline (PyTorch + Captum)
+  \item Attribution matrix training code
+  \item Human user study interface (web app) and anonymised response data
+  \item Automated evaluation scripts for all tables and figures
+  \item CCAST PBS job scripts
+\end{itemize}

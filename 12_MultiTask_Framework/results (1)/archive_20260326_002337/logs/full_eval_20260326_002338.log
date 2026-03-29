@@ -1,0 +1,67 @@
+2026-03-26 01:28:59,589 [INFO] 12_MultiTask_Framework_Eval — Paper 5 — Multi-Task Framework for Blood Cell Analysis evaluation
+2026-03-26 01:28:59,589 [INFO] 12_MultiTask_Framework_Eval — Datasets: ['aml']
+2026-03-26 01:29:01,292 [INFO] 12_MultiTask_Framework_Eval — Loaded 'aml': 81214 images, 5 classes: ['CBFB_MYH11', 'NPM1', 'PML_RARA', 'RUNX1_RUNX1T1', 'control']
+2026-03-26 01:29:01,293 [INFO] 12_MultiTask_Framework_Eval — 
+============================================================
+Evaluating 'aml' — full multi-task model
+============================================================
+2026-03-26 01:29:01,299 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=1/5
+2026-03-26 03:03:48,868 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=2/5
+2026-03-26 04:37:51,683 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=3/5
+2026-03-26 06:10:25,469 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=4/5
+2026-03-26 07:45:01,480 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=5/5
+2026-03-26 09:17:47,137 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=1/5
+2026-03-26 10:52:34,210 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=2/5
+2026-03-26 12:25:57,439 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=3/5
+2026-03-26 13:59:01,684 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=4/5
+2026-03-26 15:32:40,256 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=5/5
+2026-03-26 17:05:02,689 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=1/5
+2026-03-26 18:39:48,646 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=2/5
+2026-03-26 20:13:36,061 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=3/5
+2026-03-26 21:48:11,836 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=4/5
+2026-03-26 23:22:12,372 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=5/5
+2026-03-27 00:55:34,734 [INFO] 12_MultiTask_Framework_Eval —   aml: acc=0.9151 ± 0.0017, morph_mae=0.0143, count_mae=0.2556
+2026-03-27 00:55:34,734 [INFO] 12_MultiTask_Framework_Eval — 
+=== Baselines ===
+3-26 18:06:02,391 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 18:06:02,590 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-27 00:02:42,717 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/convnext_tiny.in12k_ft_in1k)
+2026-03-27 00:02:42,868 [INFO] timm.models._hub — [timm/convnext_tiny.in12k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-27 04:05:01,096 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/swin_tiny_patch4_window7_224.ms_in1k)
+2026-03-27 04:05:01,326 [INFO] timm.models._hub — [timm/swin_tiny_patch4_window7_224.ms_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+[INFO] 12_MultiTask_Framework_Eval — 
+=== Ablations ===
+2026-03-26 02:10:56,853 [INFO] 12_MultiTask_Framework_Eval —   Ablation 'single_task_classification'
+2026-03-26 02:26:40,273 [INFO] 12_MultiTask_Framework_Eval —   Ablation 'dual_task_cls_morph'
+2026-03-26 02:42:20,946 [INFO] 12_MultiTask_Framework_Eval —   Ablation 'dual_task_cls_count'
+2026-03-26 02:58:11,075 [INFO] 12_MultiTask_Framework_Eval —   Ablation 'full_multitask'
+2026-03-26 03:14:06,459 [INFO] 12_MultiTask_Framework_Eval —   Ablation 'full_plus_metalearning'
+2026-03-26 03:29:59,962 [INFO] 12_MultiTask_Framework_Eval —   Computing multi-task learning gain...
+2026-03-26 03:29:59,962 [INFO] 12_MultiTask_Framework_Eval — 
+=== Paper-specific metrics ===
+2026-03-26 03:31:02,325 [INFO] 12_MultiTask_Framework_Eval —   Task interference analysis...
+2026-03-26 03:31:10,701 [WARNING] 12_MultiTask_Framework_Eval — Gradient cosine similarity failed: The size of tensor a (24558659) must match the size of tensor b (24689733) at non-singleton dimension 0
+2026-03-26 03:31:10,702 [INFO] 12_MultiTask_Framework_Eval —   Few-shot adaptation (MetaLearner)...
+2026-03-26 03:31:10,702 [INFO] 12_MultiTask_Framework_Eval —   Few-shot adaptation: shots=[1, 5, 10]
+2026-03-26 03:31:15,411 [INFO] 12_MultiTask_Framework_Eval —     K=1: acc=0.9551 ± 0.0434
+2026-03-26 03:31:15,588 [INFO] 12_MultiTask_Framework_Eval —     K=5: acc=1.0000 ± 0.0000
+2026-03-26 03:31:15,848 [INFO] 12_MultiTask_Framework_Eval —     K=10: acc=1.0000 ± 0.0000
+2026-03-26 03:31:15,883 [WARNING] SanityChecker — [WARN][12_MultiTask_Framework] all_idb.accuracy=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+2026-03-26 03:31:15,883 [WARNING] SanityChecker — [WARN][12_MultiTask_Framework] all_idb.macro_f1=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+2026-03-26 03:31:15,912 [INFO] 12_MultiTask_Framework_Eval — Statistical comparisons computed for 1 datasets
+2026-03-26 03:31:15,916 [INFO] 12_MultiTask_Framework_Eval — 
+Results saved to /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/results/comprehensive_evaluation/paper5_multitask_framework_results.json
+2026-03-26 03:31:16,063 [INFO] 12_MultiTask_Framework_Eval — Saved accuracy/F1 bar chart to /mmfs1/scratch/minakshi.arya/LLMResearch/12_MultiTask_Framework/results/comprehensive_evaluation/figures/accuracy_f1_comparison.png
+2026-03-26 03:31:16,274 [INFO] 12_MultiTask_Framework_Eval — Saved confusion matrix for all_idb
+2026-03-26 03:31:16,277 [INFO] 12_MultiTask_Framework_Eval — Evaluation complete.
+
+============================================================
+SANITY CHECK REPORT: 12_MultiTask_Framework
+============================================================
+
+[WARNINGS] 2 warning(s):
+  [WARN][12_MultiTask_Framework] all_idb.accuracy=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+  [WARN][12_MultiTask_Framework] all_idb.macro_f1=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+
+Result: PASSED
+

@@ -1,0 +1,16 @@
+{
+  "title": "Clinical Deployment Framework for Medical Image Analysis",
+  "venue": "MICCAI 2026",
+  "key_novelty": "Framework for deploying medical image analysis models in clinical settings with robustness and reliability",
+  "datasets": [
+    "all_idb",
+    "idb",
+    "aml",
+    "blood_cancer",
+    "blood_cell_all",
+    "cnmc",
+    "multi_cancer"
+  ],
+  "hypothesis": "Clinical deployment framework enables reliable and robust medical image analysis in real-world settings",
+  "model_comparisons": 6
+}

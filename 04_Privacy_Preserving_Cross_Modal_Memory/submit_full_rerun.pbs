@@ -1,0 +1,299 @@
+#!/bin/bash
+# =============================================================================
+# PBS JOB SCRIPT: 04 - Privacy-Preserving Cross-Modal Memory
+# Target venue: SIGIR 2026 / KDD 2026 / AISTATS 2026
+# Pipeline: Full training + comprehensive publication evaluation
+# =============================================================================
+#PBS -N Paper04_Privacy_CrossModal
+#PBS -q gpus
+#PBS -l select=1:ncpus=8:mem=128gb:ngpus=1
+#PBS -l walltime=168:00:00
+#PBS -W group_list=x-ccast-prj-juali
+#PBS -j oe
+#PBS -M minakshi.arya@ndsu.edu
+#PBS -m abe
+#PBS -o /mmfs1/scratch/minakshi.arya/LLMResearch/logs/04_Privacy_CrossModal.o
+#PBS -e /mmfs1/scratch/minakshi.arya/LLMResearch/logs/04_Privacy_CrossModal.e
+
+set -euo pipefail
+
+# ---------------------------------------------------------------------------
+# 1. ENVIRONMENT SETUP
+# ---------------------------------------------------------------------------
+SCRATCH="/mmfs1/scratch/minakshi.arya"
+BASE_DIR="${SCRATCH}/LLMResearch"
+PAPER_DIR="${BASE_DIR}/04_Privacy_Preserving_Cross_Modal_Memory"
+CODE_DIR="${PAPER_DIR}/code"
+RESULT_DIR="${PAPER_DIR}/result"
+LOG_DIR="${RESULT_DIR}/logs"
+TIMESTAMP=$(date +%Y%m%d_%H%M%S)
+ARCHIVE_DIR="${RESULT_DIR}/archive_${TIMESTAMP}"
+SUMMARY_FILE="${RESULT_DIR}/job_summary_${TIMESTAMP}.txt"
+PHASE_DIR="${RESULT_DIR}/.phases"
+mkdir -p "${PHASE_DIR}"
+
+# Per-dataset phase sentinels (prevents race conditions in parallel dataset jobs)
+DATASET_SUFFIX=""
+[ -n "${DATASET:-}" ] && DATASET_SUFFIX="_${DATASET}"
+
+export TMPDIR="${SCRATCH}/tmp"
+export HF_HOME="${SCRATCH}/.cache/huggingface"
+export TRANSFORMERS_CACHE="${HF_HOME}"
+export HF_DATASETS_CACHE="${HF_HOME}/datasets"
+export PYTHONNOUSERSITE=1
+export PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:512
+export CUDA_LAUNCH_BLOCKING=0
+export OMP_NUM_THREADS=8
+export EVAL_WORKERS=5
+export TOKENIZERS_PARALLELISM=false
+export LLMRESEARCH_SHARED_DATASETS_DIR="${BASE_DIR}/shared_datasets"
+
+mkdir -p "${TMPDIR}" "${HF_HOME}" "${LOG_DIR}" "${ARCHIVE_DIR}"
+
+echo "============================================================"
+echo "  PBS JOB: Paper04 - Privacy-Preserving Cross-Modal Memory"
+echo "============================================================"
+echo "  Job ID        : ${PBS_JOBID}"
+echo "  Node          : ${PBS_NODEFILE}"
+echo "  Working dir   : ${PBS_O_WORKDIR}"
+echo "  Paper dir     : ${PAPER_DIR}"
+echo "  Start time    : $(date)"
+echo "  Timestamp     : ${TIMESTAMP}"
+echo "============================================================"
+
+# ---------------------------------------------------------------------------
+# 2. NAVIGATE TO PAPER DIRECTORY
+# ---------------------------------------------------------------------------
+if [ ! -d "${PAPER_DIR}" ]; then
+    echo "ERROR: Paper directory not found: ${PAPER_DIR}" | tee -a "${SUMMARY_FILE}"
+    exit 1
+fi
+cd "${PAPER_DIR}"
+
+# ---------------------------------------------------------------------------
+# 3. LOAD MODULES
+# ---------------------------------------------------------------------------
+module load anaconda3/2022.05 || { echo "ERROR: Failed to load anaconda3"; exit 1; }
+CONDA_BASE="/mmfs1/apps/pyenvs/anaconda3-2022.05"
+source "${CONDA_BASE}/etc/profile.d/conda.sh"
+which conda || { echo "ERROR: conda not found"; exit 1; }
+
+# ---------------------------------------------------------------------------
+# 4. ACTIVATE VIRTUAL ENVIRONMENT
+# ---------------------------------------------------------------------------
+VENV_ACTIVATED=0
+if [ -f "${BASE_DIR}/venv/bin/activate" ]; then
+    source "${BASE_DIR}/venv/bin/activate"; VENV_ACTIVATED=1
+    echo "INFO: Activated shared venv"
+elif [ -f "${PAPER_DIR}/venv/bin/activate" ]; then
+    source "${PAPER_DIR}/venv/bin/activate"; VENV_ACTIVATED=1
+elif conda activate llmresearch 2>/dev/null; then
+    VENV_ACTIVATED=1
+elif conda activate base 2>/dev/null; then
+    VENV_ACTIVATED=1
+else
+    python -m venv "${BASE_DIR}/venv"
+    source "${BASE_DIR}/venv/bin/activate"
+    VENV_ACTIVATED=1
+fi
+
+[ "${VENV_ACTIVATED}" -eq 0 ] && { echo "ERROR: No Python environment"; exit 1; }
+echo "INFO: Python = $(which python) ($(python --version))"
+
+# ---------------------------------------------------------------------------
+# 5. INSTALL / VERIFY REQUIRED PACKAGES
+# ---------------------------------------------------------------------------
+pip install --upgrade pip --quiet
+
+python -c "import torch; assert torch.cuda.is_available()" 2>/dev/null || {
+    pip install "torch>=2.1.0,<2.6.0" --index-url https://download.pytorch.org/whl/cu118 --quiet
+}
+
+for pkg in "transformers>=4.30.0" "datasets>=2.14.0" "sentence-transformers>=2.2.0" \
+           "faiss-cpu>=1.7.4" "rank-bm25>=0.2.2" "scikit-learn>=1.3.0" \
+           "numpy<2.0.0" "scipy>=1.10.0" "tqdm>=4.65.0" "huggingface-hub>=0.16.0"; do
+    pkg_name=$(echo "${pkg}" | sed 's/[>=<].*//')
+    python -c "import ${pkg_name//-/_}" 2>/dev/null || \
+    python -c "import ${pkg_name}" 2>/dev/null || \
+        pip install "${pkg}" --quiet || echo "WARNING: Could not install ${pkg}"
+done
+
+[ -f "${CODE_DIR}/requirements.txt" ] && pip install -r "${CODE_DIR}/requirements.txt" --quiet || true
+[ -f "${BASE_DIR}/requirements.txt" ] && pip install -r "${BASE_DIR}/requirements.txt" --quiet || true
+
+# ---------------------------------------------------------------------------
+# 6. CUDA ENVIRONMENT VERIFICATION
+# ---------------------------------------------------------------------------
+[ -z "${CUDA_VISIBLE_DEVICES:-}" ] && export CUDA_VISIBLE_DEVICES=0
+echo "INFO: CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES}"
+
+python - <<'PYEOF'
+import torch
+print(f"INFO: PyTorch {torch.__version__} | CUDA: {torch.cuda.is_available()}")
+if torch.cuda.is_available():
+    print(f"INFO: GPU: {torch.cuda.get_device_name(0)} | "
+          f"Mem: {torch.cuda.get_device_properties(0).total_memory / 1e9:.1f} GB")
+PYEOF
+
+# ---------------------------------------------------------------------------
+# 7. PYTHONPATH SETUP
+# ---------------------------------------------------------------------------
+SHARED_FRAMEWORK_DIR="${BASE_DIR}/shared_evaluation_framework"
+export PYTHONPATH="${CODE_DIR}:${BASE_DIR}:${PYTHONPATH:-}"
+[ -d "${SHARED_FRAMEWORK_DIR}" ] && export PYTHONPATH="${SHARED_FRAMEWORK_DIR}:${PYTHONPATH}"
+
+# ---------------------------------------------------------------------------
+# 8. PHASE 1: TRAINING PIPELINE
+# ---------------------------------------------------------------------------
+echo ""
+echo "============================================================"
+echo "  PHASE 1: TRAINING PIPELINE"
+echo "============================================================"
+
+cd "${CODE_DIR}"
+TRAINING_EXIT_CODE=0
+
+if [ -f "${PHASE_DIR}/phase1_training${DATASET_SUFFIX}.done" ]; then
+    echo "INFO: Phase 1 (training) already completed — skipping."
+    echo "      Remove ${PHASE_DIR}/phase1_training${DATASET_SUFFIX}.done to force re-run."
+    echo "TRAINING_STATUS=SKIPPED (already done)" >> "${SUMMARY_FILE}"
+else
+    if [ -f "training/run_training_pipeline.py" ]; then
+        TRAIN_SCRIPT="training/run_training_pipeline.py"
+    elif [ -f "training/train_model.py" ]; then
+        TRAIN_SCRIPT="training/train_model.py"
+    else
+        TRAIN_SCRIPT=""
+    fi
+
+    if [ -n "${TRAIN_SCRIPT}" ]; then
+        python "${TRAIN_SCRIPT}" \
+            --output_dir "${RESULT_DIR}" \
+            --config config.yaml \
+            2>&1 | tee "${LOG_DIR}/training_${TIMESTAMP}.log" || {
+            TRAINING_EXIT_CODE=$?
+            echo "WARNING: Training failed (exit ${TRAINING_EXIT_CODE}). Proceeding to evaluation."
+            echo "TRAINING_STATUS=FAILED (exit ${TRAINING_EXIT_CODE})" >> "${SUMMARY_FILE}"
+        }
+        if [ "${TRAINING_EXIT_CODE}" -eq 0 ]; then
+            touch "${PHASE_DIR}/phase1_training${DATASET_SUFFIX}.done"
+            echo "TRAINING_STATUS=SUCCESS" >> "${SUMMARY_FILE}"
+        fi
+    else
+        echo "WARNING: No training script found"
+        echo "TRAINING_STATUS=SKIPPED" >> "${SUMMARY_FILE}"
+    fi
+fi
+
+# --- GC / GPU memory cleanup after Phase 1 ---
+python - <<'PYEOF' 2>/dev/null || true
+import gc; gc.collect()
+try:
+    import torch
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache(); torch.cuda.synchronize()
+        print("INFO: GPU memory cleared after Phase 1 training")
+except Exception: pass
+PYEOF
+
+# ---------------------------------------------------------------------------
+# 9. PHASE 2: COMPREHENSIVE EVALUATION
+# ---------------------------------------------------------------------------
+echo ""
+echo "============================================================"
+echo "  PHASE 2: COMPREHENSIVE PUBLICATION EVALUATION"
+echo "============================================================"
+
+# Per-dataset parallel job override (set via: qsub -v DATASET=xxx)
+[ -n "${DATASET:-}" ] && EVAL_DATASETS="${DATASET}" || EVAL_DATASETS="ms_marco,narrativeqa,natural_questions,triviaqa,persona_chat"
+
+EVAL_OUTPUT_DIR="${RESULT_DIR}/comprehensive_evaluation"
+mkdir -p "${EVAL_OUTPUT_DIR}"
+EVAL_EXIT_CODE=0
+
+cd "${CODE_DIR}"
+
+if [ -f "${PHASE_DIR}/phase2_full_eval${DATASET_SUFFIX}.done" ]; then
+    echo "INFO: Phase 2 (full_eval) already completed — skipping."
+    echo "      Remove ${PHASE_DIR}/phase2_full_eval${DATASET_SUFFIX}.done to force re-run."
+    EVAL_EXIT_CODE=0
+elif [ -f "evaluation/run_full_publication_evaluation.py" ]; then
+    echo "INFO: Running full publication evaluation..."
+    python evaluation/run_full_publication_evaluation.py \
+        --checkpoint_dir "${RESULT_DIR}" \
+        --output_dir "${EVAL_OUTPUT_DIR}" \
+        --datasets "${EVAL_DATASETS}" \
+        2>&1 | tee "${LOG_DIR}/full_eval_${TIMESTAMP}.log" || {
+        EVAL_EXIT_CODE=$?
+        echo "FULL_EVAL_STATUS=FAILED (exit ${EVAL_EXIT_CODE})" >> "${SUMMARY_FILE}"
+    }
+    if [ "${EVAL_EXIT_CODE}" -eq 0 ]; then
+        touch "${PHASE_DIR}/phase2_full_eval${DATASET_SUFFIX}.done"
+        echo "FULL_EVAL_STATUS=SUCCESS" >> "${SUMMARY_FILE}"
+    fi
+else
+    echo "WARNING: run_full_publication_evaluation.py not found"
+    echo "FULL_EVAL_STATUS=SKIPPED" >> "${SUMMARY_FILE}"
+fi
+
+for eval_script in \
+    "evaluation/run_baseline_comparisons.py" \
+    "evaluation/run_ablation_study.py" \
+    "evaluation/run_error_analysis.py" \
+    "comprehensive_evaluation.py"
+do
+    if [ -f "${eval_script}" ]; then
+        script_name=$(basename "${eval_script}" .py)
+        if [ -f "${PHASE_DIR}/phase2_${script_name}.done" ]; then
+            echo "INFO: ${script_name} already completed — skipping"
+        else
+            echo "INFO: Running ${eval_script}..."
+            python "${eval_script}" \
+                --output_dir "${EVAL_OUTPUT_DIR}" \
+                2>&1 | tee "${LOG_DIR}/${script_name}_${TIMESTAMP}.log" && \
+                touch "${PHASE_DIR}/phase2_${script_name}.done" || \
+                echo "WARNING: ${eval_script} non-zero exit (non-fatal)"
+        fi
+    fi
+done
+
+# --- GC / GPU memory cleanup after Phase 2 ---
+python - <<'PYEOF' 2>/dev/null || true
+import gc; gc.collect()
+try:
+    import torch
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache(); torch.cuda.synchronize()
+        print("INFO: GPU memory cleared after Phase 2 evaluation")
+except Exception: pass
+PYEOF
+
+# ---------------------------------------------------------------------------
+# 10. ARCHIVE RESULTS
+# ---------------------------------------------------------------------------
+echo "INFO: Archiving results..."
+cp -r "${RESULT_DIR}"/*.json "${ARCHIVE_DIR}/" 2>/dev/null || true
+cp -r "${LOG_DIR}" "${ARCHIVE_DIR}/logs" 2>/dev/null || true
+[ -d "${EVAL_OUTPUT_DIR}" ] && cp -r "${EVAL_OUTPUT_DIR}" "${ARCHIVE_DIR}/comprehensive_evaluation" 2>/dev/null || true
+
+# ---------------------------------------------------------------------------
+# 11. SUMMARY
+# ---------------------------------------------------------------------------
+{
+    echo "============================================================"
+    echo "  JOB SUMMARY: Paper04 - Privacy-Preserving Cross-Modal Memory"
+    echo "============================================================"
+    echo "  Job ID         : ${PBS_JOBID}"
+    echo "  Node           : ${PBS_NODEFILE}"
+    echo "  End time       : $(date)"
+    echo "  Paper dir      : ${PAPER_DIR}"
+    echo "  Results dir    : ${RESULT_DIR}"
+    echo "  Archive dir    : ${ARCHIVE_DIR}"
+    echo "  Training exit  : ${TRAINING_EXIT_CODE}"
+    echo "  Eval exit      : ${EVAL_EXIT_CODE}"
+    echo "============================================================"
+} | tee -a "${SUMMARY_FILE}"
+
+[ "${EVAL_EXIT_CODE}" -ne 0 ] && { echo "ERROR: Evaluation failed."; exit "${EVAL_EXIT_CODE}"; }
+echo "INFO: Job completed successfully."
+exit 0

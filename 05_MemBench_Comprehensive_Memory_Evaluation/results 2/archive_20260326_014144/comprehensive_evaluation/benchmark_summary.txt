@@ -1,0 +1,36 @@
+========================================================================
+MemBench — Comprehensive Memory Evaluation Framework
+Benchmark Summary Table
+========================================================================
+
+System: BM25-Memory
+  PersonaChat           MRR=0.0069  NDCG@10=0.0077  P@10=0.0020  lat=1.25ms  QPS=851.2  MemEff=7.66945  Fresh=0.0086  Rob=0.0083
+  Scalability  QPS@10k=150.2  QPS@100k=6.9  Ratio=0.0460
+
+System: TF-IDF-Memory
+  PersonaChat           MRR=0.0066  NDCG@10=0.0068  P@10=0.0016  lat=1.08ms  QPS=921.4  MemEff=6.81223  Fresh=0.0088  Rob=0.0080
+  Scalability  QPS@10k=446.2  QPS@100k=51.0  Ratio=0.1142
+
+System: FAISS-Flat-Memory
+  PersonaChat           MRR=0.0109  NDCG@10=0.0121  P@10=0.0028  lat=5.37ms  QPS=186.6  MemEff=12.12039  Fresh=0.0135  Rob=0.0131
+  Scalability  QPS@10k=137.7  QPS@100k=66.4  Ratio=0.4825
+
+System: FAISS-IVF-Memory
+  PersonaChat           MRR=0.0105  NDCG@10=0.0118  P@10=0.0028  lat=5.14ms  QPS=194.7  MemEff=11.80767  Fresh=0.0142  Rob=0.0128
+  Scalability  QPS@10k=197.1  QPS@100k=137.0  Ratio=0.6950
+
+System: Dense-MiniLM-Memory
+  PersonaChat           MRR=0.0109  NDCG@10=0.0121  P@10=0.0028  lat=5.62ms  QPS=178.1  MemEff=12.12039  Fresh=0.0135  Rob=0.0131
+  Scalability  QPS@10k=46.1  QPS@100k=6.5  Ratio=0.1420
+
+System: BM25+Dense-RRF
+  PersonaChat           MRR=0.0069  NDCG@10=0.0077  P@10=0.0020  lat=0.89ms  QPS=1128.8  MemEff=7.66945  Fresh=0.0086  Rob=0.0083
+  Scalability  QPS@10k=150.4  QPS@100k=7.0  Ratio=0.0466
+
+
+=== Dimension Ablation (Spearman ρ with NDCG@10) ===
+  precision_P10                   ρ=0.9535  p=0.003198
+  latency_inverted                ρ=-0.8827  p=0.019820
+  mem_efficiency                  ρ=1.0000  p=0.000000
+  robustness                      ρ=1.0000  p=0.000000
+  freshness                       ρ=0.6364  p=0.174305

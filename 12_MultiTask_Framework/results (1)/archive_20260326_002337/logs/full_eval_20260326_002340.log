@@ -1,0 +1,37 @@
+2026-03-26 00:43:21,703 [INFO] 12_MultiTask_Framework_Eval — Paper 5 — Multi-Task Framework for Blood Cell Analysis evaluation
+2026-03-26 00:43:21,703 [INFO] 12_MultiTask_Framework_Eval — Datasets: ['blood_cell_all']
+2026-03-26 00:43:22,912 [INFO] 12_MultiTask_Framework_Eval — Loaded 'blood_cell_all': 3242 images, 4 classes: ['Benign', '[Malignant] Pre-B', '[Malignant] Pro-B', '[Malignant] early Pre-B']
+2026-03-26 00:43:22,913 [INFO] 12_MultiTask_Framework_Eval — 
+============================================================
+Evaluating 'blood_cell_all' — full multi-task model
+============================================================
+2026-03-26 00:43:22,918 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=1/5
+2026-03-26 00:55:52,838 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=2/5
+2026-03-26 01:08:14,642 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=3/5
+2026-03-26 01:20:37,313 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=4/5
+2026-03-26 01:33:03,673 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=5/5
+2026-03-26 01:45:20,988 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=1/5
+2026-03-26 01:57:49,601 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=2/5
+2026-03-26 02:10:20,184 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=3/5
+2026-03-26 02:22:38,858 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=4/5
+2026-03-26 02:35:02,677 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=5/5
+2026-03-26 02:47:31,826 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=1/5
+2026-03-26 02:59:55,104 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=2/5
+2026-03-26 03:12:12,423 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=3/5
+2026-03-26 03:24:27,962 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=4/5
+2026-03-26 03:36:45,192 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=5/5
+2026-03-26 03:49:32,568 [INFO] 12_MultiTask_Framework_Eval —   blood_cell_all: acc=0.9984 ± 0.0013, morph_mae=0.0156, count_mae=0.1330
+2026-03-26 03:49:32,568 [INFO] 12_MultiTask_Framework_Eval — 
+=== Baselines ===
+2026-03-26 12:01:55,266 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/vit_base_patch16_224.augreg2_in21k_ft_in1k)
+2026-03-26 12:01:55,448 [INFO] timm.models._hub — [timm/vit_base_patch16_224.augreg2_in21k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 14:43:23,380 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/convnext_tiny.in12k_ft_in1k)
+2026-03-26 14:43:23,519 [INFO] timm.models._hub — [timm/convnext_tiny.in12k_ft_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 17:23:17,143 [INFO] timm.models._builder — Loading pretrained weights from Hugging Face hub (timm/swin_tiny_patch4_window7_224.ms_in1k)
+2026-03-26 17:23:17,287 [INFO] timm.models._hub — [timm/swin_tiny_patch4_window7_224.ms_in1k] Safe alternative available for 'pytorch_model.bin' (as 'model.safetensors'). Loading weights using safetensors.
+2026-03-26 20:26:50,117 [INFO] 12_MultiTask_Framework_Eval — 
+=== Ablations ===
+2026-03-26 20:26:50,117 [INFO] 12_MultiTask_Framework_Eval —   Ablation 'single_task_classification'
+2026-03-26 23:22:35,967 [INFO] 12_MultiTask_Framework_Eval —   Ablation 'dual_task_cls_morph'
+2026-03-27 02:18:41,527 [INFO] 12_MultiTask_Framework_Eval —   Ablation 'dual_task_cls_count'
+2026-03-27 05:14:44,862 [INFO] 12_MultiTask_Framework_Eval —   Ablation 'full_multitask'

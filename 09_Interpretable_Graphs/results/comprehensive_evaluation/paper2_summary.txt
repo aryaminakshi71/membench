@@ -1,0 +1,12 @@
+=================================================================
+PAPER 2: Interpretable Graph Neural Networks
+=================================================================
+
+Dataset: blood_cell_all
+  Accuracy:  0.9987 ± 0.0014  95%CI=[0.9979430209185389, 0.9992830256424892]
+  Macro F1:  0.9985 ± 0.0016
+
+--- Interpretability ---
+  Feature attribution score: 0.24465998783844253
+  Explanation stability var:  6.320433006597645e-09
+  Faithfulness drop:         0.020000000000000018

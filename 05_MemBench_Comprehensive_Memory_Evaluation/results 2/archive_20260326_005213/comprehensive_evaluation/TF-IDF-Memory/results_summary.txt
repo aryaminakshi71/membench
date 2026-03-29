@@ -1,0 +1,18 @@
+=== TF-IDF-Memory — Evaluation Summary ===
+Timestamp: 2026-03-26T07:08:03.371370Z
+Seeds: [42, 123, 456]
+Bootstrap iterations: 1000
+
+--- TriviaQA (n_queries=500, n_memories=500) ---
+  MRR:        0.0107 ± 0.0000  95%CI=(0.006928084589207435, 0.014837676575405627)
+  MAP:        0.0107 ± 0.0000
+  P@1  :      0.0060 ± 0.0000  R@1=0.0060  NDCG@1=0.0060
+  P@5  :      0.0020 ± 0.0000  R@5=0.0100  NDCG@5=0.0080
+  P@10 :      0.0016 ± 0.0000  R@10=0.0160  NDCG@10=0.0099
+  P@20 :      0.0012 ± 0.0000  R@20=0.0240  NDCG@20=0.0119
+  Latency:    1.60ms (p95=1.64ms, p99=1.76ms)
+  QPS:        623.1
+  Index size: 0.00 MB
+
+=== Sanity Check Log ===
+WARNING: TriviaQA MRR is identical across all seeds ([0.010680656761439731, 0.010680656761439731, 0.010680656761439731]) — check if seeds are applied

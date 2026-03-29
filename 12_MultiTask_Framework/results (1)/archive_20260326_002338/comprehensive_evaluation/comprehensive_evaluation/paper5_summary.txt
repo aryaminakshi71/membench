@@ -1,0 +1,18 @@
+=================================================================
+PAPER 5: Multi-Task Framework for Blood Cell Analysis
+=================================================================
+
+Dataset: all_idb
+  Accuracy:      1.0000 ± 0.0000  95%CI=[1.0, 1.0]
+  CM verified:   1.0000
+  Macro F1:      1.0000 ± 0.0000
+  Morphology MAE:0.0383 ± 0.0136
+  Counting MAE:  0.4203 ± 0.6342
+  MT gain:       0.0
+
+--- Task Interference ---
+  all_idb: cls-morph cos=N/A, cls-count cos=N/A
+--- Few-shot Adaptation ---
+  all_idb K=1: acc=0.9551
+  all_idb K=5: acc=1.0000
+  all_idb K=10: acc=1.0000

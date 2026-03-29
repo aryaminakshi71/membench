@@ -1,0 +1,121 @@
+================================================================================
+  PAPER 02 & 07 - UPLOAD AND RUN INSTRUCTIONS
+================================================================================
+
+FILES CREATED:
+  1. paper02_complete.tar.gz (284KB) - Fixed Paper 2 code
+  2. paper07_complete.tar.gz (378KB) - Fixed Paper 7 code
+  3. submit_papers_02_07.sh - Submission script for all 10 jobs
+
+================================================================================
+  STEP 1: UPLOAD TO CLUSTER
+================================================================================
+
+Run this on your local machine:
+
+  cd /Users/aryaminakshi/Desktop/LLMicaai
+  scp paper02_complete.tar.gz paper07_complete.tar.gz submit_papers_02_07.sh minakshi.arya@ccast.ndsu.edu:~/
+
+================================================================================
+  STEP 2: EXTRACT ON CLUSTER
+================================================================================
+
+SSH to cluster and extract:
+
+  ssh minakshi.arya@ccast.ndsu.edu
+  
+  # Create scratch directory if needed
+  mkdir -p /mmfs1/scratch/minakshi.arya/LLMResearch
+  
+  # Extract Paper 02
+  tar -xzf paper02_complete.tar.gz -C /mmfs1/scratch/minakshi.arya/LLMResearch/
+  
+  # Extract Paper 07
+  tar -xzf paper07_complete.tar.gz -C /mmfs1/scratch/minakshi.arya/LLMResearch/
+  
+  # Verify extraction
+  ls -la /mmfs1/scratch/minakshi.arya/LLMResearch/
+  
+  # Should show:
+  # - 02_Contrastive_Forgetting_Fidelity_Compression/
+  # - 07_Multi_Agent_Collaborative_Memory/
+
+================================================================================
+  STEP 3: SUBMIT JOBS
+================================================================================
+
+Option A: Use the submission script (recommended):
+
+  cd /mmfs1/scratch/minakshi.arya/LLMResearch
+  bash submit_papers_02_07.sh
+
+Option B: Submit manually:
+
+  cd /mmfs1/scratch/minakshi.arya/LLMResearch
+
+  # Paper 02
+  qsub -N 02_ms_marco -v DATASET=ms_marco 02_Contrastive_Forgetting_Fidelity_Compression/submit_full_rerun.pbs
+  qsub -N 02_narrativeqa -v DATASET=narrativeqa 02_Contrastive_Forgetting_Fidelity_Compression/submit_full_rerun.pbs
+  qsub -N 02_natural_questions -v DATASET=natural_questions 02_Contrastive_Forgetting_Fidelity_Compression/submit_full_rerun.pbs
+  qsub -N 02_triviaqa -v DATASET=triviaqa 02_Contrastive_Forgetting_Fidelity_Compression/submit_full_rerun.pbs
+  qsub -N 02_persona_chat -v DATASET=persona_chat 02_Contrastive_Forgetting_Fidelity_Compression/submit_full_rerun.pbs
+
+  # Paper 07
+  qsub -N 07_ms_marco -v DATASET=ms_marco 07_Multi_Agent_Collaborative_Memory/submit_full_rerun.pbs
+  qsub -N 07_narrativeqa -v DATASET=narrativeqa 07_Multi_Agent_Collaborative_Memory/submit_full_rerun.pbs
+  qsub -N 07_natural_questions -v DATASET=natural_questions 07_Multi_Agent_Collaborative_Memory/submit_full_rerun.pbs
+  qsub -N 07_triviaqa -v DATASET=triviaqa 07_Multi_Agent_Collaborative_Memory/submit_full_rerun.pbs
+  qsub -N 07_persona_chat -v DATASET=persona_chat 07_Multi_Agent_Collaborative_Memory/submit_full_rerun.pbs
+
+================================================================================
+  STEP 4: MONITOR
+================================================================================
+
+  # Watch all jobs:
+  watch -n 30 'qstat -u $USER | grep -E "02_|07_"'
+
+  # Check .o files:
+  ls -la /mmfs1/scratch/minakshi.arya/LLMResearch/logs/02_*.o*
+  ls -la /mmfs1/scratch/minakshi.arya/LLMResearch/logs/07_*.o*
+
+================================================================================
+  TIMELINE
+================================================================================
+
+  Paper 02: ~12-24 hours (5 datasets)
+  Paper 07: ~12-24 hours (5 datasets)
+  
+  Each dataset: 2-4 hours
+  All jobs run in parallel
+
+================================================================================
+  EXPECTED OUTPUT
+================================================================================
+
+  Paper 02: 5 .o files (02_ms_marco.oXXXX, 02_narrativeqa.oXXXX, etc.)
+  Paper 07: 5 .o files (07_ms_marco.oXXXX, 07_narrativeqa.oXXXX, etc.)
+
+================================================================================
+  FIXES INCLUDED
+================================================================================
+
+  Paper 02:
+    - Training path fix (absolute paths)
+    - NarrativeQA dataset loading fix
+    - Log file path fix (directory only)
+
+  Paper 07:
+    - doc_to_memory initialization fix
+    - Log file path fix (directory only)
+
+================================================================================
+  TROUBLESHOOTING
+================================================================================
+
+  If "No such file or directory" error:
+    1. Check extraction worked: ls -la /mmfs1/scratch/minakshi.arya/LLMResearch/
+    2. Verify PBS scripts exist:
+       ls /mmfs1/scratch/minakshi.arya/LLMResearch/02_Contrastive_Forgetting_Fidelity_Compression/submit_full_rerun.pbs
+       ls /mmfs1/scratch/minakshi.arya/LLMResearch/07_Multi_Agent_Collaborative_Memory/submit_full_rerun.pbs
+
+================================================================================

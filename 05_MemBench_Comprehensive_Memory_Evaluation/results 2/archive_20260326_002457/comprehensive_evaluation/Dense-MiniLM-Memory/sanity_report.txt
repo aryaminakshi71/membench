@@ -1,0 +1,3 @@
+Sanity check PASSED
+
+WARNING: MS_MARCO MRR is identical across all seeds ([0.8739091482137794, 0.8739091482137794, 0.8739091482137794]) — check if seeds are applied

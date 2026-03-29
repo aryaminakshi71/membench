@@ -1,0 +1,20 @@
+2026-03-26 02:38:10,815 [INFO] 11_Clinical_Deployment_Eval — Paper 4 — Federated Learning for Clinical Deployment evaluation
+2026-03-26 02:38:10,815 [INFO] 11_Clinical_Deployment_Eval — Datasets: ['aml']
+2026-03-26 02:38:12,939 [INFO] 11_Clinical_Deployment_Eval — Loaded 'aml': 81214 images, 5 classes
+2026-03-26 02:38:12,940 [INFO] 11_Clinical_Deployment_Eval — 
+============================================================
+Evaluating 'aml' — centralized model
+============================================================
+2026-03-26 02:38:12,947 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=1/5
+2026-03-26 06:06:43,217 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=2/5
+2026-03-26 09:34:35,276 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=3/5
+2026-03-26 12:58:09,816 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=4/5
+2026-03-26 16:22:17,473 [INFO] 11_Clinical_Deployment_Eval —   Seed=42, Fold=5/5
+2026-03-26 19:45:13,737 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=1/5
+2026-03-26 23:08:38,375 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=2/5
+2026-03-27 02:30:42,026 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=3/5
+2026-03-27 05:54:00,981 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=4/5
+2026-03-27 09:16:36,840 [INFO] 11_Clinical_Deployment_Eval —   Seed=123, Fold=5/5
+2026-03-27 12:43:47,198 [INFO] 11_Clinical_Deployment_Eval —   Seed=456, Fold=1/5
+2026-03-27 16:08:43,614 [INFO] 11_Clinical_Deployment_Eval —   Seed=456, Fold=2/5
+2026-03-27 19:32:27,798 [INFO] 11_Clinical_Deployment_Eval —   Seed=456, Fold=3/5

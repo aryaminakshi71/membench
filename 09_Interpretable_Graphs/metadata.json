@@ -1,0 +1,15 @@
+{
+  "title": "Interpretable Graph-Based Medical Image Analysis",
+  "venue": "MICCAI 2026",
+  "key_novelty": "Hierarchical graph-based models with interpretability for medical image analysis",
+  "datasets": [
+    "all_idb",
+    "idb",
+    "aml",
+    "blood_cancer",
+    "blood_cell_all",
+    "cnmc"
+  ],
+  "hypothesis": "Graph-based models with hierarchical structure provide interpretable and accurate medical image analysis",
+  "model_comparisons": 10
+}

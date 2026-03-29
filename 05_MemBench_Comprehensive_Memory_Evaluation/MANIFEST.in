@@ -1,0 +1,6 @@
+include README.md
+include LICENSE
+include requirements.txt
+recursive-include membench *.py
+recursive-include examples *.py
+recursive-include docs *.md *.rst

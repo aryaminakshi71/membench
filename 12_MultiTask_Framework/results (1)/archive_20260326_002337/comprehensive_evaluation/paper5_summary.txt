@@ -1,0 +1,15 @@
+=================================================================
+PAPER 5: Multi-Task Framework for Blood Cell Analysis
+=================================================================
+
+Dataset: bmc
+  Accuracy:      1.0000 ± 0.0000  95%CI=[1.0, 1.0]
+  CM verified:   1.0000
+  Macro F1:      1.0000 ± 0.0000
+  Morphology MAE:0.0156 ± 0.0041
+  Counting MAE:  0.2826 ± 0.0089
+  MT gain:       0.0
+
+--- Task Interference ---
+  bmc: cls-morph cos=N/A, cls-count cos=N/A
+--- Few-shot Adaptation ---

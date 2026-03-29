@@ -1,0 +1,16 @@
+{
+  "title": "Explainable Human-AI Collaborative Memory",
+  "venue": "SIGIR 2026 / KDD 2026 / AISTATS 2026",
+  "key_novelty": "Combines explanation-aware chain-of-thought reasoning with human-AI collaboration for interpretable and interactive memory retrieval",
+  "merged_from": [
+    "Explanation-Aware Memory Augmented Chain of Thought (8)",
+    "Human-AI Collaborative Memory Construction (10)"
+  ],
+  "datasets": [
+    "MS MARCO passages",
+    "NarrativeQA",
+    "DeepMind NarrativeQA"
+  ],
+  "hypothesis": "Combining explanation generation, chain-of-thought reasoning, and human feedback achieves interpretable memory retrieval with improved user trust and system performance",
+  "model_comparisons": 8
+}

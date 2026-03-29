@@ -1,0 +1,12 @@
+=================================================================
+PAPER 2: Interpretable Graph Neural Networks
+=================================================================
+
+Dataset: cnmc
+  Accuracy:  0.6815 ± 0.0100  95%CI=[0.6760012895472529, 0.686155095295214]
+  Macro F1:  0.6983 ± 0.0098
+
+--- Interpretability ---
+  Feature attribution score: -0.44703964744409863
+  Explanation stability var:  7.579263743698069e-06
+  Faithfulness drop:         0.36000000000000004

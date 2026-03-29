@@ -1,0 +1,21 @@
+2026-03-26 00:43:21,703 [INFO] 12_MultiTask_Framework_Eval — Paper 5 — Multi-Task Framework for Blood Cell Analysis evaluation
+2026-03-26 00:43:21,703 [INFO] 12_MultiTask_Framework_Eval — Datasets: ['blood_cell_all']
+2026-03-26 00:43:22,912 [INFO] 12_MultiTask_Framework_Eval — Loaded 'blood_cell_all': 3242 images, 4 classes: ['Benign', '[Malignant] Pre-B', '[Malignant] Pro-B', '[Malignant] early Pre-B']
+2026-03-26 00:43:22,913 [INFO] 12_MultiTask_Framework_Eval — 
+============================================================
+Evaluating 'blood_cell_all' — full multi-task model
+============================================================
+2026-03-26 00:43:22,918 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=1/5
+2026-03-26 00:55:52,838 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=2/5
+2026-03-26 01:08:14,642 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=3/5
+2026-03-26 01:20:37,313 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=4/5
+2026-03-26 01:33:03,673 [INFO] 12_MultiTask_Framework_Eval —   Seed=42, Fold=5/5
+2026-03-26 01:45:20,988 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=1/5
+2026-03-26 01:57:49,601 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=2/5
+2026-03-26 02:10:20,184 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=3/5
+2026-03-26 02:22:38,858 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=4/5
+2026-03-26 02:35:02,677 [INFO] 12_MultiTask_Framework_Eval —   Seed=123, Fold=5/5
+2026-03-26 02:47:31,826 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=1/5
+2026-03-26 02:59:55,104 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=2/5
+2026-03-26 03:12:12,423 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=3/5
+2026-03-26 03:24:27,962 [INFO] 12_MultiTask_Framework_Eval —   Seed=456, Fold=4/5

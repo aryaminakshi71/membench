@@ -1,0 +1,38 @@
+api_keys:
+  anthropic: ''
+  openai: ''
+bloom:
+  capacity: 10000
+  enabled: false
+  error_rate: 0.01
+database:
+  path: ./data/database
+  type: chromadb
+datasets:
+  ms_marco: ../dataset/ms_marco/v1.1
+  narrativeqa: ../dataset/narrativeqa
+experiment:
+  batch_size: 8
+  fast_mode: true
+  learning_rate: 1e-4
+  max_per_dataset: 10000
+  num_epochs: 10
+  retrieval_k: 10
+  max_memories: 10000  # Limit per dataset
+  max_memories_total: 50000  # Total limit
+hierarchical:
+  abstraction_method: sampling
+  index_type: flat
+  n_levels: 4
+lsh:
+  enabled: false
+  n_bits: 16
+  n_tables: 10
+models:
+  embedding: "BAAI/bge-large-en-v1.5"
+  llm: ''
+uncertainty:
+  batch_size: 32
+  epochs: 10
+  method: distance
+  n_components: 5

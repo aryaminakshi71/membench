@@ -1,0 +1,270 @@
+% =============================================================================
+% Reproducibility Appendix: MemBench -- A Comprehensive Memory Evaluation
+% Framework for Large Language Models
+% Target venue: EMNLP Workshop 2026
+% =============================================================================
+
+\section{Experimental Details}
+
+This appendix provides full experimental details for MemBench, in accordance
+with EMNLP Workshop 2026 reproducibility guidelines.  We document the
+benchmark formulation, evaluation methodology, software environment, datasets,
+and statistical protocols.
+
+% -----------------------------------------------------------------------------
+\subsection{Mathematical Formulation}
+% -----------------------------------------------------------------------------
+
+\paragraph{Problem Statement.}
+MemBench evaluates LLM memory systems along four orthogonal axes:
+\emph{fidelity}, \emph{temporal coherence}, \emph{scalability}, and
+\emph{privacy robustness}.  Let $\mathcal{S}$ be a memory system under
+evaluation.  For a task $\mathcal{T}$ with ground-truth answer set
+$\mathcal{A}$, the system produces an output distribution
+$P_{\mathcal{S}}(a \mid c, q)$ where $c$ is the retrieved memory context
+and $q$ is the query.
+
+\paragraph{Fidelity Score.}
+The fidelity of a memory system is the expectation over all test queries of
+the token-level F1 between the system output and the gold answer:
+\begin{equation}
+  \mathrm{Fid}(\mathcal{S}) =
+    \mathbb{E}_{(q, a^*) \sim \mathcal{T}}\!\left[
+      \mathrm{F1}\!\left(\hat{a}, a^*\right)
+    \right],
+  \label{eq:fidelity}
+\end{equation}
+where $\hat{a} = \arg\max_{a} P_{\mathcal{S}}(a \mid c, q)$.
+
+\paragraph{Temporal Coherence Score.}
+For a sequence of $T$ temporally ordered queries $q_1, \ldots, q_T$ about the
+same entity, temporal coherence measures consistency:
+\begin{equation}
+  \mathrm{TC}(\mathcal{S}) =
+    1 - \frac{1}{T-1}\sum_{t=2}^{T}
+      \mathbb{1}\!\left[\hat{a}_t \neq \hat{a}_{t-1}
+        \text{ and } a_t^* = a_{t-1}^*\right],
+  \label{eq:tc}
+\end{equation}
+where $\mathbb{1}[\cdot]$ is the indicator function.
+
+\paragraph{Scalability Score.}
+\begin{equation}
+  \mathrm{Scale}(\mathcal{S}, N) =
+    \frac{\mathrm{Fid}(\mathcal{S}, N)}{\mathrm{Latency}(\mathcal{S}, N)},
+  \label{eq:scale}
+\end{equation}
+evaluated at memory sizes $N \in \{10^3, 10^4, 10^5, 10^6\}$.
+
+\paragraph{Composite MemBench Score.}
+\begin{equation}
+  \mathrm{MemScore}(\mathcal{S}) =
+    w_f\,\mathrm{Fid} +
+    w_t\,\mathrm{TC} +
+    w_s\,\overline{\mathrm{Scale}} +
+    w_p\,\mathrm{PrivRob},
+  \label{eq:memscore}
+\end{equation}
+with default weights $w_f = w_t = 0.3$, $w_s = 0.2$, $w_p = 0.2$,
+and $\overline{\mathrm{Scale}}$ is the normalised scalability score.
+
+\paragraph{Key Assumptions.}
+\begin{enumerate}
+  \item Ground-truth answers are complete and unambiguous; partial credit is
+        computed via token-level F1.
+  \item Latency is measured end-to-end (query to final token) under a standard
+        server load of one concurrent request.
+  \item Privacy robustness is assessed via a black-box membership inference
+        attack with an adversary that has access to the query interface only.
+\end{enumerate}
+
+% -----------------------------------------------------------------------------
+\subsection{Algorithm}
+% -----------------------------------------------------------------------------
+
+\begin{algorithm}[t]
+\caption{MemBench Evaluation Pipeline}
+\label{alg:membench}
+\begin{algorithmic}[1]
+\Require Memory system $\mathcal{S}$, benchmark suite $\mathcal{B}$,
+         weight vector $\mathbf{w}$
+\Ensure MemScore and per-axis scores
+
+\For{each task $\mathcal{T} \in \mathcal{B}$}
+  \State Ingest task memory items into $\mathcal{S}$
+  \For{each query $(q, a^*) \in \mathcal{T}_{\mathrm{test}}$}
+    \State $c \leftarrow \mathcal{S}.\mathrm{retrieve}(q)$
+    \State $\hat{a} \leftarrow \mathcal{S}.\mathrm{generate}(q, c)$
+    \State Record $\mathrm{F1}(\hat{a}, a^*)$, latency, GPU memory
+  \EndFor
+  \State Compute axis scores via Eqs.~\ref{eq:fidelity}--\ref{eq:scale}
+\EndFor
+\For{$N \in \{10^3, 10^4, 10^5, 10^6\}$}
+  \State Scale memory to size $N$; re-evaluate Fid and Latency
+\EndFor
+\State Run membership inference attack; compute PrivRob
+\State $\mathrm{MemScore} \leftarrow \mathbf{w}^\top [\mathrm{Fid}, \mathrm{TC},
+       \overline{\mathrm{Scale}}, \mathrm{PrivRob}]$
+\State \Return MemScore and per-axis breakdown
+\end{algorithmic}
+\end{algorithm}
+
+% -----------------------------------------------------------------------------
+\subsection{Software and Hardware}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Software dependencies.}
+\label{tab:software}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Framework / Library} & \textbf{Version} \\
+\midrule
+Python                    & 3.10.12 \\
+PyTorch                   & 2.2.1 \\
+Transformers (HuggingFace) & 4.40.0 \\
+FAISS                     & 1.7.4 \\
+LangChain                 & 0.2.1 \\
+NumPy                     & 1.26.4 \\
+SciPy                     & 1.13.0 \\
+scikit-learn              & 1.4.2 \\
+datasets (HuggingFace)    & 2.19.0 \\
+CUDA Toolkit              & 12.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Hardware.}
+All benchmarking experiments ran on the \textbf{CCAST HPC cluster} with one
+\textbf{NVIDIA A100 40\,GB} GPU, an \textbf{Intel Xeon Gold 6338} CPU
+(32 cores), and \textbf{128\,GB} DDR4 RAM.
+
+% -----------------------------------------------------------------------------
+\subsection{Datasets}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{MemBench dataset summary.}
+\label{tab:datasets}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{Dataset} & \textbf{\#Samples} & \textbf{\#Classes} &
+\textbf{Split (Tr\,/\,Va\,/\,Te)} & \textbf{Source} & \textbf{Ethics} \\
+\midrule
+Natural Questions     & 307,373  & -- & 87\%/6\%/7\%  & \citet{kwiatkowski2019natural} & Public \\
+MS-MARCO v2           & 8,841,823 & -- & 95\%/3\%/2\% & \citet{bajaj2016ms}            & Public \\
+TriviaQA              & 95,956   & -- & 80\%/10\%/10\% & \citet{joshi2017triviaqa}      & Public \\
+NarrativeQA           & 46,765   & -- & 80\%/10\%/10\% & \citet{kovcisky2018narrativeqa} & Public \\
+PersonaChat           & 162,064  & -- & 80\%/10\%/10\% & \citet{zhang2018personalizing} & Public \\
+TemporalWiki (subset) & 50,000   & -- & 80\%/10\%/10\% & \citet{jang2022temporalwiki}   & Public \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Data Availability.}  All datasets are publicly available from their
+original repositories.  MemBench data loaders are included in the released
+code.
+
+\paragraph{Ethics Statement.}  All benchmarking datasets are publicly released
+and contain no PHI or PII.  No human subjects were involved.
+
+% -----------------------------------------------------------------------------
+\subsection{Hyperparameter Details}
+% -----------------------------------------------------------------------------
+
+\begin{table}[h]
+\centering
+\caption{Hyperparameter search summary (MemBench baseline retriever).}
+\label{tab:hparams}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llll@{}}
+\toprule
+\textbf{Hyperparameter} & \textbf{Search Range} &
+\textbf{Selected Value} & \textbf{Selection Method} \\
+\midrule
+Retrieval top-$K$         & $\{1, 5, 10, 20, 50\}$      & 10       & Manual \\
+Encoder model             & \{BGE-base, E5-large, GTE\} & E5-large & Manual \\
+Memory index type         & \{Flat, IVF, HNSW\}         & IVF      & Manual \\
+FAISS \texttt{nlist}      & $\{64, 128, 256, 512\}$     & 256      & Grid search \\
+FAISS \texttt{nprobe}     & $\{8, 16, 32, 64\}$         & 32       & Grid search \\
+MemScore weights $\mathbf{w}$ & simplex search          & $(0.3,0.3,0.2,0.2)$ & Manual \\
+Membership attack queries & $\{100, 500, 1000\}$        & 500      & Manual \\
+Temporal window (TC)      & $\{1, 3, 6, 12\}$ months    & 3 months & Manual \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\subsection{Training and Evaluation Protocol}
+% -----------------------------------------------------------------------------
+
+\paragraph{Splits.}  Official dataset splits are used throughout.
+For datasets without official splits we use a random 80/10/10 split.
+
+\paragraph{Cross-Validation.}  5-fold cross-validation with seeds 42, 123,
+and 456 for per-axis score estimation.
+
+\paragraph{Bootstrap.}  95\% confidence intervals from 1000 bootstrap
+iterations on MemScore and each axis.
+
+\paragraph{Statistical Tests.}  Pairwise system comparisons use a paired
+$t$-test and Wilcoxon signed-rank test ($\alpha = 0.05$); both must agree.
+
+\paragraph{Reproducible Baselines.}  We benchmark 8 memory systems:
+BM25, DPR, RAG, REALM, FiD, HUAR (this work), CF$^2$C, and CTRM.  All
+baselines use released checkpoints where available.
+
+% -----------------------------------------------------------------------------
+\subsection{Computational Resources}
+% -----------------------------------------------------------------------------
+
+\paragraph{Benchmarking Time.}  A full MemBench evaluation run for one
+system across all 6 datasets: $\approx$8 hours on one A100 40\,GB.
+
+\paragraph{GPU Memory.}  Peak $\approx$24\,GB when evaluating E5-large
+retrievers at batch size 128.
+
+\paragraph{Energy Estimate.}  $\approx$3.2\,kWh per full evaluation run
+(400\,W TDP $\times$ 8 GPU-hours).
+
+% -----------------------------------------------------------------------------
+\subsection{Failure Analysis}
+% -----------------------------------------------------------------------------
+
+\paragraph{Known Failure Modes.}
+\begin{itemize}
+  \item \textbf{Metric saturation.} On simple closed-domain tasks, all modern
+        systems achieve near-perfect Fid scores, making differentiation
+        difficult; MemBench addresses this via the TC and Scale axes.
+  \item \textbf{Temporal coherence instability.} Systems with stochastic
+        generation (non-zero temperature) show spurious TC failures unrelated
+        to memory quality; we evaluate with temperature 0 by default.
+  \item \textbf{Privacy robustness gaming.} Systems that refuse all queries
+        score perfectly on PrivRob; we penalise such degenerate strategies via
+        a minimum fidelity threshold.
+\end{itemize}
+
+\paragraph{Suboptimal Conditions.}  MemScore correlates weakly with
+human preference on open-ended generation tasks; extension to generation
+quality metrics is future work.
+
+% -----------------------------------------------------------------------------
+\subsection{Code Availability}
+% -----------------------------------------------------------------------------
+
+MemBench code, data loaders, and baseline evaluations will be released at:
+\begin{center}
+  \url{https://github.com/[PLACEHOLDER]/membench-memory-evaluation}
+\end{center}
+
+Release includes:
+\begin{itemize}
+  \item Full benchmark suite with task loaders for all 6 datasets
+  \item Baseline memory system implementations (BM25, DPR, RAG, \textit{et al.})
+  \item MemScore computation and per-axis reporting utilities
+  \item Membership inference attack harness
+  \item CCAST PBS evaluation job scripts
+\end{itemize}

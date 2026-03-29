@@ -1,0 +1,18 @@
+=== FAISS-IVF-Memory — Evaluation Summary ===
+Timestamp: 2026-03-28T13:57:56.502252Z
+Seeds: [42, 123, 456]
+Bootstrap iterations: 1000
+
+--- PersonaChat (n_queries=500, n_memories=500) ---
+  MRR:        0.0105 ± 0.0000  95%CI=(0.007683380164517821, 0.013291508618319507)
+  MAP:        0.0105 ± 0.0000
+  P@1  :      0.0020 ± 0.0000  R@1=0.0020  NDCG@1=0.0020
+  P@5  :      0.0028 ± 0.0000  R@5=0.0140  NDCG@5=0.0074
+  P@10 :      0.0028 ± 0.0000  R@10=0.0280  NDCG@10=0.0118
+  P@20 :      0.0026 ± 0.0000  R@20=0.0520  NDCG@20=0.0178
+  Latency:    5.14ms (p95=5.24ms, p99=5.36ms)
+  QPS:        194.7
+  Index size: 0.00 MB
+
+=== Sanity Check Log ===
+WARNING: PersonaChat MRR is identical across all seeds ([0.010481614149700214, 0.010481614149700214, 0.010481614149700214]) — check if seeds are applied

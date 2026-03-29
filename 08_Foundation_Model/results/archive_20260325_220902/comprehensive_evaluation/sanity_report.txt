@@ -1,0 +1,5 @@
+SANITY CHECK REPORT: 08_Foundation_Model
+Result: PASSED
+
+[WARN][08_Foundation_Model] bmc.accuracy=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.
+[WARN][08_Foundation_Model] bmc.macro_f1=1.000000 is suspiciously perfect (>=0.99). Verify this is from real evaluation.

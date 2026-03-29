@@ -1,0 +1,9 @@
+2026-03-26 00:23:29,932 [WARNING] 10_Generative_Augmentation_Eval — pytorch-fid not installed — FID score will be skipped.
+2026-03-26 00:23:30,206 [INFO] 10_Generative_Augmentation_Eval — Paper 3 — Generative Augmentation evaluation
+2026-03-26 00:23:30,206 [INFO] 10_Generative_Augmentation_Eval — Datasets: ['aml']
+2026-03-26 00:23:31,726 [INFO] 10_Generative_Augmentation_Eval — Loaded 'aml': 81214 images, 5 classes: ['CBFB_MYH11', 'NPM1', 'PML_RARA', 'RUNX1_RUNX1T1', 'control']
+2026-03-26 00:23:31,726 [INFO] 10_Generative_Augmentation_Eval — 
+============================================================
+Evaluating 'aml' — generative augmentation model
+============================================================
+2026-03-26 00:23:31,730 [INFO] 10_Generative_Augmentation_Eval —   Seed=42, Fold=1/5
