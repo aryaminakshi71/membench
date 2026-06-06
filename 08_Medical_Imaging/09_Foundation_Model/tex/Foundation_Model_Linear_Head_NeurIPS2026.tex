@@ -1,0 +1,63 @@
+\newif\ifdoubleblind
+\doubleblindtrue
+\documentclass[conference,10pt]{IEEEtran}
+\usepackage{url}
+
+\begin{document}
+
+\title{Archival Note: Foundation-Model Linear-Probing Results Merged into the Hematology Graph-Learning Parent Paper}
+
+\ifdoubleblind
+\author{
+    \IEEEauthorblockN{Anonymous Author(s)}
+    \IEEEauthorblockA{Anonymous Institution}
+}
+\else
+\author{
+    \IEEEauthorblockN{Minakshi Arya}
+    \IEEEauthorblockA{Department of Computer Science, North Dakota State University\\Aria Alessia Research Foundation\\Fargo, ND, USA / Oregon, USA\\minakshi.arya@ndsu.edu}
+    \and
+    \IEEEauthorblockN{Shubhavi Arya}
+    \IEEEauthorblockA{Luddy School of Informatics, Computing, and Engineering, Indiana University\\Aria Alessia Research Foundation\\Bloomington, IN, USA / Oregon, USA\\aryas@iu.alumni.edu}
+    \and
+    \IEEEauthorblockN{Saatvik Arya}
+    \IEEEauthorblockA{Information School, University of Washington\\Seattle, WA, USA\\arya3@uw.edu}
+}
+\fi
+
+\maketitle
+
+\begin{abstract}
+This archival note records that the standalone foundation-model linear-probing manuscript has been merged into the stronger parent paper \emph{Interpretable Graph Learning and Foundation-Model Baselines for Hematology}. The frozen ResNet50 baseline, ablation, and error-analysis material that previously appeared here is no longer intended for separate submission. It is now maintained inside the parent manuscript so that the graph model is evaluated against a compact transfer-learning baseline in one coherent paper.
+\end{abstract}
+
+\begin{IEEEkeywords}
+archival note, hematology, linear probing, foundation models
+\end{IEEEkeywords}
+
+\section{Merge Record}
+
+The present file is retained only to preserve the original paper inventory. The active parent manuscript is:
+
+\begin{center}
+\url{/Users/aryaminakshi/Desktop/LLMicaai/08_Medical_Imaging/tex/Medical_Imaging_Interpretable_Graph_Learning_NeurIPS2026.tex}
+\end{center}
+
+The merged parent paper now includes:
+\begin{itemize}
+    \item the interpretable graph-learning method,
+    \item the frozen ResNet50 linear-probing baseline,
+    \item the comparative discussion of where graph reasoning adds value, and
+    \item the retained baseline failure-mode analysis for harder hematology settings such as AML.
+\end{itemize}
+
+\section{Submission Status}
+
+This manuscript should not be treated as a separate submission target. The active submission candidate for this research line is the merged parent paper in the medical-imaging folder. The present note exists only to avoid duplicate submission while keeping the repository history clear.
+
+\ifdoubleblind
+\section*{Acknowledgment}
+Acknowledgments are omitted for double-blind review.
+\fi
+
+\end{document}

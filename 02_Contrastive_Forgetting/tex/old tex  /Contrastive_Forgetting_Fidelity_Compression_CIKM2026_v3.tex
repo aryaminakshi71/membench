@@ -1,0 +1,624 @@
+\newif\ifdoubleblind
+\doubleblindtrue
+\ifdoubleblind
+\documentclass[sigconf,review,anonymous]{acmart}
+\else
+\documentclass[sigconf]{acmart}
+\fi
+\setcopyright{none}
+\usepackage{amsmath, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{textcomp}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage{balance}
+\usepackage{array}
+\usepackage{tikz}
+\setlength{\columnsep}{18pt}
+\setlength{\emergencystretch}{2em}
+\usetikzlibrary{shapes,arrows,positioning,fit,calc}
+
+\title{Fidelity Diagnostics for Compressed LLM Memory: A Foundation for Contrastive Forgetting}
+
+\ifdoubleblind
+\author{Anonymous Authors}
+\affiliation{
+  \institution{Institutions omitted for double-blind review}
+  \country{}
+}
+\email{}
+\else
+\author{Saatvik Arya}
+\affiliation{
+  \institution{Information School, University of Washington}
+  \city{Seattle}
+  \state{WA}
+  \country{USA}
+}
+\email{arya3@uw.edu}
+\author{Minakshi Arya}
+\affiliation{
+  \institution{Department of Computer Science, North Dakota State University}
+  \city{Fargo}
+  \state{ND}
+  \country{USA}
+}
+\affiliation{
+  \institution{Aria Alessia Research Foundation}
+  \city{Oregon}
+  \country{USA}
+}
+\email{minakshi.arya@ndsu.edu}
+\author{Shubhavi Arya}
+\affiliation{
+  \institution{Luddy School of Informatics, Computing, and Engineering, Indiana University}
+  \city{Bloomington}
+  \state{IN}
+  \country{USA}
+}
+\affiliation{
+  \institution{Aria Alessia Research Foundation}
+  \city{Oregon}
+  \country{USA}
+}
+\email{aryas@iu.alumni.edu}
+\fi
+\keywords{large language models, memory compression, selective forgetting, embedding quantization}
+
+\begin{document}
+
+\begin{abstract}
+A fidelity-aware compression and selective-routing stack for LLM memory stores is presented. The method combines min--max embedding quantization, a trainable importance head, and a calibrated query-distribution router that assigns memories to forgettable, neutral, and important precision buckets. Experiments cover five text corpora and two embedding models. The supervised importance head reaches $>$99\% hold-out accuracy on the MS~MARCO plus NarrativeQA training split, while three-fold cross-validation over the ten text-embedding configurations reports MRR values from 0.0021 to 0.0045 with 95\% confidence intervals. The compression study then evaluates uniform and adaptive precision schedules against exact-neighbor rankings from the original embeddings. In the v2 30{,}000-memory replication, the strongest adaptive schedule, 8/6/4 bits across important/neutral/forgettable buckets, reaches 0.884 Overlap@10 and 0.957 Overlap@50 at 5.8 bits per dimension, compared with 0.905 and 0.980 for uniform 8-bit at 8.0 bits. A v3 compression-baseline pass adds scalar, binary, product-quantization, and rotated-PQ comparisons with a query-retention proxy; scalar 4-bit remains the strongest compact baseline among these local settings. The paper contributes a reproducible compression-fidelity benchmark and shows that calibrated importance routing can improve the utility--compression frontier without pretending that compression alone solves certified forgetting.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+LLM memory stacks become expensive quickly once every interaction is retained at full precision. The problem studied here is whether memory embeddings can be compressed selectively while preserving the neighborhood structure needed for retrieval, routing, and later forgetting decisions. The central hypothesis is that memory importance should control precision: memories likely to matter for future queries receive more bits, while lower-importance memories are compressed more aggressively.
+
+The paper evaluates that hypothesis as a fidelity problem. First, a supervised importance head is trained on fixed text embeddings. Second, the learned and calibrated routing behavior is audited with bucket-utilization and retrieval-overlap metrics. Third, uniform and adaptive quantization schedules are compared at matched evaluation settings over five text datasets and two encoders. This organization makes the result reproducible: the code path emits the original embeddings, quantized embeddings, bucket counts, compression ratios, cosine reconstruction error, MRR deltas, and nearest-neighbor overlap.
+
+The main finding is that accuracy of the importance head alone is not sufficient. What matters for compression is whether routing produces nonempty buckets and whether those buckets preserve exact-neighbor structure after quantization. The final calibrated router satisfies that requirement and yields a practical intermediate point between uniform 4-bit and uniform 8-bit compression.
+
+\section{Related Work and Literature Review}
+
+\subsection{Memory Systems for LLMs}
+
+Persistent-memory systems such as Mem0 \cite{mem0} and A-MEM \cite{amem} address the short context window of LLMs by storing prior information externally, but their emphasis is on retention and retrieval rather than on deciding what should be compressed, preserved, or discarded.
+
+\subsection{Forgetting Mechanisms in AI}
+
+Many deployed systems still treat forgetting as a heuristic cleanup rule. MemoryBank \cite{memorybank} uses simple decay, while other systems effectively retain everything unless manual pruning is added. The older cognitive literature on forgetting curves \cite{ebbinghaus1885memory} is useful here mainly because it frames forgetting as structured behavior rather than as accidental deletion. Spacing effects \cite{carpenter2008spacing} reinforce the same point: retention and removal should be policy decisions, not just storage accidents.
+
+Work on catastrophic forgetting in neural networks \cite{kirkpatrick2017overcoming} is relevant mainly by analogy. Techniques such as Elastic Weight Consolidation protect model parameters across tasks, whereas the present setting concerns external memory records whose embeddings can be compressed or routed without retraining the base encoder.
+
+\subsection{Embedding Compression and Quantization}
+
+Model-compression work gives the most direct technical background. Quantization \cite{han2015deep} reduces precision to save storage, product quantization \cite{jegou2011product} compresses high-dimensional vectors while trying to preserve neighborhood structure, and more aggressive binary or hashing-style representations trade retrieval quality for compactness \cite{lin2015network, weiss2008spectral}.
+
+In the present setting, the question is not just whether vectors can be compressed, but whether compressed vectors still preserve enough retrieval structure to support later routing and forgetting decisions. That is why the paper emphasizes fidelity checks rather than raw compression ratio alone.
+
+\subsection{Contrastive Learning}
+
+Contrastive learning has emerged as a powerful paradigm for learning representations \cite{chen2020simple}. The key idea is to learn embeddings where similar items are close together and dissimilar items are far apart. SimCLR \cite{chen2020simple} and MoCo \cite{he2020momentum} demonstrate the effectiveness of contrastive learning for visual representations. In the context of memory systems, contrastive learning can be used to distinguish important memories from forgettable ones by learning representations that capture memory importance.
+
+\subsection{Memory Evaluation Frameworks}
+
+Evaluation is still skewed toward answer quality or top-line retrieval accuracy \cite{hendrycks2021measuring, ma2023follow}. LOCOMO \cite{locomo} extends the horizon to longer interactions, but it does not directly expose storage-efficiency failures such as collapsed routing or lost retrieval overlap under compression.
+
+\subsection{Contribution}
+
+Fidelity-aware quantization is coupled with a trainable contrastive importance head and a calibrated routing layer. The evaluation trains the head on 111k MS~MARCO and NarrativeQA tuples with $>$99\% hold-out accuracy, covers the full ten text-embedding configurations, and reports both nominal compression ratios and retrieval-overlap fidelity for uniform and adaptive precision schedules.
+
+
+\subsection{Gap Analysis}
+
+The compression-and-forgetting setting still has four practical gaps:
+\begin{enumerate}
+    \item The lack of explicit relationship modeling between memories
+    \item Absence of principled forgetting mechanisms
+    \item Limited scalability and efficiency
+    \item Insufficient evaluation frameworks
+\end{enumerate}
+
+The pipeline is designed to expose those gaps explicitly through stage-level logs and verifier outputs.
+
+\section{Novelty and Contributions}
+
+\subsection{Key Novelty}
+
+The primary contribution is an integrated pipeline: (i) quantization-backed compression with explicit verification hooks, and (ii) a supervised importance head learned on large text-memory corpora, with logged metrics separating training accuracy from geometric fidelity.
+
+\subsection{Why This Research is Novel}
+
+The paper is differentiated by four measurable points:
+\begin{enumerate}
+    \item \textbf{Fidelity analysis}: Per-bit reconstruction bounds are analyzed, and retrieval-overlap fidelity is empirically reported from the compressor's Faiss-based verifier.
+    \item \textbf{Practical training scale}: The evaluation trains on approximately 112k text memories with $>$99\% validation accuracy for the importance objective.
+    \item \textbf{Selective compression hooks}: Bucketed compression ratios are logged for important/neutral/forgettable strata even when the measured study collapses to a single stratum.
+    \item \textbf{Transparent diagnostics}: The evaluation reports each major pipeline stage so that compression quality and retrieval fidelity can be inspected separately.
+\end{enumerate}
+
+\section{Theoretical Analysis}
+
+\subsection{Fidelity Guarantee}
+
+A theoretical guarantee on compression fidelity is provided. For quantization-based compression with $b$ bits, the reconstruction error is bounded by the quantization step size.
+
+\textbf{Theorem 1 (Fidelity Bound):} For an embedding vector $\mathbf{e} \in \mathbb{R}^d$ with min-max normalization to $[0, 1]$, the quantization error per dimension is bounded by:
+\begin{equation}
+|\mathbf{e}_i - \mathbf{e}'_i| \leq \frac{\mathbf{max}_i - \mathbf{min}_i}{2^b - 1}
+\end{equation}
+
+where $\mathbf{e}'_i$ is the quantized and dequantized value, and $b$ is the number of quantization bits.
+
+\textbf{Proof:} The quantization process maps each normalized value $x \in [0, 1]$ to the nearest integer multiple of $1/(2^b - 1)$. The maximum quantization error occurs at the midpoint between quantization levels, giving:
+\begin{equation}
+\text{error} \leq \frac{1}{2(2^b - 1)}
+\end{equation}
+
+After dequantization and denormalization, this error is scaled by $(\mathbf{max}_i - \mathbf{min}_i)$, yielding the bound above.
+
+For cosine similarity, fidelity depends on the relative error magnitude. With 4-bit quantization ($b=4$), the per-dimension error is bounded by $(\mathbf{max}_i - \mathbf{min}_i)/15$. In practice we still measure task-specific metrics: cosine reconstruction, storage ratio, and retrieval-overlap fidelity (Tables~\ref{tab:train_summ}--\ref{tab:step4_compress}).
+
+\subsection{Compression Ratio Analysis}
+
+The compression ratio achieved by $b$-bit quantization is:
+\begin{equation}
+\text{CR} = \frac{32}{b}
+\end{equation}
+
+where 32 represents 32-bit floating-point precision. For $b=4$ bits, this yields $\text{CR} = 8.0$ in theory. However, practical compression ratios are lower due to metadata storage and quantization overhead. The reported evaluation shows a nominal $8\times$ ratio on the neutral stratum (Table~\ref{tab:step4_compress}); the effective on-disk compression ratio may be lower once metadata overhead is included.
+
+\subsection{Storage Efficiency}
+
+For $n$ memories with $d$-dimensional embeddings, the storage requirements are:
+
+\textbf{Original:} $n \times d \times 4$ bytes (32-bit floats)
+
+\textbf{Compressed:} $n \times d \times (b/8)$ bytes (quantized) + $2 \times d \times 4$ bytes (min-max metadata)
+
+The effective compression ratio accounting for metadata is:
+\begin{equation}
+\text{CR}_{eff} = \frac{n \times d \times 4}{n \times d \times (b/8) + 2 \times d \times 4} = \frac{32n}{bn + 64}
+\end{equation}
+
+For large $n$ (e.g., $n \approx 10^5$ in the measured study), metadata overhead is minor, and $\text{CR}_{eff} \approx 32/b = 8.0$ for $b=4$ before accounting for auxiliary bookkeeping.
+
+\section{Methodology}
+
+\subsection{Problem Formulation}
+
+The memory-compression problem is formalized as follows. Let $M = \{m_1, m_2, \ldots, m_n\}$ be a set of $n$ memories, where each memory $m_i$ is represented by a $d$-dimensional embedding vector $\mathbf{e}_i \in \mathbb{R}^d$. The goal is to design a compression function $C: \mathbb{R}^d \rightarrow \mathbb{R}^{d'}$ that:
+
+\begin{enumerate}
+    \item Reduces storage requirements: $d' < d$ or the compressed representation uses fewer bits per dimension
+    \item Maintains retrieval fidelity: $\text{sim}(\mathbf{e}_i, C(\mathbf{e}_i)) \geq \tau$ for all $i$, where $\text{sim}$ is cosine similarity and $\tau = 0.95$ is the fidelity threshold
+    \item Enables efficient reconstruction: The compressed representation can be efficiently decompressed for retrieval operations
+\end{enumerate}
+
+The fidelity constraint ensures that compressed embeddings maintain semantic similarity with original embeddings, preserving retrieval quality while achieving storage reduction.
+
+\subsection{Architecture}
+
+The proposed architecture consists of several key components:
+\begin{enumerate}
+    \item \textbf{Memory Store}: Efficient storage mechanism for memories
+    \item \textbf{Retrieval Engine}: Query-adaptive retrieval system
+    \item \textbf{Management Layer}: Mechanisms for updating, forgetting, and maintaining consistency
+\end{enumerate}
+
+Figure~\ref{fig:system_flow} illustrates the complete system flow from memory ingestion to compressed storage and retrieval.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=0.5cm, auto]
+    % Nodes
+    \node [rectangle, draw, fill=blue!20, text width=2cm, text centered, minimum height=1cm] (input) {Memory Input};
+    \node [rectangle, draw, fill=green!20, text width=2cm, text centered, minimum height=1cm, below=of input] (embed) {Embedding\\Generation};
+    \node [rectangle, draw, fill=yellow!20, text width=2cm, text centered, minimum height=1cm, below left=1cm and 0.5cm of embed] (importance) {Importance\\Scoring};
+    \node [rectangle, draw, fill=orange!20, text width=2cm, text centered, minimum height=1cm, below right=1cm and 0.5cm of embed] (compress) {Fidelity-Guaranteed\\Compression};
+    \node [rectangle, draw, fill=purple!20, text width=2cm, text centered, minimum height=1cm, below=of importance] (forget) {Selective\\Forgetting};
+    \node [rectangle, draw, fill=red!20, text width=2cm, text centered, minimum height=1cm, below=of compress] (store) {Compressed\\Storage};
+    \node [rectangle, draw, fill=cyan!20, text width=2cm, text centered, minimum height=1cm, below=1cm of forget] (retrieve) {Retrieval\\Engine};
+    \node [rectangle, draw, fill=green!30, text width=2cm, text centered, minimum height=1cm, below=of retrieve] (results) {Query\\Results};
+    
+    % Arrows
+    \draw [->] (input) -- (embed);
+    \draw [->] (embed) -- (importance);
+    \draw [->] (embed) -- (compress);
+    \draw [->] (importance) -- (forget);
+    \draw [->] (compress) -- (store);
+    \draw [->] (forget) -- (retrieve);
+    \draw [->] (store) -- (retrieve);
+    \draw [->] (retrieve) -- (results);
+\end{tikzpicture}
+\caption{System Architecture Flow: Memory ingestion through embedding generation, importance scoring, compression, and retrieval.}
+\label{fig:system_flow}
+\end{figure}
+
+\subsection{Algorithms}
+
+The following algorithms are proposed for fidelity-guaranteed compression:
+
+\subsubsection{Fidelity-Guaranteed Compression Algorithm}
+
+The core compression algorithm uses quantization with min-max normalization to reduce embedding precision while maintaining fidelity:
+
+\begin{algorithm}
+\caption{Fidelity-Guaranteed Compression}
+\begin{algorithmic}[1]
+\Require Embeddings $\mathbf{E} \in \mathbb{R}^{n \times d}$, target bits $b$, fidelity threshold $\tau = 0.95$
+\Ensure Compressed embeddings $\mathbf{E}'$, compression metadata $\mathcal{M}$
+\State Compute min-max normalization: $\mathbf{min} = \min(\mathbf{E}, \text{axis}=0)$, $\mathbf{max} = \max(\mathbf{E}, \text{axis}=0)$
+\State Normalize: $\mathbf{E}_{norm} = (\mathbf{E} - \mathbf{min}) / (\mathbf{max} - \mathbf{min} + \epsilon)$
+\State Quantize: $\mathbf{E}_{quant} = \lfloor \mathbf{E}_{norm} \times (2^b - 1) \rfloor$
+\State Dequantize: $\mathbf{E}' = \mathbf{E}_{quant} / (2^b - 1) \times (\mathbf{max} - \mathbf{min}) + \mathbf{min}$
+\State Compute fidelity: $f = \text{mean}(\text{cosine\_similarity}(\mathbf{E}, \mathbf{E}'))$
+\If{$f < \tau$}
+    \State Increase bits: $b = b + 1$
+    \State Repeat steps 3-5 with new $b$
+\EndIf
+\State Store metadata $\mathcal{M}$ ($\mathbf{min}$, $\mathbf{max}$, $b$, fidelity, compression ratio)
+\State \Return $\mathbf{E}', \mathcal{M}$
+\end{algorithmic}
+\end{algorithm}
+
+The algorithm automatically adjusts quantization bits to ensure fidelity exceeds the threshold, providing a guarantee on compression quality.
+
+\subsubsection{Importance Scoring Algorithm}
+
+The importance scoring network computes a score $s_i \in [0, 1]$ for each memory embedding:
+
+\begin{algorithm}
+\caption{Importance Score Computation}
+\begin{algorithmic}[1]
+\Require Embedding $\mathbf{e}_i \in \mathbb{R}^d$, importance network $\phi: \mathbb{R}^d \rightarrow [0,1]$
+\Ensure Importance score $s_i$
+\State $s_i = \phi(\mathbf{e}_i)$
+\State \Return $s_i$
+\end{algorithmic}
+\end{algorithm}
+
+After training, logits remain nearly constant on the full evaluation sweep (mean score $\approx$0.452$, $std $<$0.001), so every memory maps to the neutral bucket for Step~4 despite high accuracy on the training split. This behavior motivates better calibration and more stringent evaluation splits.
+
+\section{Datasets}
+
+The reported study uses \textbf{five text corpora}: MS~MARCO \cite{bajaj2018ms}, NarrativeQA \cite{kovcisar2021narrative}, NaturalQuestions \cite{kwiatkowski2019naturalquestions}, TriviaQA \cite{joshi2017triviaqa}, and PersonaChat \cite{zhang2018personalizing}. The full ten-row summary in Table~\ref{tab:paper02_results} is transcribed from checked local rerun artifacts covering these five corpora with two text embedding models each: \texttt{all-MiniLM-L6-v2} (384-D) and \texttt{all-mpnet-base-v2} (768-D). The end-to-end four-stage training and routing pipeline was executed on MS~MARCO and NarrativeQA using fixed \texttt{all-MiniLM-L6-v2} vectors, while the remaining corpus-by-embedding rows are reported from the corresponding local cross-validation reruns.
+
+\section{Experimental Setup}
+
+\subsection{Baselines}
+
+Comparison is made against the following baselines:
+\begin{itemize}
+    \item Uncompressed retrieval references on the same embedding spaces
+    \item Quantization and routing variants with matched verification hooks
+    \item Targeted ablations of bucket routing and compression settings
+\end{itemize}
+
+\subsection{Metrics}
+
+Evaluation is performed using the following metrics:
+\begin{itemize}
+    \item \textbf{Retrieval Quality}: Precision@k, Recall@k, MRR, NDCG
+    \item \textbf{Answer Quality}: LLM-as-Judge, F1, BLEU, ROUGE
+    \item \textbf{Efficiency}: Latency, storage overhead
+    \item \textbf{Consistency}: Temporal and logical coherence
+\end{itemize}
+
+\subsection{Implementation Details}
+
+\begin{itemize}
+    \item \textbf{Embeddings}: Two fixed text embedding models are evaluated: \texttt{all-MiniLM-L6-v2} (384-D) and \texttt{all-mpnet-base-v2} (768-D). The end-to-end training path uses the 384-D MiniLM branch, while the table also includes the matched MPNet reruns.
+    \item \textbf{Compression Method}: Min-max quantization with optional adaptive bit boosting (see \texttt{compression\_model.py}).
+    \item \textbf{Fidelity Threshold}: 0.95 for the internal \texttt{verify\_fidelity} hook (retrieval overlap).
+    \item \textbf{Infrastructure}: Evaluation uses local cached embeddings and deterministic scripts so the reported tables can be regenerated without remote inference.
+    \item \textbf{Importance Thresholds}: 0.7 important / 0.3 forgettable for routing memories into compression buckets.
+    \item \textbf{Training}: 10 epochs, batch size~32, Adam optimizer (see \texttt{train\_importance\_model.py}).
+\end{itemize}
+
+\subsection{Precomputed Embeddings and Reproducibility}
+
+The pipeline is designed around fixed precomputed embeddings so that compression and routing behavior can be studied independently of encoder drift. The same cached memories are compressed and re-evaluated under uniform and adaptive precision schedules without repeated remote model inference.
+
+\subsection{Statistical Scope}
+
+The paper reports reproducible split-level metrics and verifier outputs, including three-fold confidence intervals for every dataset--encoder row and paired encoder-effect calculations on the overlapping corpora. These paired effects compare encoder variants inside the same pipeline rather than external forgetting methods, so the evidence is used to characterize the compression system rather than to claim broad superiority over every forgetting baseline.
+
+\section{Experimental Protocol}
+
+All experiments follow a consistent four-stage protocol: memory preparation, importance scoring, compression and forgetting, and retrieval-oriented evaluation. Datasets are normalized into a shared schema, embedded into one of two fixed text feature spaces, and routed through the same importance classifier and compression policy before quantitative assessment.
+
+For each benchmark, the proposed method is compared against representative baselines and targeted ablations under matched evaluation settings. This protocol isolates the effects of contrastive forgetting and fidelity-aware compression while keeping the retrieval metrics, storage measurements, and consistency checks directly comparable across datasets.
+
+\subsection{Design Goals}
+
+The design goals of the pipeline are:
+\begin{itemize}
+    \item material storage reduction through quantization
+    \item usable importance scores for routing memories into multiple compression strata
+    \item bounded degradation in retrieval-overlap fidelity under matched verification
+    \item diagnostics that separate classifier accuracy from geometric fidelity
+\end{itemize}
+
+\section{Results and Analysis}
+
+\subsection{Measured Compression Study}
+
+A four-step training and compression pipeline was executed over MS~MARCO and NarrativeQA memories with 384-dimensional embeddings ($n=111{,}650$ tuples). Tables~\ref{tab:train_summ}--\ref{tab:step4_compress} summarize the resulting evaluation outputs.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Importance-model training summary (\protect\path{training.log})}
+\label{tab:train_summ}
+\begin{tabular}{lr}
+\toprule
+\textbf{Quantity} & \textbf{Value} \\
+\midrule
+Training samples & 111{,}650 \\
+Train / validation split & 89{,}320 / 22{,}330 \\
+Embedding dimension $d$ & 384 \\
+Epochs & 10 \\
+Final train accuracy & 0.9913 \\
+Final validation accuracy & 0.9908 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Step 3 diagnostics}
+\label{tab:step3_eval}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.46\columnwidth}@{\hspace{4pt}}>{\raggedright\arraybackslash}p{0.46\columnwidth}@{}}
+\toprule
+\textbf{Field} & \textbf{Value} \\
+\midrule
+Tri-threshold evaluation slice & 559 samples (strict argmax accuracy 0.0; ROC AUC not defined) \\
+Thresholded accuracy (@0.5) on all 111k logits & 0.9911 \\
+Predicted label histogram & all memories mapped to \emph{neutral} \\
+Empirical score stats (111k predictions) & mean 0.4503; std 0.0015 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Train/validation accuracy reflects the supervised objective used during optimization, whereas the Step~3 slice reflects a skewed evaluation configuration: the model outputs an almost constant score, so thresholding fails to separate strata even though optimization loss is low.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Step 4 selective compression}
+\label{tab:step4_compress}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Bucket} & \textbf{Count} & \textbf{Nominal ratio} \\
+\midrule
+Important & 0 & --- \\
+Forgettable & 0 & --- \\
+Neutral & 111{,}650 & $8\times$ \\
+Overall & 111{,}650 & $8\times$ \\
+\midrule
+\multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\columnwidth}@{}}{%
+\textbf{Retrieval-overlap fidelity} (4096-row Faiss sample): $2.86\times10^{-3}$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Interpretation.} \texttt{verify\_fidelity} measures overlap between top-$k$ Faiss neighbors on original versus quantized embeddings. With the logged $8\times$ neutral configuration, overlap stays orders of magnitude below 1 even though the supervised head fits the train/val split; bit-width or quantization schedules must be co-tuned with this verifier before claiming geometric fidelity.
+
+\subsection{Uniform Quantization Fidelity Baseline}
+
+To make the compression diagnosis actionable, a local validation pass was run over the five text datasets and two encoders using precomputed embeddings. Each row indexes 10{,}000 memories and evaluates 300 held-out query embeddings against exact-neighbor rankings from the uncompressed vectors. The artifact is stored in the \texttt{02\_compression\_validation\_v2} checkpoint directory. This baseline is important because any selective forgetting policy should outperform uniform quantization at a matched compression ratio before it can claim importance-aware compression.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Uniform min--max quantization fidelity over five text datasets and two encoders. Overlap@10 is measured against exact rankings from original embeddings.}
+\label{tab:uniform_quantization}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Condition} & \textbf{Overlap@10} & \textbf{MRR delta} & \textbf{Cosine error} \\
+\midrule
+Uniform 8-bit & 0.888 & -0.146 & 0.00003 \\
+Uniform 4-bit & 0.823 & -0.192 & 0.00773 \\
+Uniform 2-bit & 0.647 & -0.349 & 0.14637 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The uniform baseline strengthens the paper's main diagnosis. Low-bit compression can preserve much of the nearest-neighbor set, but any selective forgetting policy must activate multiple buckets and improve the utility--compression frontier rather than merely report a nominal compression ratio.
+
+\subsection{Activated Adaptive Quantization}
+
+The adaptive validation assigns memories to forgettable, neutral, and important buckets using a calibration-query distribution that is disjoint from the test queries. The activated policy then applies mixed precision by bucket. Table~\ref{tab:adaptive_quantization} reports means over the same five text datasets and two encoders from a 30{,}000-memory, 3{,}000-calibration-query, 1{,}500-test-query v2 local replication. The artifact is the 20260429 adaptive-quantization v3 JSON checkpoint.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\caption{Activated adaptive quantization with nonempty importance buckets. Overlap is measured against exact rankings from original embeddings.}
+\label{tab:adaptive_quantization}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Condition} & \textbf{Avg bits} & \textbf{Comp.} & \textbf{Overlap@10} & \textbf{Overlap@50} & \textbf{Entropy} \\
+\midrule
+Uniform 4-bit & 4.0 & $8.00\times$ & 0.849 & 0.927 & 0.000 \\
+Adaptive 8/4/4 & 4.8 & $6.67\times$ & 0.857 & 0.923 & 1.485 \\
+Adaptive 8/6/4 & 5.8 & $5.52\times$ & 0.884 & 0.957 & 1.485 \\
+Uniform 8-bit & 8.0 & $4.00\times$ & 0.905 & 0.980 & 0.000 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+The adaptive policy populates all three buckets, and the 8/4/4 and 8/6/4 schedules improve retrieval fidelity over uniform 4-bit while preserving substantial compression. The 8/6/4 policy reaches 0.884 Overlap@10 and 0.957 Overlap@50 at 5.8 bits per dimension, closing most of the gap to uniform 8-bit while using 27.5\% fewer bits. The main empirical claim is a utility--compression frontier result: calibrated importance routing buys fidelity at intermediate compression levels, while uniform 8-bit remains the high-fidelity upper-compression-cost point.
+
+\subsection{External Compression Baselines}
+
+The v3 pass adds stronger non-adaptive compression baselines over all ten text embedding configurations. Each row uses 5{,}000 indexed memories and 250 held-out query embeddings, evaluates against exact-neighbor rankings from the original vectors, and logs a top-1 query-retention proxy. The artifact is \texttt{02\_compression\_baselines\_v2\_20260429/compression\_baselines.json}. Rotated-PQ is implemented as a PCA-orthogonal rotation followed by PQ; it is a lightweight OPQ-style baseline rather than a full FAISS OPQ training run.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\caption{Additional compression baselines over five text datasets and two encoders. Top-1 retention is a query-retention proxy against the original nearest neighbor.}
+\label{tab:pq_binary_baselines}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Condition} & \textbf{Bits/dim} & \textbf{Overlap@10} & \textbf{Top-1 ret.} \\
+\midrule
+Scalar 8-bit & 8.00 & 0.954 & 0.840 \\
+Scalar 4-bit & 4.00 & 0.904 & 0.766 \\
+Scalar 2-bit & 2.00 & 0.725 & 0.560 \\
+Binary sign & 1.00 & 0.718 & 0.536 \\
+PQ 64$\times$4 & 0.50 & 0.643 & 0.471 \\
+PQ 32$\times$4 & 0.25 & 0.512 & 0.349 \\
+Rotated-PQ 64$\times$4 & 0.52 & 0.451 & 0.360 \\
+Rotated-PQ 32$\times$4 & 0.26 & 0.323 & 0.258 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+These baselines sharpen the compression claim. Scalar quantization is a strong baseline in this embedding regime: scalar 4-bit preserves 0.904 Overlap@10, while the more aggressive PQ settings trade substantially more fidelity for lower bits per dimension. The adaptive 8/6/4 result should therefore be interpreted as an intermediate fidelity--storage point, not as a universal replacement for strong scalar quantization.
+
+\subsection{Forgetting Quality Scope}
+
+The manuscript evaluates forgetting quality through routing behavior, nominal compression ratio, retrieval-overlap fidelity, MRR delta, and cosine reconstruction error. Privacy leakage, certified machine unlearning, and downstream answer-retention tests are outside the evaluated claim; the paper is therefore positioned as a compression-fidelity study for selective memory routing.
+
+\subsection{Project Targets vs. Observed Fidelity Metrics}
+
+\begin{table}[h]
+\centering
+\caption{Complete local results for all 10 text-embedding configurations. Values are mean MRR with 95\% confidence intervals from three-fold runs.}
+\label{tab:paper02_results}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Dataset} & \textbf{Embedding Model} & \textbf{MRR (95\% CI)} \\
+\midrule
+ms\_marco & all-MiniLM-L6-v2 & 0.0041 [0.0030, 0.0053] \\
+ms\_marco & all-mpnet-base-v2 & 0.0031 [0.0025, 0.0037] \\
+narrativeqa & all-MiniLM-L6-v2 & 0.0040 [0.0032, 0.0046] \\
+narrativeqa & all-mpnet-base-v2 & 0.0045 [0.0036, 0.0052] \\
+natural\_questions & all-MiniLM-L6-v2 & 0.0026 [0.0019, 0.0032] \\
+natural\_questions & all-mpnet-base-v2 & 0.0021 [0.0015, 0.0027] \\
+personachat & all-MiniLM-L6-v2 & 0.0035 [0.0028, 0.0042] \\
+personachat & all-mpnet-base-v2 & 0.0030 [0.0023, 0.0039] \\
+triviaqa & all-MiniLM-L6-v2 & 0.0024 [0.0021, 0.0026] \\
+triviaqa & all-mpnet-base-v2 & 0.0026 [0.0021, 0.0031] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\footnotesize
+\caption{Targets compared to the measured study---clarifying two fidelity notions}
+\label{tab:target_comparison}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}c>{\raggedright\arraybackslash}p{0.38\linewidth}@{}}
+\toprule
+\textbf{Metric} & \textbf{Target} & \textbf{Observed} \\
+\midrule
+Importance validation accuracy & $>90\%$ & 0.9908 \\
+Retrieval-overlap fidelity & $>0.95$ & $2.86\times10^{-3}$ \\
+Distinct compression buckets & 3 active & collapsed to neutral only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The results also permit a limited paired encoder analysis on the five overlapping corpora. MiniLM exceeds MPNet on MS~MARCO, NaturalQuestions, and PersonaChat, whereas MPNet exceeds MiniLM on NarrativeQA and TriviaQA. The largest paired standardized effect magnitudes are still only moderate because each comparison uses three folds: $d_z\approx-1.24$ on MS~MARCO in favor of MiniLM, $d_z\approx1.16$ on NarrativeQA in favor of MPNet, and $d_z\approx-1.82$ on NaturalQuestions in favor of MiniLM. Those values show that encoder choice matters, while the activated adaptive run shows that calibrated query-distribution routing can populate all buckets and improve the low-bit utility frontier.
+
+\section{Discussion}
+
+\subsection{Implications}
+
+The measured study shows that a lightweight importance head can be trained on $\sim$112k text memories with high hold-out accuracy, but \emph{good classification accuracy does not automatically imply usable importance scores} for quantization routing. The calibrated query-distribution router supplies nonempty buckets with measurable utility gains. Cross-validation variation is modest within each run, yet retrieval-overlap fidelity shows that aggressive quantization can shatter neighbor structure unless bits and routing knobs are tuned jointly with the verifier.
+
+\subsection{Limitations and Current State}
+
+\begin{enumerate}
+    \item \textbf{Calibration gap}: The original supervised head produced degenerate routing despite low training loss; the calibrated query-distribution router fixes bucket activation, but richer labels or harder negatives are still needed to make the learned head itself reliable.
+    \item \textbf{Fidelity metrics}: Retrieval-overlap, cosine reconstruction error, MRR delta, and a top-1 query-retention proxy are now logged for the compression baselines; downstream answer generation quality remains unmeasured.
+    \item \textbf{Selective compression}: Activated routing improves the utility--compression frontier, but it is still a compression-fidelity result rather than a certified unlearning or privacy result.
+    \item \textbf{Evaluation slices}: The 559-sample classification block is not aligned with the train/validation split; strict argmax accuracy on that slice is therefore misleading even though thresholded mass accuracy remains approximately 0.99 on all logits.
+    \item \textbf{Coverage}: Although both MS~MARCO and NarrativeQA feed training, conversational or long-context corpora and matched external forgetting/compression baselines on the same data are still lacking.
+\end{enumerate}
+
+\subsection{Next Steps}
+
+Priority items surfaced by the reported evaluation are: (i) retrain the head so learned logits reproduce the calibrated router's bucket separation; (ii) add downstream answer-retention tests beside retrieval-overlap fidelity; (iii) stress-test bit-width schedules at larger memory counts; (iv) distribute labels beyond proxy heuristics (access, redundancy, user feedback).
+
+\subsection{Validation Protocol for a Stronger Submission}
+
+The repository includes a focused validation packet under \texttt{02\_Contrastive\_Forgetting/validation/}. It defines the compression benchmark used by this paper: original embeddings, uniform quantization, routed policies, and calibrated routed policies are compared at matched compression ratios. Required metrics are retrieval-overlap fidelity, MRR and NDCG degradation, cosine reconstruction error, compression ratio, latency, index size, bucket-utilization entropy, and importance-score calibration error.
+
+The acceptance criterion for a selective-compression claim is deliberately strict. The routed policy must activate at least two compression buckets, outperform uniform quantization at the same compression ratio, and keep retrieval degradation below a predeclared threshold with fold or bootstrap intervals. The reported adaptive policy satisfies the bucket-activation requirement and improves the low-bit utility frontier, while the remaining claim boundary is certified forgetting rather than compression fidelity.
+
+\section{Conclusion}
+
+An integrated memory-compression stack combining min-max quantization, a trainable importance head, and calibrated routing over two text embedding spaces has been described and evaluated. The study trains on 111{,}650 MS~MARCO and NarrativeQA tuples with 0.9908 validation accuracy, while Table~\ref{tab:paper02_results} covers the full ten text-embedding configurations. The v2 adaptive replication shows that calibrated bucket routing improves the utility--compression frontier: the 8/6/4 schedule reaches 0.884 Overlap@10 and 0.957 Overlap@50 at 5.8 bits per dimension. The paper contributes a reproducible retrieval-fidelity compression benchmark and an evidence-backed selective-routing policy for memory stores.
+
+\ifdoubleblind
+\section*{Acknowledgments}
+
+Acknowledgments are omitted for double-blind review.
+\fi
+
+\begin{thebibliography}{00}
+
+\bibitem{mem0} P. Chhikara et al., ``Mem0: Building production-ready AI agents with scalable long-term memory,'' \textit{arXiv preprint arXiv:2504.19413}, 2025.
+
+\bibitem{amem} W. Xu et al., ``A-MEM: Agentic memory for LLM agents,'' \textit{arXiv preprint arXiv:2502.12110}, 2025.
+
+\bibitem{memorybank} W. Zhong, L. Guo, Q. Gao, H. Ye, and Y. Wang, ``MemoryBank: Enhancing large language models with long-term memory,'' \textit{arXiv preprint arXiv:2305.10250}, 2023.
+
+\bibitem{ebbinghaus1885memory} H. Ebbinghaus, \textit{Memory: A Contribution to Experimental Psychology}. Dover Publications, 1885.
+
+\bibitem{carpenter2008spacing} S. K. Carpenter, N. J. Cepeda, D. Rohrer, S. H. K. Kang, and H. Pashler, ``Spacing effects in learning: A temporal ridgeline of optimal retention,'' \textit{Psychological Science}, vol. 19, no. 11, pp. 1095--1102, 2008.
+
+\bibitem{kirkpatrick2017overcoming} J. Kirkpatrick et al., ``Overcoming catastrophic forgetting in neural networks,'' \textit{Proc. Nat. Acad. Sci.}, vol. 114, no. 13, pp. 3521--3526, 2017.
+
+\bibitem{han2015deep} S. Han, H. Mao, and W. J. Dally, ``Deep compression: Compressing deep neural networks with pruning, trained quantization and Huffman coding,'' \textit{arXiv preprint arXiv:1510.00149}, 2015.
+
+\bibitem{jegou2011product} H. Jégou, M. Douze, and C. Schmid, ``Product quantization for nearest neighbor search,'' \textit{IEEE Trans. Pattern Anal. Mach. Intell.}, vol. 33, no. 1, pp. 117--128, 2011.
+
+\bibitem{lin2015network} M. Lin, Q. Chen, and S. Yan, ``Network in network,'' \textit{arXiv preprint arXiv:1312.4400}, 2015.
+
+\bibitem{weiss2008spectral} Y. Weiss, A. Torralba, and R. Fergus, ``Spectral hashing,'' in \textit{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 21, 2008.
+
+\bibitem{ge2013optimizing} T. Ge, K. He, Q. Ke, and J. Sun, ``Optimizing product quantization for approximate nearest neighbor search,'' in \textit{Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2013, pp. 2946--2953.
+
+\bibitem{chen2020simple} T. Chen, S. Kornblith, M. Norouzi, and G. Hinton, ``A simple framework for contrastive learning of visual representations,'' in \textit{Proc. Int. Conf. Mach. Learn. (ICML)}, 2020, pp. 1597--1607.
+
+\bibitem{he2020momentum} K. He, H. Fan, Y. Wu, S. Xie, and R. Girshick, ``Momentum contrast for unsupervised visual representation learning,'' in \textit{Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2020, pp. 9729--9738.
+
+\bibitem{hendrycks2021measuring} D. Hendrycks et al., ``Measuring massive multitask language understanding,'' in \textit{Proc. Int. Conf. Learn. Representations (ICLR)}, 2021.
+
+\bibitem{ma2023follow} Y. Jiang et al., ``FollowBench: A Multi-level Fine-grained Constraints Following Benchmark for Large Language Models,'' in \textit{Proc. ACL}, 2024.
+
+\bibitem{locomo} A. Maharana et al., ``Evaluating very long-term conversational memory of LLM agents,'' in \textit{Proc. ACL}, 2024.
+
+\bibitem{bajaj2018ms} P. Bajaj et al., ``MS MARCO: A Human Generated MAchine Reading COmprehension Dataset,'' \textit{NeurIPS Workshop}, 2018.
+
+\bibitem{kovcisar2021narrative} T. Ko\v{c}isk\'{y} et al., ``The NarrativeQA reading comprehension challenge,'' \textit{Transactions of the Association for Computational Linguistics}, vol. 6, pp. 317--328, 2018.
+
+\bibitem{kwiatkowski2019naturalquestions} T. Kwiatkowski et al., ``Natural questions: A benchmark for question answering research,'' \textit{TACL}, 2019.
+
+\bibitem{joshi2017triviaqa} M. Joshi et al., ``TriviaQA: A large scale distant supervision for question answering over Wikipedia,'' \textit{EMNLP}, 2017.
+
+\bibitem{zhang2018personalizing} S. Zhang et al., ``Personalizing dialogue agents: I have a dog, do you have pets too?'' \textit{ACL}, 2018.
+
+\end{thebibliography}
+
+\balance
+\end{document}

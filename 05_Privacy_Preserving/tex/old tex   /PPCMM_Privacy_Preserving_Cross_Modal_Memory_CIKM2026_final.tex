@@ -1,0 +1,806 @@
+\newif\ifdoubleblind
+\doubleblindtrue
+\ifdoubleblind
+\documentclass[sigconf,review,anonymous]{acmart}
+\else
+\documentclass[sigconf]{acmart}
+\fi
+\setcopyright{none}
+\acmYear{2026}
+\copyrightyear{2026}
+\acmConference[CIKM '26]{The 35th ACM International Conference on Information and Knowledge Management}{November 9--11, 2026}{Rome, Italy}
+\acmBooktitle{The 35th ACM International Conference on Information and Knowledge Management (CIKM '26), November 9--11, 2026, Rome, Italy}
+\acmDOI{10.1145/nnnnnnn.nnnnnnn}
+\acmISBN{978-x-xxxx-xxxx-x/YYYY/MM}
+
+\usepackage{amsmath,amsfonts}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usepackage{microtype}
+\setlength{\columnsep}{18pt}
+\setlength{\emergencystretch}{2em}
+
+\usetikzlibrary{shapes.geometric, arrows, positioning, fit, calc, shapes.multipart}
+
+\tikzset{
+    box/.style = {rectangle, draw, fill=blue!20, text width=11.5em, text centered, rounded corners, minimum height=4em},
+    line/.style = {draw, -latex'},
+    cloud/.style = {draw, ellipse, fill=red!20, node distance=5cm, minimum height=5em}
+}
+
+\title{Privacy-Aware Imaging Memory Retrieval: Utility Snapshot and Differential-Privacy Calibration}
+
+\ifdoubleblind
+\author{Anonymous Authors}
+\affiliation{
+  \institution{Institutions omitted for double-blind review}
+  \country{}
+}
+\email{}
+\else
+\author{Shubhavi Arya}
+\affiliation{
+  \institution{Luddy School of Informatics, Computing, and Engineering, Indiana University}
+  \city{Bloomington}
+  \state{IN}
+  \country{USA}
+}
+\affiliation{
+  \institution{Aria Alessia Research Foundation}
+  \city{Oregon}
+  \country{USA}
+}
+\email{aryas@iu.alumni.edu}
+\author{Minakshi Arya}
+\affiliation{
+  \institution{Department of Computer Science, North Dakota State University}
+  \city{Fargo}
+  \state{ND}
+  \country{USA}
+}
+\affiliation{
+  \institution{Aria Alessia Research Foundation}
+  \city{Oregon}
+  \country{USA}
+}
+\email{minakshi.arya@ndsu.edu}
+\author{Saatvik Arya}
+\affiliation{
+  \institution{Information School, University of Washington}
+  \city{Seattle}
+  \state{WA}
+  \country{USA}
+}
+\email{arya3@uw.edu}
+\fi
+
+\begin{CCSXML}
+<ccs2012>
+   <concept>
+       <concept_id>10002951.10003317.10003338</concept_id>
+       <concept_desc>Information systems~Retrieval models and ranking</concept_desc>
+       <concept_significance>500</concept_significance>
+       </concept>
+   <concept>
+       <concept_id>10002978.10002991.10002993</concept_id>
+       <concept_desc>Security and privacy~Privacy-preserving protocols</concept_desc>
+       <concept_significance>500</concept_significance>
+       </concept>
+   <concept>
+       <concept_id>10010147.10010257.10010293.10010294</concept_id>
+       <concept_desc>Computing methodologies~Neural networks</concept_desc>
+       <concept_significance>300</concept_significance>
+       </concept>
+ </ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Information systems~Retrieval models and ranking}
+\ccsdesc[500]{Security and privacy~Privacy-preserving protocols}
+\ccsdesc[300]{Computing methodologies~Neural networks}
+
+\keywords{privacy-preserving retrieval, memory systems, differential privacy, large language models}
+
+\begin{document}
+
+\begin{abstract}
+Privacy-aware memory retrieval is studied as a release-and-retrieval problem over embedding memories. PPCMM combines clipping, Gaussian perturbation, privatized similarity scoring, and explicit adversary evaluation for membership, attribute, and reconstruction leakage. The open-domain utility snapshot covers MS~MARCO with 1{,}000 indexed memories and 1{,}000 queries using a fixed BAAI/bge-large-en-v1.5 encoder, yielding MRR 0.0051, Precision@1 0.0017, Precision@10 0.0010, and NDCG@10 0.0047. Because simple Gaussian release alone gives a poor privacy--utility tradeoff, the paper evaluates a private-prototype mechanism over larger local protocols. In the fresh transformer-subset rerun, scrubbed DP prototypes at $\epsilon=8$ reduce released-prototype membership advantage to 0.021 and latent-attribute advantage to 0.034 while retaining 0.808 top-10 retrieval overlap after server-side reranking. At $\epsilon=16$, retention improves to 0.877 with weaker privacy. Transcript attacks show that the deployable interface must expose rank-only identifiers, forbid scores, and enforce a one-query unaudited budget; additional class-label attacks test real-label leakage on medical-image embeddings. The contribution is a reproducible privacy-risk evaluation of memory representations and a prototype-based mechanism that materially reduces embedding-level leakage while preserving bounded candidate retrieval.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Persistent memory is attractive for LLM systems, but it becomes risky when the stored records are sensitive and retrieval must operate over released embeddings or scores. Privacy-sensitive retrieval matters in settings such as clinical record lookup, regulated enterprise search, and personalized assistants that need long-term memory without exposing the underlying data distribution \cite{brown2020language, raffel2023exploring, lewis2020retrieval, ram2023incontext}.
+
+LLM memory systems extend short prompt context by storing prior information and retrieving it later, typically through dense similarity search over embedding spaces \cite{mem0, amem, zep2023, johnson2019billion, malkov2018efficient}. In many deployed systems, however, privacy enters only as a deployment concern rather than as an explicit design constraint inside the retrieval pipeline.
+
+Three issues make that setting hard. Privacy is usually added after the retrieval pipeline has already been designed \cite{mem0, amem, zep2023}; similarity search can still leak information through vectors or scores; and many papers stop at mechanism description without evaluating the attack surface that the mechanism is supposed to reduce.
+
+PPCMM studies that problem directly. Noise is injected at the embedding stage, clipping is made explicit, and the retrieval path is written so that privacy accounting, utility loss, and adversarial leakage can be measured under the same release interface.
+
+Three design elements are emphasized. First, embeddings can be clipped and perturbed before storage and retrieval, yielding a scoped $(\epsilon, \delta)$ accounting path for the released representation. Second, similarity scoring can be performed on privatized embeddings or private prototypes so utility loss can be measured directly. Third, the evaluation separates open-domain retrieval utility from adversarial privacy validation, so the mechanism is judged by both retrieval retention and attack advantage.
+
+The reported evaluation is organized around three complementary artifacts: an MS~MARCO utility snapshot, Gaussian-release attack sweeps, and private-prototype attacks over text and medical-image embeddings. Together these runs make the privacy claim empirical and reproducible rather than purely architectural.
+
+\section{Related Work and Literature Review}
+
+The closest background comes from three areas: embedding-based retrieval \cite{johnson2019billion,malkov2018efficient}, differentially private learning and release mechanisms \cite{dp, dp-sgd}, and multimodal retrieval models that motivate broader cross-modal privacy evaluation \cite{clip, alayrac2022large, cca,Frome}.
+
+Dense retrieval scales well, but it is usually tuned only for utility \cite{johnson2019billion,malkov2018efficient}. Differential privacy instead asks how much a released output can change when one record is added or removed \cite{dp}. The Gaussian mechanism gives one standard way to enforce that bound \cite{dp-sgd}, although most prior use in deep learning has focused on training rather than retrieval-time release.
+
+Vision-language and cross-modal retrieval models such as CLIP, Flamingo, CCA, and DeViSE \cite{clip, alayrac2022large, cca,Frome} explain why privacy-aware multimodal retrieval is an interesting direction. They are used as motivation; the populated benchmark in this paper is an embedding-memory privacy study over text and row-aligned image embeddings rather than a full cross-modal retrieval benchmark.
+
+Classical PIR \cite{pir} addresses a related but different privacy target: hiding which database record was accessed. That line is important conceptually, but it does not drop directly into dense embedding retrieval without major efficiency costs.
+
+The paper therefore focuses on one narrower design question: what happens when differential privacy is inserted directly into the embedding-retrieval path and evaluated as a retrieval mechanism rather than as a training recipe.
+
+\subsection{Gap Analysis}
+
+Privacy-aware retrieval still faces four practical gaps:
+\begin{enumerate}
+    \item The lack of formal privacy guarantees in memory retrieval
+    \item Absence of principled noise calibration for embedding privacy
+    \item Limited evaluation of privacy-utility trade-offs
+    \item Insufficient handling of similarity-score exposure under repeated retrieval
+\end{enumerate}
+
+The manuscript addresses those gaps through an explicit adversary model, scoped mechanism-level accounting, and a separate privacy-calibration study.
+
+\section{Novelty and Contributions}
+
+\subsection{Key Novelty}
+
+PPCMM is organized around three concrete pieces:
+
+\begin{itemize}
+    \item \textbf{Privacy-Aware Embedding Release}: Differential privacy mechanisms integrated directly into embedding generation, with clipping and calibrated Gaussian noise applied before storage or retrieval-time comparison.
+
+    \item \textbf{Privatized Similarity Retrieval}: Retrieval scores are computed from privatized embeddings rather than from raw records or unprotected vectors.
+
+    \item \textbf{Privacy-Utility and Attack-Evaluation Protocol}: A protocol separating utility benchmarking from privacy validation, with explicit attack surfaces for membership inference, linkage, and attribute inference.
+\end{itemize}
+
+\subsection{Why This Research is Novel}
+
+The manuscript is differentiated by three scoped claims:
+\begin{enumerate}
+    \item First, an architecture is studied in which differential privacy is integrated with memory retrieval under an explicit embedding-clipping and embedding-noise mechanism.
+    \item Second, the adversaries against which the mechanism is intended to help are specified, rather than privacy being treated as a generic label.
+    \item Third, the manuscript separates mechanism instrumentation, utility measurement, and attack validation so the private-prototype result is reported together with the utility limits of the open-domain retrieval snapshot.
+\end{enumerate}
+
+\section{Methodology}
+
+\subsection{Problem Formulation}
+
+Let $M = \{m_1,\ldots,m_n\}$ be a set of text memories represented by embedding vectors $e_i \in \mathbb{R}^d$. The goal is to retrieve relevant memories from the memory store while preserving privacy. Given a query $q$ with embedding $e_q$, the task is to find the top-$k$ memories that are semantically similar while ensuring that the retrieval process satisfies differential privacy at the embedding-release level.
+
+\subsection{Threat Model and Non-Goals}
+
+Three adversarial views are considered:
+\begin{itemize}
+    \item \textbf{Storage observer}: can inspect stored memory embeddings and their metadata after insertion into the memory system.
+    \item \textbf{Query observer}: can inspect privatized query embeddings or released similarity outputs during retrieval.
+    \item \textbf{Linkage attacker}: attempts to infer whether a candidate record, attribute, or paired modality example is present in the memory bank by comparing observed representations or scores.
+\end{itemize}
+
+The paper does not claim protection against a fully compromised training pipeline, direct access to raw plaintext records before privatization, or cryptographic private-information-retrieval adversaries. The intended scope is narrower: the mechanism is designed to reduce information leakage from released embeddings and similarity computations inside a retrieval-oriented memory system.
+
+\subsection{Privacy Mechanism}
+
+The Gaussian mechanism is applied after norm clipping. For each embedding $e_i$, the clipped representation is
+\begin{equation}
+\bar{e}_i = e_i \cdot \min\left(1,\frac{C}{\|e_i\|_2}\right),
+\end{equation}
+where $C$ is the clipping threshold. The privatized embedding is then computed as:
+
+\begin{equation}
+\tilde{e}_i = \bar{e}_i + \mathcal{N}(0, \sigma^2 C^2 I)
+\end{equation}
+
+where $\mathcal{N}(0, \sigma^2 C^2 I)$ is a $d$-dimensional Gaussian distribution with covariance scaled to the clipped norm. The privacy budget $\epsilon$ is controlled by the noise multiplier $\sigma$ through standard Gaussian-mechanism accounting \cite{dp}. Bounded embedding sensitivity after clipping is assumed; end-to-end transcript privacy for arbitrary repeated querying is outside the formal claim.
+
+For the Gaussian mechanism with sensitivity $\Delta$, the privacy guarantee is $(\epsilon, \delta)$-differential privacy where:
+
+\begin{equation}
+\sigma \geq \frac{\Delta\sqrt{2\ln(1.25/\delta)}}{\epsilon}
+\end{equation}
+
+The released object is the privatized embedding rather than the raw record. The resulting guarantee is a bound on that release mechanism, not a guarantee for every downstream retrieval transcript produced by repeated querying.
+
+\subsection{Privatized Similarity Retrieval}
+
+Retrieval is performed through the following similarity computation:
+
+\begin{equation}
+s(q, m_i) = \frac{\tilde{e}_q^T \tilde{e}_i}{\|\tilde{e}_q\| \|\tilde{e}_i\|}
+\end{equation}
+
+To ensure privacy, both the query and memory embeddings are privatized before computing similarities. This prevents information leakage through embedding proximity while preserving the semantic structure necessary for effective retrieval.
+
+\subsection{Privacy-Utility Trade-off}
+
+The trade-off between privacy and utility is controlled by the noise standard deviation $\sigma$. Larger $\sigma$ provides stronger privacy guarantees but degrades retrieval accuracy. This trade-off is formalized through the privacy-utility frontier:
+
+\begin{equation}
+\text{Utility}(\sigma) = \text{Precision@}k(\sigma), \quad \text{Privacy}(\sigma) = \epsilon(\sigma)
+\end{equation}
+
+The open-domain MS~MARCO utility run does not support a high-utility operating point: MRR is 0.0051 and NDCG@10 is 0.0047. The BGE metadata records no applied privacy operations for that utility snapshot, while the hash-fallback audit records the enabled privacy path applying Gaussian noise to each indexed memory. The stronger privacy-utility evidence therefore comes from the attack sweeps and private-prototype evaluation rather than from the BGE utility table alone.
+
+\subsection{Formal Privacy Analysis}
+
+Formal privacy guarantees are provided using the standard $(\epsilon, \delta)$-differential privacy framework. For the Gaussian mechanism with sensitivity $\Delta$, the privacy guarantee is:
+
+\begin{equation}
+\Pr[\mathcal{M}(D) \in S] \leq e^\epsilon \Pr[\mathcal{M}(D') \in S] + \delta
+\end{equation}
+
+where $\mathcal{M}$ is the mechanism, $D$ and $D'$ are neighboring databases, and $S$ is any output set. The privacy budget $\epsilon$ controls the strength of privacy protection, with smaller $\epsilon$ providing stronger guarantees. The BGE utility metadata records $\epsilon=1.0$ and $\delta=10^{-5}$ but zero consumed privacy operations; the hash-fallback audit records 500 applied privacy operations per 500-memory index build. Repeated query composition, adaptive probing, and transcript-level leakage are outside the formal bound.
+
+\subsection{Privatized Scoring Layer}
+
+A learned scoring layer can then be computed from privatized query and memory embeddings:
+
+\begin{equation}
+\alpha_{ij} = \text{softmax}\left(\frac{\tilde{e}_q^T W_q W_k^T \tilde{e}_i}{\sqrt{d}}\right)
+\end{equation}
+
+where $W_q$ and $W_k$ are learned projection matrices. In the text-memory evaluation, this layer acts as a learned retrieval scorer over privatized embeddings. The same mechanism can be reused across modalities when row-aligned embeddings and labels are available.
+
+\subsection{Architecture}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=0.65cm, auto, >=stealth']
+    \tikzset{
+        stage/.style = {rectangle, draw, fill=#1, rounded corners, minimum height=0.9cm, text width=2.8cm, text centered, font=\small\bfseries}
+    }
+
+    \node [stage=green!25] (query) {Text Query};
+    \node [stage=green!40, below=of query] (embed) {Embedding Layer};
+    \node [stage=yellow!40, below=of embed] (clip) {Norm Clipping + Gaussian Noise};
+    \node [stage=purple!35, below=of clip] (score) {Privatized Similarity Scoring};
+    \node [stage=cyan!30, below=of score] (store) {Memory Store (1,000)};
+    \node [stage=green!25, below=of store] (out) {Top-K Retrieved Memories};
+
+    \draw [->, thick] (query) -- (embed);
+    \draw [->, thick] (embed) -- (clip);
+    \draw [->, thick] (clip) -- (score);
+    \draw [->, thick] (score) -- (store);
+    \draw [->, thick] (store) -- (out);
+\end{tikzpicture}
+\caption{PPCMM architecture with clipped Gaussian privatization and text-memory retrieval.}
+\label{fig:architecture}
+\end{figure}
+
+Figure~\ref{fig:architecture} summarizes the PPCMM pipeline. Queries are embedded, optionally clipped and privatized, and then matched against a memory store. The utility, audit, and attack artifacts are treated as one experimental record when they reuse the same stored datasets, embeddings, and release interface, regardless of whether the job was executed locally or on the cluster.
+
+\section{Datasets}
+
+The primary transformer-encoder utility run for Paper 5 covers MS~MARCO \cite{bajaj2018ms}. The broader local audit covers five text corpora, and the privacy attack suite also uses row-aligned image embeddings with real class labels:
+\begin{itemize}
+    \item \textbf{MS~MARCO}: 1,000 memories and 1,000 queries
+    \item \textbf{Five-text audit}: MS~MARCO, NarrativeQA, NaturalQuestions, TriviaQA, and PersonaChat local Arrow splits
+    \item \textbf{Medical-image attack replication}: C-NMC, BMC, and Multi Cancer row-aligned ResNet50/DenseNet121 embedding shards
+\end{itemize}
+
+The utility run contains 1,000 indexed memories in total and uses one fixed BAAI/bge-large-en-v1.5 encoder.
+
+\section{Experimental Setup}
+
+\subsection{Environment and Configuration}
+
+Experiments use one fixed BAAI/bge-large-en-v1.5 encoder (1024 dimensions) for the MS~MARCO utility run. A separate local audit uses deterministic hash fallback embeddings to test broad dataset coverage and the applied privacy accounting path.
+
+\subsection{Reproducibility and Threat-Model Scope}
+
+The reported results are reproducible at the level of the utility run and attack suites. The BGE utility metadata records \texttt{privacy\_guarantee = not\_applied}, so the main utility table is separated from the privatized attack benchmarks. The hash-fallback audit validates that the enabled privacy path records applied Gaussian mechanisms, while the private-prototype attack suite evaluates the actual release surface used for the strongest privacy claim.
+
+\subsection{Attack-Oriented Evaluation Protocol}
+
+A privacy paper needs explicit adversarial validation. The completed attack evaluation therefore includes:
+\begin{itemize}
+    \item \textbf{Membership inference}: whether record presence can be inferred from stored or released embeddings.
+    \item \textbf{Reconstruction}: whether released representations allow member records to be reconstructed or matched.
+    \item \textbf{Attribute inference}: whether latent text attributes or real image class labels can be inferred from privatized outputs.
+\end{itemize}
+
+The repository includes a concrete attack-evaluation packet under \texttt{05\_Privacy\_Preserving/privacy\_validation/}. It specifies membership-inference, linkage, attribute-inference, and reconstruction-proxy attacks under released-embedding, score-access, top-$k$ transcript, and auxiliary-corpus threat models. The populated reporting fields include attack AUC, attack advantage, retrieval utility, privacy-operation counts, and an epsilon-indexed privacy--utility frontier.
+
+\subsection{Evaluation Metrics}
+
+Evaluation is reported using Precision@K, MRR, NDCG@10, and latency. The privacy metadata additionally reports epsilon target, delta, consumed operations, and guarantee status.
+
+\subsection{Unified Experiment Design}
+
+The paper is one privacy-interface experiment with several adversarial views. The independent variable is the release surface: raw or noisy embeddings, privatized scores, rank-only transcripts, and scrubbed private prototypes with server-side reranking. The controlled variables are the memory shards, query construction, attack budget, and retrieval metrics. The dependent variables are utility retention and leakage under membership, reconstruction, and attribute-inference attacks.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Single-experiment view of the privacy-aware retrieval study.}
+\label{tab:privacy_single_experiment}
+\begin{tabular}{@{}p{0.19\linewidth}p{0.36\linewidth}p{0.35\linewidth}@{}}
+\toprule
+\textbf{Stage} & \textbf{Release surface tested} & \textbf{Question answered} \\
+\midrule
+Utility snapshot & Non-private BGE retrieval metadata & What retrieval quality is available before formal privacy is applied? \\
+Raw release & Gaussian-noised embedding or score access & Does simple perturbation protect membership while keeping utility? \\
+Prototype release & Scrubbed DP prototypes plus server-side reranking & Can changing the interface reduce leakage while retaining candidates? \\
+Attack suite & Membership, reconstruction, latent attribute, real class labels & Which leakage channels remain measurable? \\
+Transcript audit & Rank-only, rounded-score, and score-access query transcripts & How much does repeated interface access leak? \\
+Deployment gate & Rank-only scrubbed prototypes with query-budget limits & Which release interface is allowed? \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This design keeps the manuscript from becoming a collection of separate privacy tests. The utility table, DP calibration sweep, membership attack, prototype evaluation, class-label replication, and transcript audit are all views of the same question: which memory-release interface is safe enough to expose while retaining useful retrieval candidates? The negative raw-release result is part of the experiment because it motivates the shift from perturbing individual vectors to changing the release surface.
+
+\subsection{Claim-to-Evidence Map}
+
+The central claim is not that the full application is private. The claim is that scrubbed private-prototype release with rank-only identifiers materially reduces embedding-level leakage compared with raw vector or score access while preserving bounded candidate retrieval under server-side reranking. Membership advantage, reconstruction advantage, attribute advantage, top-10 retention, candidate fraction, and transcript-budget leakage are therefore reported together. A release interface passes only when both the utility and leakage gates pass.
+
+\subsection{Risk Register}
+
+The unified experiment produces a deployment-oriented risk register. The goal is not to remove all privacy risk, but to identify which interface choices create unacceptable leakage and which mitigations are supported by the local evidence.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Risk register induced by the privacy-interface experiment.}
+\label{tab:privacy_risk_register}
+\begin{tabular}{@{}p{0.24\linewidth}p{0.32\linewidth}p{0.34\linewidth}@{}}
+\toprule
+\textbf{Risk} & \textbf{Observed signal} & \textbf{Mitigation in this paper} \\
+\midrule
+Raw-vector leakage & Membership and reconstruction probes remain meaningful & Do not expose raw embeddings \\
+Score leakage & Score-access transcripts expose more geometry than ranks & Forbid raw and rounded scores \\
+Repeated probing & Rank-only advantage rises with query budget & Enforce unaudited query limits \\
+Attribute leakage & Latent and class-label attributes can be inferred from releases & Use scrubbed prototypes and audit per shard \\
+Utility collapse & Strong noise can erase useful retrieval candidates & Keep server-side reranking over private prototypes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This risk register is the operational interpretation of the results. A mechanism row with low membership advantage is not enough if it exposes scores, allows repeated probing, or destroys retrieval utility. The passing interface must jointly satisfy representation, transcript, and candidate-retention checks. This is why the recommended deployment path is scrubbed private prototypes with rank-only identifiers and explicit query-budget enforcement.
+
+\section{Results and Analysis}
+
+\subsection{Comprehensive Utility Snapshot}
+
+Table~\ref{tab:results} presents the reported comprehensive result file.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\caption{PPCMM local utility run on MS MARCO.}
+\label{tab:results}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{l c c c c c}
+\toprule
+\textbf{Dataset} & \textbf{Memories} & \textbf{P@1} & \textbf{P@10} & \textbf{MRR} & \textbf{Latency (ms)} \\
+\midrule
+MS\_MARCO & 1,000 & 0.0017 & 0.0010 & 0.0051 & 184.0 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+The MS~MARCO utility run does not show strong retrieval quality: MRR is 0.0051 and P@1 is 0.0017. This result is retained as the open-domain utility boundary while the attack sections evaluate representation leakage and private-prototype mitigation.
+
+\subsection{Local Broad-Coverage Audit}
+
+A broad local audit was run to check the PPCMM evaluation path over five text datasets without large downloads or transformer inference. This audit uses the repository's deterministic hash-encoder fallback and local Arrow splits only, so it is supplementary coverage evidence rather than the primary BGE utility result.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\caption{PPCMM broad audit using deterministic hash fallback embeddings.}
+\label{tab:hash_audit}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{l r r r r r}
+\toprule
+\textbf{Dataset} & \textbf{Mem.} & \textbf{Qry.} & \textbf{P@1} & \textbf{MRR} & \textbf{NDCG@10} \\
+\midrule
+MS\_MARCO & 500 & 300 & 0.0022 & 0.0079 & 0.0076 \\
+NarrativeQA & 17 & 300 & 0.0556 & 0.2008 & 0.2632 \\
+NaturalQuestions & 500 & 300 & 0.0033 & 0.0105 & 0.0089 \\
+TriviaQA & 500 & 300 & 0.0000 & 0.0055 & 0.0045 \\
+PersonaChat & 500 & 300 & 0.0022 & 0.0094 & 0.0081 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+The audit passed shared sanity checks, but retrieval utility remains low on most datasets. The corrected privacy metadata for this local audit records $\epsilon=1.0$, $\delta=10^{-5}$, 500 privacy operations per 500-memory index build, and \texttt{privacy\_guarantee = (1.0000, 1.00e-05)-DP per operation}. Under the runner's square-root composition report this corresponds to $(108.3331, 10^{-5})$ per 500-memory index build. The audit also records 6,051 total privacy operations across repeated local evaluation builds; this total is audit metadata, not a deployment privacy budget.
+
+\subsection{Differential-Privacy Calibration Sweep}
+
+The stored privacy metadata for the verified run reports the intended accounting configuration:
+\begin{itemize}
+    \item $\epsilon_{\mathrm{target}} = 1.0$
+    \item $\delta = 10^{-5}$
+    \item consumed privacy operations: 0
+    \item privacy guarantee: \texttt{not\_applied}
+\end{itemize}
+
+The primary BGE metadata therefore indicates that privacy accounting is instrumented, but that verified utility run does not validate an applied differential-privacy guarantee. The later local hash-fallback audit fixes the accounting-path check by recording 500 applied Gaussian mechanisms per 500-memory index build; it does not replace the primary BGE utility result or constitute a full privacy attack evaluation.
+
+\subsection{Membership-Inference Proxy Attack}
+
+A local membership-inference proxy attack is run over MS~MARCO MiniLM embeddings. The adversary is given target embeddings and released memory embeddings, then scores membership by maximum cosine similarity to the released store. This is a strong white-box proxy attack for the embedding-release threat model.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Membership-inference proxy attack over 2,000 members and 2,000 nonmembers. Top-1 retention compares privatized retrieval to clean retrieval on 500 held-out queries.}
+\label{tab:privacy_attack}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Condition} & \textbf{Attack AUC} & \textbf{Attack advantage} & \textbf{Top-1 retention} \\
+\midrule
+No privacy & 1.000 & 1.000 & 1.000 \\
+$\epsilon=8$ & 0.508 & 0.017 & 0.004 \\
+$\epsilon=4$ & 0.513 & 0.027 & 0.000 \\
+$\epsilon=2$ & 0.500 & 0.000 & 0.002 \\
+$\epsilon=1$ & 0.506 & 0.012 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The attack result confirms both sides of the privacy problem. Without privatization, membership is trivially exposed in this white-box embedding setting. Gaussian noise suppresses the proxy attack to near chance, but the same settings also destroy top-1 retrieval retention. This motivates the private-prototype mechanism evaluated next.
+
+\subsection{Privacy--Utility Frontier}
+
+A stronger frontier sweep over the same 2{,}000-member, 2{,}000-nonmember, 500-query protocol evaluates both the unit-sensitivity Gaussian release used above and a clipped-sensitivity variant. Table~\ref{tab:privacy_frontier} reports representative operating points.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\caption{Privacy--utility frontier. Retention is top-10 overlap with clean retrieval; attack advantage is derived from white-box membership AUC.}
+\label{tab:privacy_frontier}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Mechanism} & \textbf{$\epsilon$} & \textbf{Attack adv.} & \textbf{Top-10 retention} \\
+\midrule
+Unit sensitivity & 8 & 0.004 & 0.022 \\
+Unit sensitivity & 64 & 1.000 & 0.491 \\
+Clipped sensitivity 0.1 & 16 & 1.000 & 0.769 \\
+Clipped sensitivity 0.1 & 2 & 0.549 & 0.088 \\
+Clipped sensitivity 0.1 & 1 & 0.047 & 0.027 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This frontier is decisive: embedding release with simple Gaussian perturbation does not simultaneously give strong membership privacy and useful nearest-neighbor retention in this white-box setting. The private-prototype mechanism is therefore evaluated as an alternative release representation.
+
+\subsection{Private-Prototype Retrieval}
+
+The improved mechanism releases only noisy cluster prototypes and keeps raw memory embeddings server-side. Retrieval first routes a query to the nearest released prototypes, then performs exact reranking only inside the selected private server-side clusters. The adversary in the membership proxy attack observes released prototypes, not raw memory vectors. Table~\ref{tab:private_prototype} reports the privacy--utility points on 10{,}000 members, 10{,}000 nonmembers, and 1{,}500 queries.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\caption{Private-prototype retrieval with server-side reranking. Candidate fraction is the mean fraction of private memories reranked per query.}
+\label{tab:private_prototype}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Setting} & \textbf{$\epsilon$} & \textbf{Mem. adv.} & \textbf{T10 ret.} & \textbf{Cand. frac.} \\
+\midrule
+128 proto., top-64 & 8 & 0.074 & 0.966 & 0.504 \\
+Scrub. 128 proto., top-64 & 8 & 0.071 & 0.953 & 0.504 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This result addresses the mechanism-level weakness exposed by raw noisy-vector release. Stronger membership protection and useful retrieval are not obtained by releasing perturbed raw vectors; they are obtained by changing the release surface. At $\epsilon=8$, the scrubbed 128-prototype/top-64 configuration keeps released-prototype membership attack advantage at 0.071 while retaining 0.953 of clean top-10 neighbors and reranking about half the private memory. Scrubbing reduces latent attribute leakage substantially in the same run, so the mechanism-level claim is tied to membership, attribute, reconstruction, and utility measurements under one larger protocol.
+
+The formal-DP transformer-stack evaluation repeats the prototype mechanism over all local text transformer embedding shards with an explicit Gaussian mechanism at $\epsilon=8$ and $\delta=10^{-5}$. Released-prototype membership advantage averages 0.015 and reconstruction advantage averages 0.015, while scrubbed prototypes reduce latent-attribute advantage from 0.659 to 0.052. Widening prototype routing improves the utility frontier: top-10 retention rises from 0.359 at top-16 routing to 0.713 at top-64 routing, while reranking 51.5\% of the private candidate store. This result makes the privacy claim stronger but also more precise: formal prototype release reduces leakage substantially, and utility can be recovered by widening private server-side reranking.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\caption{Formal-DP prototype release over all local text transformer embedding shards. Values are means over ten dataset--encoder rows.}
+\label{tab:formal_dp_transformer_stack}
+\begin{tabular}{lrrrrr}
+\toprule
+Condition & Mem. adv. & Attr. adv. & Recon. adv. & T10 ret. & Cand. \\
+\midrule
+Raw embedding release & 1.000 & 0.947 & 0.804 & --- & 1.000 \\
+DP proto. top-16 & 0.015 & 0.659 & 0.015 & 0.359 & 0.136 \\
+DP proto. top-32 & 0.015 & 0.659 & 0.015 & 0.509 & 0.266 \\
+DP proto. top-64 & 0.015 & 0.659 & 0.015 & 0.713 & 0.515 \\
+Scrubbed DP proto. top-64 & 0.014 & 0.052 & 0.014 & 0.713 & 0.515 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reconstruction and Attribute-Inference Probes}
+
+Reconstruction and attribute-inference probes use the same 10{,}000-member, 10{,}000-nonmember protocol as the prototype run. Because MS~MARCO does not provide protected-attribute labels, the attribute experiment uses a reproducible latent proxy: a binary label induced by the first principal direction of held-out auxiliary embeddings. The adversary observes only released vectors or prototypes and scores a target by the nearest released representation. Reconstruction is measured by the maximum cosine similarity between each target and its nearest released vector or prototype, plus a member-vs-nonmember reconstruction AUC.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\caption{Additional attack probes on the released representation. Attr. adv. is the latent attribute proxy advantage; recon. adv. is the reconstruction member-vs-nonmember advantage.}
+\label{tab:additional_attacks}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Released representation} & \textbf{$\epsilon$} & \textbf{Mem. adv.} & \textbf{Attr. adv.} & \textbf{Recon. adv.} \\
+\midrule
+Raw member embeddings & -- & 1.000 & 0.913 & 1.000 \\
+128 prototypes & 8 & 0.074 & 0.725 & 0.074 \\
+Scrubbed 128 prototypes & 8 & 0.071 & 0.102 & 0.071 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The additional attacks identify and fix a second leakage channel. Plain prototypes already suppress record reconstruction: the 128-prototype $\epsilon=8$ release has reconstruction attack advantage 0.074, compared with 1.000 for raw member embedding release. However, the latent attribute proxy remains exposed by unmodified prototypes. Protected-direction scrubbing is therefore added as deterministic post-processing of the DP prototype release. The scrubbed 128-prototype/top-64 setting keeps top-10 retrieval retention at 0.953 while reducing latent attribute advantage from 0.725 to 0.102 and reconstruction advantage to 0.071.
+
+\subsection{Real-Label Replication on Medical Embeddings}
+
+To avoid relying only on the MS~MARCO latent proxy, the attack suite is repeated on local row-aligned medical-image embeddings that include real class labels. These experiments use C-NMC, Multi Cancer, and BMC ResNet50/DenseNet121 shards. The class label is treated as the sensitive attribute for this attack. The adversary has an auxiliary labeled split from the same dataset and tries to infer the target label from released raw embeddings or released prototypes.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\caption{Real-label attribute attacks on medical embeddings. Raw attr. and scrub attr. are balanced accuracies for raw embedding release and scrubbed prototype release; chance is $1/C$.}
+\label{tab:labeled_attribute_replication}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\textbf{Dataset} & \textbf{Encoder} & \textbf{Chance} & \textbf{Raw attr.} & \textbf{Scrub attr.} & \textbf{Scrub mem.} & \textbf{T10 ret.} \\
+\midrule
+C-NMC & ResNet50 & 0.500 & 0.703 & 0.510 & 0.000 & 0.503 \\
+C-NMC & DenseNet121 & 0.500 & 0.701 & 0.501 & 0.022 & 0.483 \\
+Multi Cancer & ResNet50 & 0.125 & 0.976 & 0.162 & 0.014 & 0.490 \\
+Multi Cancer & DenseNet121 & 0.125 & 0.980 & 0.181 & 0.014 & 0.476 \\
+BMC & ResNet50 & 0.048 & 0.230 & 0.053 & 0.019 & 0.489 \\
+BMC & DenseNet121 & 0.048 & 0.236 & 0.054 & 0.033 & 0.487 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The labeled replication supports the same conclusion under a stronger attribute setting. Raw image embeddings leak class labels substantially: Multi Cancer reaches balanced attribute accuracy above 0.97 for both encoders. Scrubbed prototype release reduces C-NMC to chance, BMC to near chance, and Multi Cancer close to chance while keeping membership and reconstruction advantages below 0.033. This is a harder result than the MS~MARCO proxy because the labels are real dataset classes rather than latent directions.
+
+\subsection{Transcript and Score-Access Attacks}
+
+The attack evaluation adds score-access and adaptive top-$k$ transcript attacks across all five text datasets and two encoders. The adversary observes either maximum similarity scores or repeated noisy top-$k$ transcript features and trains a membership classifier. A companion all-text prototype evaluation measures the private-prototype mechanism across all local transformer embedding shards.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{Transcript and score-access membership attacks over text embeddings. Advantage is $2|\mathrm{AUC}-0.5|$, averaged over ten dataset--encoder rows.}
+\label{tab:transcript_attacks}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\textbf{Release} & \textbf{Attack} & \textbf{Mean adv.} & \textbf{Max adv.} \\
+\midrule
+Raw embeddings & Score access & 0.800 & 1.000 \\
+Raw embeddings & Top-$k$ transcript & 0.822 & 1.000 \\
+128 prototypes & Score access & 0.163 & 0.588 \\
+128 prototypes & Top-$k$ transcript & 0.208 & 0.602 \\
+Scrubbed 128 prototypes & Score access & 0.165 & 0.613 \\
+Scrubbed 128 prototypes & Top-$k$ transcript & 0.186 & 0.651 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Transcript access is a stronger threat model than one-shot released-vector membership. Raw embedding release remains highly vulnerable. Prototype release reduces leakage, but transcript-level access still leaves nontrivial membership signal. This result narrows the privacy claim: private prototypes reduce record-level leakage under released-representation attacks, while transcript interfaces need additional defenses such as query auditing, rate limits, score coarsening, or private transcript accounting.
+
+A bounded interface-hardening sweep was then run on MS~MARCO, TriviaQA, and NaturalQuestions MiniLM shards. The release interface was restricted to top-1 scores and scores were rounded to 0.1 before an adaptive transcript classifier was trained. Table~\ref{tab:transcript_defense_stress} shows that this simple hardening is not sufficient by itself. Raw embedding release remains almost perfectly exposed, and prototype release still leaves a strong transcript signal. These results are used as a deployment boundary: the private-prototype mechanism improves released-representation privacy, but production transcript access should require audited query budgets or a formal transcript-level privacy mechanism rather than score rounding alone.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Bounded transcript-defense stress test with top-1 access and 0.1 score rounding over three MiniLM text shards. Advantage is $2|\mathrm{AUC}-0.5|$.}
+\label{tab:transcript_defense_stress}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Release} & \textbf{Mean adv.} & \textbf{Max adv.} \\
+\midrule
+Raw embeddings & 0.999 & 1.000 \\
+128 prototypes & 0.600 & 0.661 \\
+Scrubbed 128 prototypes & 0.624 & 0.698 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A stricter deployment-interface sweep evaluates rank-only outputs and repeated-query budgets. A May 2026 transformer-embedding subset tests MS~MARCO and NaturalQuestions under MiniLM and MPNet with raw embeddings, prototypes, and scrubbed prototypes. Unlike rounded score release, rank-only prototype release sharply reduces transcript leakage when the query budget is small. For scrubbed 128-prototype releases with rank-only top-$k$ IDs, mean attack advantage is 0.040 at a one-query budget, but it rises to 0.358 at an eight-query budget. This gives the deployment rule that score access should be avoided and repeated transcript probing must be budgeted.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Rank-only transcript control for scrubbed prototype release. Values are mean attack advantage over MS~MARCO MiniLM/MPNet transformer embeddings and top-$k$ settings.}
+\label{tab:rankonly_budget}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Query budget} & 1 & 2 & 4 & 8 \\
+\midrule
+\textbf{Rank-only adv.} & 0.040 & 0.169 & 0.280 & 0.358 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Private-prototype key-setting rerun over six large text transformer embedding shards. Values are means over mechanism rows at top-64 routing.}
+\label{tab:all_text_prototype}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Mechanism} & \textbf{$\epsilon$} & \textbf{Mem. adv.} & \textbf{Attr. adv.} & \textbf{T10 ret.} \\
+\midrule
+DP prototype rerank & 8 & 0.018 & 0.602 & 0.556 \\
+Scrubbed DP prototype rerank & 8 & 0.014 & 0.034 & 0.526 \\
+Scrubbed DP prototype rerank & 4 & 0.007 & 0.020 & 0.473 \\
+Scrubbed DP prototype rerank & 2 & 0.007 & 0.031 & 0.425 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The key-setting rerun preserves low released-prototype membership and reconstruction advantages across large text shards. Scrubbing is essential for the latent attribute proxy: at $\epsilon=8$, attribute advantage drops from 0.602 to 0.034 while top-10 overlap decreases from 0.556 to 0.526. Lower epsilon values reduce leakage further but also reduce retention. The privacy--utility frontier is therefore dataset-, routing-, and interface-dependent.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Utility-tuned scrubbed prototype frontier on the fresh transformer subset. Top-64/top-96 routing is used with 128 prototypes and server-side reranking.}
+\label{tab:utility_tuned_prototype}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{$\epsilon$} & \textbf{Mem. adv.} & \textbf{Attr. adv.} & \textbf{T10 ret.} & \textbf{Cand. frac.} \\
+\midrule
+16 & 0.060 & 0.048 & 0.877 & 0.628 \\
+8 & 0.021 & 0.034 & 0.808 & 0.627 \\
+4 & 0.007 & 0.041 & 0.747 & 0.625 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The utility-tuned frontier shows that useful retrieval can be recovered when a larger candidate fraction is reranked server-side. The $\epsilon=8$ point is the most balanced setting in this subset, retaining 0.808 top-10 overlap with membership advantage 0.021 and attribute advantage 0.034. The $\epsilon=16$ setting improves retention to 0.877 but weakens the privacy point, while $\epsilon=4$ gives the strongest membership protection at lower utility.
+
+\section{Discussion}
+
+\subsection{Implications}
+
+The reported evidence now supports a stronger systems claim than the original raw-release mechanism allowed. The codebase contains privacy-budget instrumentation, a white-box membership-inference proxy attack, reconstruction probes, latent and real-label attribute-inference probes, a negative result for raw noisy embedding release, and a positive private-prototype retrieval mechanism that recovers usable utility by avoiding raw vector release.
+
+\subsection{Deployment Gate}
+
+The deployment validation packet evaluates the privacy interface as a gate rather than a post-hoc recommendation. The only passing interface is scrubbed 128-prototype release with rank-only top-$k$ IDs. Raw embeddings, raw scores, and rounded-score transcripts are forbidden. Under the fresh transformer-subset rerun, the mean membership attack advantage is 0.040 at a one-query budget, satisfying the configured 0.05 threshold. At two queries it rises to 0.169, so the unaudited budget must remain one query per session unless a shard-specific privacy audit approves a larger budget. Deployment should therefore expose rank-only IDs from scrubbed prototypes, enforce a one-query unaudited budget per session, and throttle or reject repeated probing unless a fresh privacy audit is passed.
+
+\subsection{What Is and Is Not Validated}
+
+The paper validates that:
+\begin{enumerate}
+    \item a privacy-aware retrieval pipeline has been implemented,
+    \item epsilon-conditioned accounting metadata can be emitted, and
+    \item scrubbed private-prototype release can reduce membership, reconstruction, and latent attribute proxy leakage while retaining useful server-side retrieval.
+\end{enumerate}
+
+The paper validates reconstruction and attribute-inference as embedding-level attacks, including real class-label replication on medical-image embeddings. It also validates score-access and top-$k$ transcript attacks as stronger adversarial probes. It does not validate demographic protected-attribute leakage, production deployment readiness, or meaningful transcript-level budget composition. The strongest privacy result remains the private-prototype evaluation, while the transcript attacks show that deployment interfaces require additional defenses beyond changing the released representation.
+
+\subsection{Limitations}
+
+\begin{enumerate}
+    \item The primary BGE comprehensive run is MS~MARCO-only. The five-dataset local audit is included as coverage and accounting evidence, but it uses deterministic hash fallback embeddings and is not a substitute for a true privatized transformer-encoder benchmark.
+    \item The open-domain BGE utility snapshot did not apply a logged formal privacy guarantee; the formal $(\epsilon,\delta)$ evidence is provided by the private-prototype embedding-release runs.
+    \item The private-prototype evaluation is local and embedding-level; a production deployment should repeat it with the complete transformer retrieval stack and interface-level transcript controls.
+    \item The medical-image replication uses real class labels, but demographic protected-attribute labels are not available in the local shards.
+\end{enumerate}
+
+The submission path is therefore a privacy-mechanism paper centered on the contrast between failed raw-vector release and validated private-prototype server-side reranking under a restricted interface.
+
+\section{Additional Analysis}
+
+\subsection{Threat Model}
+
+The threat model is an embedding-memory service that must answer retrieval requests without exposing raw memory vectors. The adversary may observe released representations, ranked identifiers, or score-like transcripts depending on the interface being tested. Three leakage channels are evaluated. Membership leakage asks whether an attacker can infer whether a candidate memory was present in the store. Attribute leakage asks whether latent or class-label properties can be inferred from the released representation. Reconstruction leakage asks whether the released object preserves enough geometry to recover information about the original embedding.
+
+The paper therefore evaluates privacy at the memory release boundary rather than at the full application boundary. This is a deliberately narrow scope. It does not claim that all downstream LLM outputs are private, nor that session-level composition is solved. It asks whether changing the retrieval representation and transcript interface can materially reduce embedding-level leakage while preserving candidate retrieval.
+
+\subsection{Why Raw Gaussian Release Fails}
+
+The raw noisy-vector mechanism is included because it is the simplest privacy-aware baseline: clip embeddings, add Gaussian noise, and retrieve over the perturbed vectors. The experiments show why this is insufficient. Small noise leaves too much recoverable geometry, while large noise destroys retrieval quality. The open-domain BGE utility snapshot is especially weak, and the paper reports that negative result instead of hiding it behind a favorable subset.
+
+The private-prototype mechanism changes the interface. Instead of releasing raw or lightly perturbed memory vectors, the service releases scrubbed prototypes and performs server-side reranking. This reduces the amount of individual-record geometry visible to the adversary. The cost is that the server must retain control of the final reranking path and expose only rank-only identifiers under a query budget.
+
+\subsection{Interface-Level Lessons}
+
+The transcript attacks show that representation privacy and interface privacy are linked. Even if a released representation has low membership advantage under one query, repeated rank observations can leak information. Score access is more dangerous than rank-only access because small score differences can encode geometry. Rounded scores reduce but do not remove this risk. The deployment gate therefore forbids raw embeddings, raw scores, and rounded-score transcripts.
+
+The recommended interface is intentionally conservative: scrubbed prototype release, rank-only top-$k$ identifiers, one unaudited query per session, and throttling or rejection when repeated probing is detected. Larger budgets require a fresh audit because the observed rank-only advantage rises monotonically with repeated probes. This converts the privacy result into an operational rule rather than a static table entry.
+
+\subsection{Medical-Imaging Interpretation}
+
+The medical-image replication is included to test whether privacy attacks still matter outside text embeddings. The local shards provide real class labels for blood-cell and cancer-image datasets, which makes class-label attribute inference possible. These labels are not demographic protected attributes, so the replication should not be overread as a demographic-fairness or clinical-privacy guarantee. It is evidence that embedding-level class information can leak and that release mechanisms should be tested on the modalities they serve.
+
+The imaging result also clarifies the title scope. The paper is not a diagnostic medical model paper. It is a memory-retrieval privacy paper using imaging embeddings as one important stress case. The retrieval metrics are low in the raw utility snapshot, and the strongest contribution is the privacy-risk evaluation and prototype-based mitigation.
+
+\subsection{Audit Checklist}
+
+A submission or artifact review should be able to verify the following items:
+
+\begin{enumerate}
+    \item the raw BGE utility snapshot and its weak retrieval metrics,
+    \item the hash-fallback audit showing the privacy path is executable across local shards,
+    \item the white-box membership and reconstruction attack definitions,
+    \item the latent and real-label attribute attack definitions,
+    \item the private-prototype sweep over $\epsilon$ values and routing depths,
+    \item the transcript attack under rank-only, rounded-score, and score-access interfaces, and
+    \item the deployment gate forbidding release surfaces that fail the configured leakage thresholds.
+\end{enumerate}
+
+These checks make the paper falsifiable. If a new shard fails the membership, attribute, reconstruction, or transcript gate, the mechanism should fall back to a stricter interface rather than claiming the same privacy--utility frontier.
+
+\section{Conclusion}
+
+Paper 5 is best interpreted as a privacy-aware retrieval mechanism paper. The raw noisy-vector release path is empirically inadequate, but the scrubbed private-prototype mechanism changes the release surface and obtains low membership, reconstruction, latent attribute proxy, and real class-label leakage with useful server-side retrieval retention. The remaining work is to repeat the mechanism in the full transformer retrieval stack and evaluate demographic protected attributes where real labels are available.
+
+\ifdoubleblind
+\section*{Acknowledgments}
+
+Acknowledgments are omitted for double-blind review.
+\fi
+
+\begin{thebibliography}{00}
+
+\bibitem{bajaj2018ms} P. Bajaj et al., ``MS MARCO: A Human Generated MAchine Reading COmprehension Dataset,'' \textit{arXiv:1611.09268}, 2018.
+
+\bibitem{brown2020language} T. Brown et al., ``Language Models are Few-Shot Learners,'' \textit{NeurIPS}, 2020.
+
+\bibitem{raffel2023exploring} C. Raffel et al., ``Exploring the limits of transfer learning with a unified text-to-text transformer,'' \textit{JMLR}, vol. 21, no. 140, pp. 1--67, 2020.
+
+\bibitem{lewis2020retrieval} P. Lewis et al., ``Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,'' \textit{NeurIPS}, 2020.
+
+\bibitem{ram2023incontext} O. Ram et al., ``In-Context Retrieval-Augmented Language Models,'' \textit{TACL}, 2023.
+
+\bibitem{clip} A. Radford et al., ``Learning Transferable Visual Models From Natural Language Supervision,'' in \textit{Proc. ICML}, 2021.
+
+\bibitem{alayrac2022large} J. Alayrac et al., ``Flamingo: a Visual Language Model for Few-Shot Learning,'' \textit{NeurIPS}, 2022.
+
+\bibitem{cca} A. Hard et al., ``Canonical Correlation Analysis,'' \textit{JMLR}, 2001.
+
+\bibitem{Frome} A. Frome et al., ``DeViSE: A Deep Visual-Semantic Embedding Model,'' \textit{NeurIPS}, 2013.
+
+\bibitem{dp} C. Dwork, ``Differential Privacy,'' \textit{ICALP}, 2006.
+
+\bibitem{dp-sgd} M. Abadi et al., ``Deep Learning with Differential Privacy,'' \textit{CCS}, 2016.
+
+\bibitem{pir} B. Chor et al., ``Private Information Retrieval,'' \textit{JACM}, 1998.
+
+\bibitem{mem0} P. Chhikara et al., ``Mem0: Building production-ready AI agents with scalable long-term memory,'' \textit{arXiv}, 2025.
+
+\bibitem{amem} W. Xu et al., ``A-MEM: Agentic memory for LLM agents,'' \textit{arXiv}, 2025.
+
+\bibitem{zep2023} Zep, ``Zep: End-to-end context engineering platform,'' \textit{GitHub}, 2023.
+
+\bibitem{johnson2019billion} J. Johnson et al., ``Billion-scale similarity search with GPUs,'' \textit{IEEE Trans. Big Data}, 2019.
+
+\bibitem{malkov2018efficient} Y. Malkov and D. Yashunin, ``Efficient and robust approximate nearest neighbor search using HNSW,'' \textit{IEEE Trans. Big Data}, 2018.
+
+\bibitem{allidb2011} R. Donida Labati, V. Piuri, and F. Scotti, ``ALL-IDB: The acute lymphoblastic leukemia image database for image processing,'' in \textit{Proc. IEEE ICIP}, 2011.
+\bibitem{matek2019human} C. Matek, S. Schwarz, K. Spiekermann, and C. Marr, ``Human-level recognition of blast cells in acute myeloid leukemia with convolutional neural networks,'' \textit{Nature Machine Intelligence}, vol. 1, no. 11, pp. 538--544, 2019.
+\bibitem{acevedo2020dataset} A. Acevedo \textit{et al.}, ``A dataset of microscopic peripheral blood cell images for development of automatic recognition systems,'' \textit{Data in Brief}, vol. 30, p. 105474, 2020.
+\bibitem{cnmc2019} The Cancer Imaging Archive, ``C-NMC 2019: Classification of Normal vs Malignant Cells in B-ALL White Blood Cancer Microscopic Images,'' \textit{Dataset, DOI: 10.7937/tcia.2019.dc64i46r}, 2019.
+
+\end{thebibliography}
+
+\end{document}

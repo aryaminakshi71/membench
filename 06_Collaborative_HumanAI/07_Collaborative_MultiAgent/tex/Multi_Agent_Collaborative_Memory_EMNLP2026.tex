@@ -1,0 +1,99 @@
+\newif\ifdoubleblind
+\doubleblindtrue
+\ifdoubleblind
+\def\aamasclassoptions{sigconf,anonymous}
+\else
+\def\aamasclassoptions{sigconf}
+\fi
+\documentclass[\aamasclassoptions]{aamas}
+\usepackage{url}
+
+\title{Archival Note: Multi-Agent Collaborative Memory Content Merged into the EHACM Parent Manuscript}
+\setcopyright{ifaamas}
+\acmConference[AAMAS '26]{Proc.\@ of the 25th International Conference on Autonomous Agents and Multiagent Systems (AAMAS 2026)}{May 25--29, 2026}{Paphos, Cyprus}{C.~Amato, L.~Dennis, V.~Mascardi, J.~Thangarajah (eds.)}
+\copyrightyear{2026}
+\acmYear{2026}
+\acmDOI{}
+\acmPrice{}
+\acmISBN{}
+\acmSubmissionID{0000}
+
+\ifdoubleblind
+\author{Anonymous Authors}
+\affiliation{
+  \institution{Institutions omitted for double-blind review}
+  \country{}
+}
+\email{}
+\else
+\author{Shubhavi Arya}
+\affiliation{
+  \institution{Luddy School of Informatics, Computing, and Engineering, Indiana University}
+  \city{Bloomington}
+  \state{IN}
+  \country{USA}
+}
+\affiliation{
+  \institution{Aria Alessia Research Foundation}
+  \city{Oregon}
+  \country{USA}
+}
+\email{aryas@iu.alumni.edu}
+\author{Minakshi Arya}
+\affiliation{
+  \institution{Department of Computer Science, North Dakota State University}
+  \city{Fargo}
+  \state{ND}
+  \country{USA}
+}
+\affiliation{
+  \institution{Aria Alessia Research Foundation}
+  \city{Oregon}
+  \country{USA}
+}
+\email{minakshi.arya@ndsu.edu}
+\author{Saatvik Arya}
+\affiliation{
+  \institution{Information School, University of Washington}
+  \city{Seattle}
+  \state{WA}
+  \country{USA}
+}
+\email{arya3@uw.edu}
+\fi
+
+\keywords{archival note, multi-agent systems, collaborative memory}
+
+\begin{document}
+\begin{abstract}
+This archival note records that the standalone multi-agent collaborative memory manuscript has been merged into the stronger parent paper \emph{Explainable Collaborative Memory for Human-AI and Multi-Agent Systems}. The selective-sharing, conflict-resolution, and collaborative-analysis content that previously appeared here is no longer intended for independent submission. It is now maintained as part of the parent manuscript so that the explainability and collaboration contributions are evaluated together rather than as separate slices of one research thread.
+\end{abstract}
+
+\maketitle
+
+\section{Merge Record}
+
+The present file is retained only for repository continuity. The scientific content formerly associated with this manuscript has been merged into the parent paper located at:
+
+\begin{center}
+\small\path{06_Collaborative_HumanAI/tex/EHACM_Explainable_Memory_EMNLP2026.tex}
+\end{center}
+
+The merged parent paper now contains:
+\begin{itemize}
+    \item the hierarchical explainable-memory architecture,
+    \item provenance and attention-visualization components,
+    \item selective sharing and conflict-resolution policies, and
+    \item the collaborative-mode analysis that had previously been reported as a separate multi-agent paper.
+\end{itemize}
+
+\section{Submission Status}
+
+This manuscript should not be treated as an independent submission target. The active submission candidate for this line of work is the merged EHACM parent manuscript. Keeping this short archival note avoids accidental duplication while preserving the historical mapping from the original paper plan.
+
+\ifdoubleblind
+\section*{Acknowledgments}
+Acknowledgments are omitted for double-blind review.
+\fi
+
+\end{document}

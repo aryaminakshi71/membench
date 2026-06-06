@@ -1,0 +1,357 @@
+\newif\ifdoubleblind
+\doubleblindtrue
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{hyperref}
+\usepackage{adjustbox}
+\usepackage[section]{placeins}
+%\usepackage{subcaption}
+\usepackage{microtype}
+\usepackage{hyperxmp}
+\setlength{\columnsep}{18pt}
+\setlength{\emergencystretch}{2em}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,backgrounds}
+
+\begin{document}
+
+\title{Interpretable Graph Learning and Foundation-Model Baselines for Hematology}
+\titlerunning{Graph Learning and FM Baselines for Hematology}
+\hypersetup{
+pdftitle={Interpretable Graph Learning and Foundation-Model Baselines for Hematology},
+pdfsubject={Medical imaging and interpretable graph learning for hematology},
+pdfkeywords={hematology, graph neural networks, interpretability, hypergraph reasoning, blood-cell analysis}
+}
+
+\ifdoubleblind
+\author{Anonymized Authors}
+\authorrunning{Anonymized Authors}
+\institute{Anonymous Institution \\
+\email{anonymous@example.com}}
+\else
+\author{Shubhavi Arya\inst{3,2} \and Minakshi Arya\inst{1,2} \and Saatvik Arya\inst{4}}
+\authorrunning{Shubhavi Arya et al.}
+\institute{Department of Computer Science, North Dakota State University, Fargo, ND, USA \and
+Aria Alessia Research Foundation, Oregon, USA \and
+Luddy School of Informatics, Computing, and Engineering, Indiana University, Bloomington, IN, USA \and
+Information School, University of Washington, Seattle, WA, USA \\
+\email{minakshi.arya@ndsu.edu, aryas@iu.alumni.edu, arya3@uw.edu}}
+\fi
+
+\maketitle
+
+\begin{abstract}
+Cell-population structure is clinically meaningful in hematology, yet many high-performing models remain difficult to interpret beyond single-image predictions. This paper presents an interpretable hierarchical graph neural network that combines cell encoding, graph attention, pathway-aware aggregation, and hypergraph reasoning to model relationships among blood cells. The graph-model evaluation covers seven hematology datasets: ALL-IDB, AML, Blood Cell All, a validated balanced BMC subset, CNMC, IDB, and Multi-cancer. All graph runs use a fixed ResNet50 image encoder. The weighted average accuracy is 84.92\%, with strong performance on ALL-IDB (100.0\%), Blood Cell All (97.09\%), and Multi-cancer (99.96\%), and lower performance on AML (65.28\%) and BMC (45.85\%). Baseline studies include AML frozen-feature linear models using MobileNet, DenseNet121, ResNet50, and VGG16, broader SVM comparisons over precomputed ResNet50 features, and deterministic centroid classifiers on BMC, C-NMC, and Multi-cancer embedding shards. The resulting contribution is not a claim that graph reasoning universally dominates simpler baselines on raw accuracy; it is a reproducible case that graph-structured hematology models remain competitive while exposing cell-population reasoning paths that are inspectable.
+\keywords{hematology \and graph neural networks \and interpretability \and hypergraph reasoning \and blood-cell analysis}
+\end{abstract}
+
+\section{Introduction}
+In hematology, a useful model must do more than output a class label; it should also expose which cell patterns and inter-cell relations support that label \cite{litjens2017survey,matek2019human,selvaraju2017gradcam}. Standard CNN classifiers are often accurate, but they compress morphology into latent features that are difficult to inspect at the smear or population level \cite{he2016deep,tan2019efficientnet,ribeiro2016lime}. That limitation matters in leukemia screening, where evidence often depends on both single-cell appearance and the surrounding cell population \cite{acevedo2020dataset,pope2019explainability}.
+
+The model studied here treats a blood smear as a structured cell population rather than as a bag of independent crops. Graph attention, pathway-aware interactions, and hypergraph reasoning are combined so that diagnostically relevant relations can be traced through the model itself \cite{kipf2016semi,velickovic2018graph,hamilton2017inductive,ying2019gnnexplainer}. This framing matches the broader push toward trustworthy medical AI, where calibration, explanation quality, and failure analysis matter alongside headline accuracy \cite{lundberg2017unified,guo2017calibration,ovadia2019can}.
+
+This perspective is clinically relevant because pathologists rarely interpret cells in isolation. They compare neighboring cells, relative morphology, and population context before deciding whether a smear reflects normal hematopoiesis or malignant transformation. A graph formulation is therefore a natural way to align machine reasoning with diagnostic workflow.
+
+The paper makes five contributions:
+\begin{enumerate}
+    \item An interpretable hierarchical GNN pipeline that links cell features, pairwise relations, and higher-order cell communities.
+    \item A pathway-aware graph design that uses graph attention and hypergraph convolution to capture clinically meaningful cell interaction structure.
+    \item A comprehensive experimental analysis across seven hematology datasets, summarized in Table~\ref{tab:p2_dataset_summary}, with evaluation metrics and statistical comparisons.
+    \item Frozen-feature baseline studies showing where simple transfer baselines and centroid classifiers remain competitive relative to graph reasoning.
+    \item A transparent interpretation of graph reasoning as a structured, inspectable modeling layer rather than a universal raw-accuracy replacement for all frozen-feature baselines.
+\end{enumerate}
+
+\section{Related Work}
+\subsection{Graph Neural Networks for Medical Imaging}
+Graph neural networks have become effective tools for modeling structured visual data in medicine. GCNs learn neighborhood-aware representations from graph connectivity \cite{kipf2016semi}, GATs assign data-dependent importance to neighbors through attention \cite{velickovic2018graph}, and GraphSAGE improves scalability through inductive aggregation \cite{hamilton2017inductive}. In pathology-style image analysis, these methods are attractive because cells are naturally embedded in tissue or smear neighborhoods rather than appearing in isolation \cite{litjens2017survey}.
+
+\subsection{Interpretable AI in Clinical Settings}
+Clinical deployment requires explanation mechanisms that are more transparent than a scalar class probability. Visual attribution methods such as Grad-CAM \cite{selvaraju2017gradcam}, local surrogate explanations such as LIME \cite{ribeiro2016lime}, and additive feature attribution frameworks such as SHAP \cite{lundberg2017unified} have been widely used, but they are often post-hoc. GNN-specific methods including GNNExplainer and related explainability analyses are more aligned with structured reasoning because they expose influential nodes and edges directly \cite{ying2019gnnexplainer,pope2019explainability}.
+
+\subsection{Hypergraph and Hierarchical Reasoning}
+Hypergraph learning extends ordinary graphs by modeling higher-order interactions among multiple nodes at once \cite{feng2019hypergraph}. This is useful in hematology because diagnostically meaningful groups of cells can share coordinated morphology or local context that is not fully described by pairwise edges. Hierarchical reasoning also fits the clinical workflow, where pathologists move from single-cell detail to regional and population-level interpretation \cite{matek2019human,acevedo2020dataset}.
+
+\section{Methodology}
+\subsection{Cell Feature Encoding}
+Each detected cell image $x_i$ is first processed by a CNN encoder that produces a feature vector $f_i$ together with auxiliary morphology predictions:
+\begin{equation}
+f_i, \hat{m}_i = \mathrm{Enc}(x_i).
+\end{equation}
+The auxiliary morphology branch encourages the representation to retain clinically recognizable structure such as nuclear size, texture, and nuclear-cytoplasmic ratio \cite{matek2019human,acevedo2020dataset}.
+
+\subsection{Interpretable Graph Attention}
+Cells are connected with a k-nearest-neighbor graph, and learnable attention weights are assigned to each edge:
+\begin{equation}
+\alpha_{ij} = \frac{\exp(\mathrm{LeakyReLU}(a^T[Wh_i \| Wh_j]))}{\sum_{k \in \mathcal{N}(i)} \exp(\mathrm{LeakyReLU}(a^T[Wh_i \| Wh_k]))}.
+\end{equation}
+These attention coefficients provide a direct estimate of which cell relations contribute most strongly to the diagnosis \cite{velickovic2018graph,ying2019gnnexplainer}.
+
+\subsection{Pathway-Aware Hierarchical Graph Reasoning}
+The model aggregates information at three levels: cell-level morphology, pairwise cell interactions, and community-level cell neighborhoods. This hierarchy allows the network to move beyond isolated morphology and encode clinically relevant population behavior. In practice, the design approximates the way experts interpret smears by combining local evidence with regional structure \cite{hamilton2017inductive,pope2019explainability}.
+
+\subsection{Hypergraph Convolution and Explanations}
+To model higher-order cell groups, hypergraph convolution is applied:
+\begin{equation}
+H^{(l+1)} = \sigma(D_v^{-1} H W_e D_e^{-1} H^T X^{(l)} \Theta).
+\end{equation}
+This operator supports multi-cell reasoning that cannot be expressed through ordinary pairwise edges alone \cite{feng2019hypergraph}. Final predictions are accompanied by attention-ranked cells and graph neighborhoods that can be summarized in clinician-facing explanations.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[>=Stealth, every node/.style={rectangle, rounded corners, draw, fill=blue!10, minimum width=2.5cm, minimum height=0.8cm, font=\tiny}]
+\node[fill=green!20] (img) at (0,0) {Blood Smear Image};
+\node[fill=yellow!20] (cnn) at (3,0) {CNN Encoder (ResNet50)};
+\node[fill=yellow!20] (feat) at (6,0) {Feature Vectors};
+\node[fill=orange!20] (graph) at (1.5,-1.5) {kNN Graph Construction};
+\node[fill=red!20] (gat) at (4.5,-1.5) {Graph Attention \cite{velickovic2018graph}};
+\node[fill=purple!20] (hyper) at (7.5,-1.5) {Hypergraph \cite{feng2019hypergraph}};
+\node[fill=gray!20] (pred) at (4.5,-3) {Prediction + Explainer \cite{ying2019gnnexplainer}};
+
+\draw[->, thick] (img) -- (cnn);
+\draw[->, thick] (cnn) -- (feat);
+\draw[->, thick] (feat) -- (graph);
+\draw[->, thick] (feat) -- (gat);
+\draw[->, thick] (gat) -- (hyper);
+\draw[->, thick] (graph) -- (gat);
+\draw[->, thick] (gat) -- (pred);
+\draw[->, thick] (hyper) -- (pred);
+\end{tikzpicture}
+\caption{Interpretable hierarchical GNN pipeline for hematology.}
+\label{fig:p2_architecture}
+\end{figure}
+
+\section{Experimental Results}
+The main graph model is evaluated on seven hematology datasets using repeated runs, fold-based validation where available, and bootstrap confidence intervals. Metrics include accuracy, balanced accuracy, macro F1, Cohen's kappa, ROC-AUC, and ECE. The graph model uses one fixed image encoder, ResNet50. The reported dataset suite draws on public hematology collections including ALL-IDB \cite{allidb2011}, the AML blast-cell benchmark of Matek \textit{et al.} \cite{matek2019human}, the peripheral blood cell corpus of Acevedo \textit{et al.} \cite{acevedo2020dataset}, and the C-NMC 2019 challenge collection \cite{cnmc2019}. For BMC, the local full-source recomputation exposed a corrupt source image; the reported BMC row therefore uses a deterministic balanced subset of 7,165 images across all 21 classes, with row-aligned label sidecars. Baseline evidence is populated in layers: AML frozen-feature linear probes, broader SVM comparisons over precomputed ResNet50 features, centroid baselines on row-aligned BMC/C-NMC/Multi-cancer shards, and official local pathology stress tests for the same three row-aligned datasets.
+
+\subsection{Dataset Summary}
+Table~\ref{tab:p2_dataset_summary} summarizes the evaluation dataset.
+
+\begin{table}[!htbp]
+\centering
+\caption{Dataset summary for the reported seven-dataset graph-model evaluation.}
+\label{tab:p2_dataset_summary}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc}
+\toprule
+Dataset & Cls. & Samples \\
+\midrule
+ALL-IDB & 3 & 150 \\
+AML & 5 & 81,214 \\
+Blood Cell ALL & 4 & 3,242 \\
+BMC (balanced subset) & 21 & 7,165 \\
+CNMC & 2 & 15,114 \\
+IDB & 2 & 260 \\
+Multi-cancer & 8 & 130,002 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation Results}
+Table~\ref{tab:p2_eval} summarizes the complete evaluation results across all datasets.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\caption{Evaluation results for the interpretable hierarchical GNN across 7 hematology datasets.}
+\label{tab:p2_eval}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Dataset & Classes & Acc. & Bal. Acc. & Macro F1 & Cohen's kappa & ROC-AUC & Samples \\
+\midrule
+ALL-IDB & 3 & 100.00 $\pm$ 0.00 & 100.00 $\pm$ 0.00 & 100.00 $\pm$ 0.00 & 1.000 $\pm$ 0.000 & 1.0000 $\pm$ 0.0000 & 150 \\
+AML & 5 & 65.28 $\pm$ 0.37 & 63.65 $\pm$ 0.39 & 63.58 $\pm$ 0.38 & 0.561 $\pm$ 0.005 & 0.8900 $\pm$ 0.0018 & 81,214 \\
+Blood Cell ALL & 4 & 97.09 $\pm$ 0.58 & 96.54 $\pm$ 0.73 & 96.70 $\pm$ 0.63 & 0.960 $\pm$ 0.008 & 0.9979 $\pm$ 0.0007 & 3,242 \\
+BMC (balanced subset) & 21 & 45.85 $\pm$ 1.24 & 39.85 $\pm$ 1.13 & 40.02 $\pm$ 1.22 & 0.425 $\pm$ 0.013 & 0.8945 $\pm$ 0.0066 & 7,165 \\
+CNMC & 2 & 76.88 $\pm$ 0.66 & 77.06 $\pm$ 0.66 & 76.87 $\pm$ 0.66 & 0.539 $\pm$ 0.013 & 0.8522 $\pm$ 0.0052 & 15,114 \\
+IDB & 2 & 84.23 $\pm$ 5.76 & 83.98 $\pm$ 5.76 & 84.04 $\pm$ 5.80 & 0.681 $\pm$ 0.116 & 0.9176 $\pm$ 0.0494 & 260 \\
+Multi-cancer & 8 & 99.96 $\pm$ 0.01 & 99.94 $\pm$ 0.02 & 99.94 $\pm$ 0.02 & 0.999 $\pm$ 0.000 & 0.9999 $\pm$ 0.0000 & 130,002 \\
+\midrule
+Average (weighted) & -- & 84.92\% & 84.17\% & 84.15\% & 0.801 & 0.9495 & 237,147 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Training Configuration}
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\caption{Representative training configuration for one Blood Cell ALL graph-model fold.}
+\label{tab:p2_training}
+\begin{tabular}{ll}
+\toprule
+Parameter & Value \\
+\midrule
+Device & CUDA \\
+Train Samples & 2,593 \\
+Test Samples & 649 \\
+Epochs & 100 \\
+Optimizer & AdamW \\
+Seeds & 3 \\
+Cross-validation folds & 5 \\
+Confidence Intervals & 95\% bootstrap \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reproducibility Scope}
+
+The evaluation includes cross-validation, bootstrap intervals, and a reproducibility appendix. The evidence comes from public benchmark datasets, so the paper is positioned as a benchmark-oriented medical-imaging study rather than as a prospective clinical deployment study.
+
+\subsection{Reduced Ablation Snapshot}
+
+A focused AML ablation removes attention from the graph model. The result is reported in Table~\ref{tab:p2_ablation}.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\caption{Reduced ablation on AML.}
+\label{tab:p2_ablation}
+\begin{tabular}{lcc}
+\toprule
+Configuration & Accuracy & Macro F1 \\
+\midrule
+Full graph model & 65.28 & 63.58 \\
+No attention & 64.50 & 62.57 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Baseline Comparison}
+Table~\ref{tab:p2_baseline} compares the AML graph-model result against the available AML frozen-feature baselines.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\caption{AML baseline comparison against frozen-feature linear baselines.}
+\label{tab:p2_baseline}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcc}
+\toprule
+Model & Accuracy & Macro F1 \\
+\midrule
+\textbf{HierarchicalGraphModel} & \textbf{65.28 $\pm$ 0.37} & \textbf{63.58 $\pm$ 0.38} \\
+Linear\_MobileNet & 63.21 & 60.95 \\
+Linear\_DenseNet121 & 62.19 & 59.71 \\
+Linear\_ResNet50 & 61.93 & 59.28 \\
+Linear\_VGG16 & 61.77 & 59.77 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{Baseline Interpretation}
+
+The AML frozen-feature study shows that the graph model remains ahead of the compact linear baselines on the hardest dataset, but only by a small margin. A broader comparison is also available from the canonical publication evaluation, where an SVM baseline on the same precomputed ResNet50 features is populated for the non-BMC rows. In that broader comparison, the SVM baseline ties the graph model on ALL-IDB (100.0\%), exceeds it on IDB (88.33\% vs.\ 84.23\%), Blood Cell All (98.67\% vs.\ 97.09\%), CNMC (79.95\% vs.\ 76.88\%), and AML (67.61\% vs.\ 65.28\%), and is effectively tied on Multi-cancer (99.96\% vs.\ 99.96\%). The statistical-comparison file makes this even sharper: the SVM advantage is significant after correction on AML ($p=5.6\times10^{-17}$), CNMC ($p=5.4\times10^{-13}$), IDB ($p=6.2\times10^{-4}$), and Blood Cell All ($p=1.25\times10^{-9}$), while ALL-IDB is an exact tie and Multi-cancer is not significantly different ($p=0.461$). The conclusion is therefore not that graph reasoning dominates standard baselines on raw accuracy, but that it remains competitive while adding relational structure and interpretability.
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}{0.45\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/accuracy_f1_comparison.png}
+\par\vspace{2pt}{\footnotesize (a) Accuracy and F1 comparison}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figures/confusion_matrix_blood_cell_all.png}
+\par\vspace{2pt}{\footnotesize (b) Confusion matrix for Blood Cell All}
+\end{minipage}
+\caption{Model comparison and confusion matrix results.}
+\label{fig:p2_summary}
+\end{figure}
+
+\section{Discussion}
+Competitive accuracy is obtained from graph-based reasoning while interpretability is retained. The reported run is strongest on ALL-IDB, Blood Cell All, and Multi-cancer, and weakest on AML and the balanced BMC subset. The reduced AML ablation indicates that removing attention lowers both accuracy and macro F1, supporting the usefulness of the graph-attention block in the hardest setting.
+
+The available baseline evidence also clarifies the scope of the contribution. On AML, frozen-feature linear models are competitive, and the graph model improves on them only modestly. Across the broader SVM comparison, several datasets favor the simpler baseline. The main value of the graph model is therefore not universal dominance on raw accuracy, but the addition of relational reasoning and interpretable structure while competitive performance is maintained.
+
+To further stress-test the frozen-embedding setting, a deterministic frozen-feature baseline is evaluated on the row-aligned local BMC, C-NMC, and Multi-cancer embedding shards. This v2 run uses only the stored image embeddings and labels, with five stratified folds where feasible, and checks whether the benchmark can already be solved from frozen representations before graph structure is introduced. Table~\ref{tab:centroid_baseline} shows that Multi-cancer is highly separable in the frozen feature space, C-NMC is moderately separable, and the balanced BMC subset remains difficult. These results strengthen the paper's positioning: graph reasoning should be judged as a structured and inspectable modeling layer, not as a claim that graph construction always beats every frozen-feature classifier. The artifact is \texttt{08\_embedding\_baselines\_v3\_20260429/embedding\_baselines.json}.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Frozen-feature linear baseline on row-aligned image embeddings. Values are mean five-fold scores.}
+\label{tab:centroid_baseline}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llccc}
+\toprule
+Dataset & Encoder & Accuracy & Balanced Acc. & Macro F1 \\
+\midrule
+BMC & ResNet50 & 0.296 & 0.328 & 0.278 \\
+BMC & DenseNet121 & 0.329 & 0.359 & 0.303 \\
+C-NMC & ResNet50 & 0.677 & 0.677 & 0.677 \\
+C-NMC & DenseNet121 & 0.697 & 0.699 & 0.696 \\
+Multi-cancer & ResNet50 & 0.966 & 0.963 & 0.963 \\
+Multi-cancer & DenseNet121 & 0.974 & 0.970 & 0.970 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+This interpretability advantage is most relevant in clinical settings where the reasoning behind predictions must be inspected rather than merely scored.
+
+\subsection{Official Baseline and Pathology Stress Tests}
+
+We also ran the official local baseline-comparison and pathological-validation helpers on BMC, C-NMC, and Multi-cancer. These runs use the stored checkpoints and local dataset paths, complementing the centroid baseline with model-family and confidence-slice evidence. Table~\ref{tab:official_stress_tests} reports the strongest linear baseline accuracy and the pathological-validation accuracy for each dataset.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Official local stress tests using stored checkpoints and local data.}
+\label{tab:official_stress_tests}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Dataset & Best linear acc. & Pathology acc. & High-conf. acc. \\
+\midrule
+BMC & 0.481 & 0.488 & 0.886 \\
+C-NMC & 0.763 & 0.751 & 0.947 \\
+Multi-cancer & 1.000 & 0.999 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The stress tests make the empirical story sharper. Multi-cancer is nearly solved by both linear baselines and the pathology validator, so it should be treated as a separable benchmark rather than the main evidence of graph superiority. C-NMC remains a useful moderate-difficulty setting, and BMC remains the hardest balanced subset; on BMC, high-confidence predictions are much more reliable than the full-sample accuracy, which supports confidence-aware clinical triage analysis.
+
+\section{Limitations}
+Several limitations remain. First, although seven public hematology datasets are included, external clinical validation beyond these benchmarks is still needed. Second, graph construction depends on cell detection quality. Third, lower-performing datasets such as AML and BMC show that the method is not uniformly strong across all hematology settings. Fourth, the deepest non-graph baseline comparison remains uneven: AML has explicit frozen-feature linear baselines, while the broader all-dataset comparison uses an SVM on precomputed embeddings rather than a full family of competing image models. Fifth, the statistical comparison file shows that the graph model is significantly outperformed by the SVM baseline on several datasets, so the paper is not a raw-accuracy win. Sixth, the available ablation evidence is narrower than a full module-by-module analysis. Finally, graph explanations are more interpretable than pure black-box logits, but they do not by themselves guarantee causal validity \cite{ribeiro2016lime,lundberg2017unified,ovadia2019can}.
+
+\section{Conclusion}
+An interpretable hierarchical GNN for hematology has been evaluated with graph attention and hypergraph reasoning on seven hematology datasets. The baseline evidence shows that the graph model does not dominate simpler alternatives uniformly on raw accuracy, even though it remains competitive and exceeds the compact AML linear baselines. Taken together, the results indicate that the graph model is most compelling when explanation quality and cell-population reasoning are important, rather than when only a compact transfer-learning baseline is needed. The paper therefore contributes a strong, scoped case for interpretable structured modeling in hematology: its claim is not leaderboard dominance, but reproducible graph-based modeling with inspectable cell-population structure under a cleaned dataset audit.
+
+\ifdoubleblind
+\section*{Acknowledgment}
+\FloatBarrier
+Acknowledgments are omitted for double-blind review.
+\FloatBarrier
+\fi
+
+\begin{thebibliography}{00}
+\bibitem{litjens2017survey} G. Litjens \textit{et al.}, ``A survey on deep learning in medical image analysis,'' \textit{Medical Image Analysis}, vol. 42, pp. 60--88, 2017.
+\bibitem{allidb2011} R. Donida Labati, V. Piuri, and F. Scotti, ``ALL-IDB: The acute lymphoblastic leukemia image database for image processing,'' in \textit{Proc. IEEE ICIP}, 2011.
+\bibitem{matek2019human} C. Matek, S. Schwarz, K. Spiekermann, and C. Marr, ``Human-level recognition of blast cells in acute myeloid leukemia with convolutional neural networks,'' \textit{Nature Machine Intelligence}, vol. 1, no. 11, pp. 538--544, 2019.
+\bibitem{selvaraju2017gradcam} R. R. Selvaraju \textit{et al.}, ``Grad-CAM: Visual explanations from deep networks via gradient-based localization,'' in \textit{Proc. ICCV}, 2017, pp. 618--626.
+\bibitem{he2016deep} K. He, X. Zhang, S. Ren, and J. Sun, ``Deep residual learning for image recognition,'' in \textit{Proc. CVPR}, 2016, pp. 770--778.
+\bibitem{tan2019efficientnet} M. Tan and Q. Le, ``EfficientNet: Rethinking model scaling for convolutional neural networks,'' in \textit{Proc. ICML}, 2019, pp. 6105--6114.
+\bibitem{ribeiro2016lime} M. T. Ribeiro, S. Singh, and C. Guestrin, ``Why should I trust you? Explaining the predictions of any classifier,'' in \textit{Proc. KDD}, 2016, pp. 1135--1144.
+\bibitem{acevedo2020dataset} A. Acevedo \textit{et al.}, ``A dataset of microscopic peripheral blood cell images for development of automatic recognition systems,'' \textit{Data in Brief}, vol. 30, p. 105474, 2020.
+\bibitem{cnmc2019} The Cancer Imaging Archive, ``C-NMC 2019: Classification of Normal vs Malignant Cells in B-ALL White Blood Cancer Microscopic Images,'' \textit{Dataset, DOI: 10.7937/tcia.2019.dc64i46r}, 2019.
+\bibitem{pope2019explainability} P. E. Pope \textit{et al.}, ``Explainability methods for graph convolutional neural networks,'' in \textit{Proc. CVPR}, 2019, pp. 10772--10781.
+\bibitem{kipf2016semi} T. N. Kipf and M. Welling, ``Semi-supervised classification with graph convolutional networks,'' in \textit{Proc. ICLR}, 2017.
+\bibitem{velickovic2018graph} P. Velickovic \textit{et al.}, ``Graph attention networks,'' in \textit{Proc. ICLR}, 2018.
+\bibitem{hamilton2017inductive} W. Hamilton, Z. Ying, and J. Leskovec, ``Inductive representation learning on large graphs,'' in \textit{Proc. NeurIPS}, 2017, pp. 1024--1034.
+\bibitem{ying2019gnnexplainer} Z. Ying \textit{et al.}, ``GNNExplainer: Generating explanations for graph neural networks,'' in \textit{Proc. NeurIPS}, 2019, pp. 9240--9251.
+\bibitem{lundberg2017unified} S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \textit{Proc. NeurIPS}, 2017, pp. 4765--4774.
+\bibitem{feng2019hypergraph} Y. Feng, H. You, Z. Zhang, R. Ji, and Y. Gao, ``Hypergraph neural networks,'' in \textit{Proc. AAAI}, 2019, pp. 3558--3565.
+\bibitem{guo2017calibration} C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, ``On calibration of modern neural networks,'' in \textit{Proc. ICML}, 2017, pp. 1321--1330.
+\bibitem{ovadia2019can} Y. Ovadai \textit{et al.}, ``Can you trust your model's uncertainty? Evaluating predictive uncertainty under dataset shift,'' in \textit{Proc. NeurIPS}, 2019.
+\end{thebibliography}
+
+\end{document}

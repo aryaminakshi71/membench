@@ -1,0 +1,460 @@
+\newif\ifdoubleblind
+\doubleblindtrue
+\ifdoubleblind
+\documentclass[sigconf,review,anonymous]{acmart}
+\else
+\documentclass[sigconf]{acmart}
+\fi
+\setcopyright{none}
+\usepackage{amsmath, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{textcomp}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{url}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{adjustbox}
+\usepackage{microtype}
+\setlength{\columnsep}{18pt}
+\setlength{\emergencystretch}{2em}
+
+\title{Explainable Collaborative Memory for Human-AI and Multi-Agent Systems}
+
+\ifdoubleblind
+\author{Anonymous Authors}
+\affiliation{
+  \institution{Institutions omitted for double-blind review}
+  \country{}
+}
+\email{}
+\else
+\author{Shubhavi Arya}
+\affiliation{
+  \institution{Luddy School of Informatics, Computing, and Engineering, Indiana University}
+  \city{Bloomington}
+  \state{IN}
+  \country{USA}
+}
+\affiliation{
+  \institution{Aria Alessia Research Foundation}
+  \city{Oregon}
+  \country{USA}
+}
+\email{aryas@iu.alumni.edu}
+\author{Minakshi Arya}
+\affiliation{
+  \institution{Department of Computer Science, North Dakota State University}
+  \city{Fargo}
+  \state{ND}
+  \country{USA}
+}
+\affiliation{
+  \institution{Aria Alessia Research Foundation}
+  \city{Oregon}
+  \country{USA}
+}
+\email{minakshi.arya@ndsu.edu}
+\author{Saatvik Arya}
+\affiliation{
+  \institution{Information School, University of Washington}
+  \city{Seattle}
+  \state{WA}
+  \country{USA}
+}
+\email{arya3@uw.edu}
+\fi
+\keywords{explainable AI, memory systems, human-AI collaboration, multi-agent systems, provenance tracking, selective sharing}
+
+\begin{document}
+
+\begin{abstract}
+Explainable Human-AI Collaborative Memory (EHACM) is studied as an interpretable memory architecture intended to expose system-side evidence for memory-based AI decisions in both human-AI and multi-agent settings. Attention visualization, memory provenance tracking, hierarchical memory organization, selective sharing, and conflict-resolution policies are incorporated. The verified local publication rerun covers MS MARCO with 200 indexed memories and 200 queries, encoded with one fixed BAAI/bge-large-en-v1.5 encoder. Retrieval quality remains weak: MRR is 0.0153, Precision@1 is 0.0000, Precision@10 is 0.0040, and NDCG@10 is 0.0154. The supplementary explanation file reports low trust-calibration error (ECE 0.0077) but zero faithfulness, coverage, comprehensibility, and agreement values in the current instrumentation. The paper therefore presents EHACM as a transparent-memory systems prototype plus an executable n=30 human-validation packet with participant-specific forms, not yet as a completed human-factors validation study.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+The deployment of Large Language Models (LLMs) in real-world applications has accelerated rapidly, with systems now assisting in medical diagnosis, legal research, financial analysis, and critical decision-making across numerous domains \cite{brown2020language, raffel2023exploring}. As these AI systems become more integrated into consequential processes, the need for transparent and interpretable memory mechanisms has become paramount. Users and stakeholders require the ability to understand which information the AI accessed, how that information influenced the response, and the provenance of retrieved knowledge \cite{ribeiro2016trust, lundberg2017unified}.
+
+Current LLM memory systems such as Mem0, A-MEM, and Zep typically expose retrieved content but not much explanation of why that content surfaced or how it moved across agents and memory tiers \cite{xai, mem0, amem, zep2023}. That lack of transparency is costly in high-stakes settings. Clinicians may want to inspect which prior records shaped a recommendation \cite{caruana2015intelligible}; legal users may want to audit which precedents were actually retrieved \cite{kaur2020trust}; and collaborative agents may need visibility into how shared information propagates \cite{stone2000multiagent}.
+
+The Explainable AI (XAI) research community has developed numerous techniques for interpreting neural network decisions, including attention visualization, gradient-based attribution, and counterfactual explanations \cite{selvaraju2017grad, smilkov2017smoothgrad}. However, these methods focus primarily on model-level interpretability rather than memory-level transparency \cite{jain2019attention}. The challenge of explaining memory-based decisions presents unique requirements that existing XAI methods do not adequately address \cite{doshi2017challenges}. Memory explanations must account for retrieval dynamics, semantic similarity computation, and the hierarchical organization of memory stores.
+
+Explainable Human-AI Collaborative Memory (EHACM) is framed as an architecture for memory-based interpretability. Three design components address the interpretability challenge in LLM memory systems. First, Memory Attention Visualization exposes which memories influenced the output and the relative strength of that influence through attention weight mapping \cite{murdoch2023interpretable}. Second, Memory Provenance Tracking maintains traceability of each memory entry, including its origin, modifications, and access history \cite{lei2016justified}. Third, Hierarchical Memory Organization structures memory into private, shared, and global tiers with visibility controls and explanation mechanisms \cite{park2023generative}.
+
+EHACM is meant to make that hidden layer visible. Retrieved memories are paired with attention weights and provenance records so retrieval can be inspected before it is trusted \cite{bach2015pixel}. When failures occur, provenance traces can identify which stored memories contributed to the error \cite{shrikumar2017learning}. In collaborative settings, the same machinery also exposes how information moves across agents and shared memory tiers \cite{sundararajan2017axiomatic}.
+
+The verified EHACM evaluation covers MS~MARCO and uses one fixed BAAI/bge-large-en-v1.5 embedding space (1024-D) for all memory records. Experimental results indicate that EHACM emits attention and provenance artifacts together with retrieval, but retrieval quality is weak on this bounded run and the present supplementary explanation metrics remain too weak to support strong interpretability claims \cite{thakur2021beir, johnson2019billion}.
+
+\section{Related Work and Literature Review}
+
+\subsection{Explainable AI}
+
+The XAI literature offers several useful tools, including attention visualization \cite{murdoch2023interpretable}, feature-importance analysis \cite{caruana2015intelligible}, and counterfactual-style explanation methods \cite{xai}. Those techniques usually explain a model output after the fact; they do not directly explain which stored memories were retrieved, shared, or ignored.
+
+Representative XAI families used as background are:
+
+\begin{itemize}
+    \item \textbf{Attention-based explanations} \cite{jain2019attention}: Visualizing attention weights to identify important inputs
+    \item \textbf{Gradient-based methods} \cite{selvaraju2017grad}: Computing input importance through gradients
+    \item \textbf{Layer-wise relevance propagation} \cite{bach2015pixel}: Decomposing model predictions into input contributions
+\end{itemize}
+
+These methods explain models reasonably well, but they do not directly explain the behavior of an external memory layer.
+
+\subsection{Human-AI Collaboration}
+
+Human-AI collaboration research consistently returns to trust, transparency, and controllability as prerequisites for effective assisted decision making \cite{ribeiro2016trust, kaur2020trust}. In this paper those ideas are treated as design constraints for the memory layer rather than only for the final model output:
+
+\begin{itemize}
+    \item \textbf{Transparency}: Users should understand how AI systems arrive at conclusions
+    \item \textbf{Controllability}: Users should be able to influence AI behavior
+    \item \textbf{Interpretability}: System decisions should be explainable in human-understandable terms
+\end{itemize}
+
+The intent is to make memory sharing and retrieval inspectable enough for collaborative settings, not just to append a post-hoc explanation to a finished answer.
+
+\subsection{Retrieval Evaluation}
+
+Information retrieval benchmarks \cite{thakur2021beir,wang2018glue} already provide the core ranking metrics used here. EHACM reuses that evaluation tradition, but extends it with provenance and explanation-quality outputs because a collaborative memory system is not fully characterized by ranking quality alone.
+
+Vector search systems \cite{johnson2019billion} provide efficient similarity search at scale, but lack interpretability features. The approach builds upon these techniques while adding transparent memory tracking.
+
+\section{Novelty and Contributions}
+
+\subsection{Key Novelty}
+
+Transparent memory-based AI decisions are supported through four design elements:
+
+\begin{enumerate}
+    \item \textbf{Memory Attention Visualization}: Retrieved memories and relative influence weights are exposed through attention maps, allowing relevance to be inspected and retrieval errors to be identified.
+
+    \item \textbf{Hierarchical Memory Organization}: Structures memory into three tiers---Private (agent-specific), Shared (collaborative), and Global (common knowledge)---with appropriate visibility controls for different collaboration scenarios.
+
+    \item \textbf{Provenance Tracking}: Maintains complete traceability of each memory entry, including its origin, modifications, access history, and derivation chain, enabling audit and debugging.
+
+    \item \textbf{Selective Sharing and Conflict Resolution}: Adds explicit policies for deciding when a memory remains private, enters a shared tier, or is promoted globally, together with simple conflict-resolution rules for concurrent collaborative updates.
+\end{enumerate}
+
+\section{Methodology}
+
+\subsection{Memory Architecture}
+
+The hierarchical memory system organizes memories into three tiers:
+
+\begin{enumerate}
+    \item \textbf{Private Memory}: Agent-specific memories with strong consistency
+    \item \textbf{Shared Memory}: Collaborative memories accessible to 3-5 agents
+    \item \textbf{Global Memory}: Common knowledge accessible to all agents
+\end{enumerate}
+
+Figure~\ref{fig:architecture} illustrates the hierarchical memory architecture with attention-based retrieval and provenance tracking.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.94\columnwidth}{!}{%
+\begin{tikzpicture}[node distance=0.5cm, auto, >=stealth']
+    \tikzset{
+        module/.style = {rectangle, draw, fill=#1, text width=3.2cm, text centered, rounded corners, minimum height=0.9cm, font=\small\bfseries},
+        tier/.style = {rectangle, draw, fill=#1, text width=2.3cm, text centered, rounded corners, minimum height=0.8cm, font=\small},
+        arrowlabel/.style = {font=\tiny, midway, fill=white!90}
+    }
+
+    \node [module=blue!20] (user) {User/Agent Input};
+    \node [module=purple!20, below=0.6cm of user] (query) {Query Processing};
+    \node [module=yellow!25, below=0.7cm of query] (attention) {Attention Visualization};
+    \node [tier=green!25, below left=0.4cm and 0.1cm of attention] (private) {Private Memory};
+    \node [tier=yellow!30, below=0.4cm of attention] (shared) {Shared Memory};
+    \node [tier=red!20, below right=0.4cm and 0.1cm of attention] (global) {Global Memory};
+    \node [module=orange!20, below=0.8cm of shared] (provenance) {Provenance Tracking};
+    \node [module=cyan!20, below=0.6cm of provenance] (explain) {Explanation Generation};
+    \node [module=blue!15, right=0.7cm of provenance] (output) {Interpretable Output};
+    \node [module=gray!15, below=0.4cm of output, font=\small] (feedback) {User Feedback};
+
+    \draw [->, thick, blue!70] (user) -- (query);
+    \draw [->, thick, purple!60] (query) -- (attention);
+    \draw [->, thick, green!60] (attention) -- (private);
+    \draw [->, thick, yellow!60] (attention) -- (shared);
+    \draw [->, thick, red!60] (attention) -- (global);
+    \draw [->, thick, green!50] (private) -- (provenance);
+    \draw [->, thick, yellow!50] (shared) -- (provenance);
+    \draw [->, thick, red!50] (global) -- (provenance);
+    \draw [->, thick, orange!60] (provenance) -- (explain);
+    \draw [->, thick, cyan!60] (explain) -- (output);
+    \draw [->, dashed, gray!60] (output) -- (feedback);
+    \draw [->, dashed, gray!60] (feedback) -- ++(0,0.4) -| (attention.east);
+
+    \node [below=0.3cm of explain, font=\small, color=gray] {
+        $\alpha_{ij} = \exp(s(q_j,m_i)) / \sum_k \exp(s(q_j,m_k))$
+    };
+\end{tikzpicture}
+}
+\caption{EHACM memory tiers, attention-based retrieval, provenance tracking, and explanation flow.}
+\label{fig:architecture}
+\end{figure}
+
+Transparent memory retrieval is supported by tracking which memories influenced the output through attention weights and by maintaining provenance information for each retrieved memory.
+
+\subsection{Attention Mechanism Details}
+
+The attention mechanism in EHACM operates across three hierarchical memory tiers, computing relevance scores that determine which memories most influence the retrieval output. Unlike traditional attention mechanisms that focus on token-level interactions, memory-level attention is aggregated to provide coarser-grained but more interpretable explanations.
+
+The memory influence computation follows a multi-step process:
+
+\begin{enumerate}
+    \item \textbf{Query Encoding}: The input query $q$ is encoded into a dense vector representation using BAAI/bge-large-en-v1.5 embeddings with 1024 dimensions.
+
+    \item \textbf{Memory Scoring}: Each memory $m_i$ in the retrieval corpus receives a relevance score based on cosine similarity with the query embedding:
+    \begin{equation}
+    s(q, m_i) = \frac{q \cdot m_i}{\|q\| \|m_i\|}
+    \end{equation}
+
+    \item \textbf{Attention Weight Computation}: The attention weight $\alpha_{ij}$ represents the importance of memory $m_i$ relative to query token $j$:
+    \begin{equation}
+    \alpha_{ij} = \frac{\exp(s(q_j, m_i))}{\sum_{k \in M} \exp(s(q_j, m_k))}
+    \end{equation}
+
+    \item \textbf{Memory Influence Aggregation}: Final influence scores combine attention weights with semantic similarity:
+    \begin{equation}
+    I(m_i) = \frac{1}{|Q|} \sum_{j \in Q} \alpha_{ij} \cdot s_{ij}
+    \end{equation}
+\end{enumerate}
+
+The attention weights provide direct interpretability: higher weights indicate stronger influence on the retrieval decision, enabling users to understand exactly which memories shaped the AI response.
+
+\subsection{Provenance Tracking System}
+
+The provenance tracking system maintains complete traceability for every retrieved memory. Each memory entry stores metadata including:
+
+\begin{itemize}
+    \item \textbf{Origin}: Source agent, timestamp, and creation context
+    \item \textbf{Transformations}: Any modifications or updates applied to the memory
+    \item \textbf{Access History}: Log of which agents accessed the memory and when
+    \item \textbf{Derivation Chain}: Links to parent memories if the memory was derived from other memories
+\end{itemize}
+
+This provenance information allows memory influence to be audited, the credibility of retrieved information to be checked, and knowledge flow through collaborative memory systems to be inspected.
+
+\subsection{Selective Sharing and Conflict Resolution}
+
+Collaborative use requires more than exposing retrieved evidence. EHACM therefore incorporates a lightweight coordination layer in which each memory is assigned a visibility state from $\{\textit{private}, \textit{shared}, \textit{global}\}$. Promotion from private to shared memory is governed by a relevance-and-policy gate, while promotion to the global tier is restricted to repeatedly accessed or broadly reusable memories.
+
+When multiple agents update the same shared memory, three simple resolution strategies are used:
+\begin{itemize}
+    \item \textbf{Timestamp preference}: the most recent compatible update is preferred.
+    \item \textbf{Consensus voting}: when updates conflict semantically, agent votes are weighted by role or expertise.
+    \item \textbf{Semantic merge}: near-duplicate updates are merged when similarity exceeds a fixed threshold.
+\end{itemize}
+
+The current paper should not be interpreted as a full multi-agent benchmark study. These mechanisms are included because collaborative provenance and explainability become less useful if information flow between agents remains opaque.
+
+\subsection{Retrieval with Attention Visualization}
+
+Memory influence is computed via attention weights:
+
+\begin{equation}
+I(m_i) = \frac{1}{|Q|} \sum_{j \in Q} \alpha_{ij} \cdot s_{ij}
+\end{equation}
+
+where $\alpha_{ij}$ is the attention weight from query token $j$ to memory $i$, and $s_{ij}$ is the semantic similarity between the query token embedding and memory embedding.
+
+\subsection{Explanation Generation Algorithm}
+
+The explanation module generates human-interpretable explanations for retrieved memories:
+
+\begin{algorithm}
+\caption{Explanation Generation Algorithm}
+\begin{algorithmic}
+\Require Query $q$, Retrieved memories $R$, Attention weights $A$, Provenance data $P$
+\Ensure Explanation $E$
+\State Compute memory influence scores $I(m_i)$ for each $m_i \in R$
+\State Identify top-$k$ influential memories: $T = \text{top}_k(R, I)$
+\State For each memory $t \in T$:
+    \State Retrieve provenance path $p_t$ from $P$
+    \State Generate attribution text: $attr_t = \text{format}("Memory influenced result with confidence" + I(t))$
+\State Compile explanation: $E = \text{concatenate}(attr_{t_1}, \ldots, attr_{t_k})$
+\State Return explanation with provenance links $E$
+\end{algorithmic}
+\end{algorithm}
+
+The algorithm identifies which memories most influenced the retrieval decision and generates natural language explanations paired with provenance metadata for traceability.
+
+\section{Datasets}
+
+The verified local EHACM evaluation covers MS~MARCO:
+\begin{itemize}
+    \item \textbf{Text corpus}: MS\_MARCO with 200 indexed memories and 200 queries
+\end{itemize}
+
+The reported text corpus corresponds to MS~MARCO \cite{bajaj2018ms}. Broader text and imaging suites remain supported by the code path, but they are not claimed in the current verified local results. One fixed BAAI/bge-large-en-v1.5 encoder is used throughout the evaluation.
+
+\section{Experimental Setup}
+
+\subsection{Environment and Configuration}
+
+Experiments were rerun locally using BAAI/bge-large-en-v1.5 embeddings (1024 dimensions). The EHACM system was run with attention visualization, provenance tracking, and the three-tier private/shared/global memory organization enabled.
+
+\subsection{Reproducibility and Evaluation Scope}
+
+The current evaluation establishes that attention and provenance artifacts can be emitted deterministically alongside retrieval under fixed benchmark settings. It does not yet establish human interpretability through user studies, task-completion studies, or inter-rater evaluation of explanation usefulness.
+
+\subsection{Evaluation Metrics}
+
+Evaluation was conducted using Precision@K, Recall@K, MRR, NDCG@K, and latency. A supplementary explanation file also reports trust-calibration and explanation-quality fields.
+
+\section{Experimental Results}
+
+Table~\ref{tab:results} presents the reported comprehensive retrieval snapshot.
+
+\begin{table}[h]
+\centering
+\setlength{\tabcolsep}{3pt}
+\caption{Verified EHACM retrieval snapshot on MS MARCO.}
+\label{tab:results}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{l c c c c c}
+\toprule
+\textbf{Dataset} & \textbf{Memories} & \textbf{P@1} & \textbf{P@10} & \textbf{MRR} & \textbf{Latency (ms)} \\
+\midrule
+MS\_MARCO & 200 & 0.000 & 0.004 & 0.0153 & 185.1 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+The verified evaluation is weak but measurable. MS~MARCO reaches MRR 0.0153, Precision@10 0.0040, and mean latency 185.1\,ms.
+
+\subsection{Local Broad-Coverage Audit}
+
+To verify the evaluation path beyond the bounded MS~MARCO BGE snapshot, a local-only audit was run over five text datasets using the repository's deterministic hash-encoder fallback and local Arrow splits. This audit is supplementary coverage evidence, not a replacement for the primary BGE result. The artifact is stored in the \texttt{06\_local\_text5\_hash\_500} checkpoint directory.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\caption{EHACM local-only broad audit using deterministic hash fallback embeddings.}
+\label{tab:hash_audit}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{l r r r r r}
+\toprule
+\textbf{Dataset} & \textbf{Mem.} & \textbf{Qry.} & \textbf{P@1} & \textbf{MRR} & \textbf{NDCG@10} \\
+\midrule
+MS\_MARCO & 500 & 300 & 0.010 & 0.0201 & 0.0233 \\
+NarrativeQA & 17 & 300 & 0.063 & 0.2054 & 0.2622 \\
+NaturalQuestions & 500 & 300 & 0.213 & 0.2607 & 0.2802 \\
+TriviaQA & 500 & 300 & 0.000 & 0.0082 & 0.0076 \\
+PersonaChat & 500 & 300 & 0.987 & 0.9933 & 0.9951 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+The audit passed shared sanity checks but produced deterministic-seed and high-recall warnings on small or easy slices, especially PersonaChat and NarrativeQA. These values should therefore be interpreted as a local reproducibility check for the retrieval path.
+
+\subsection{Explanation-Metric Snapshot}
+
+The supplementary explanation file reports a global trust-calibration ECE of 0.0077. In the five-dataset local audit, faithfulness, comprehensibility, coverage, and chain-of-thought variance remain zero across all datasets, while simulated human-AI agreement ranges from 0.0 to 1.0 depending on the dataset slice. Because no real user study was run, these values should be interpreted only as instrumentation traces rather than as human-factors evidence. The current results therefore support emitted explanation traces, but not a stronger claim of faithful or human-validated explanations.
+
+\section{Discussion}
+
+The evaluation indicates that hierarchical memory organization with attention-based retrieval can be instrumented with provenance and explanation artifacts, but the explanation stack is not yet mature. Retrieval quality is weak on the verified MS~MARCO run, while the current explanation metrics remain largely uninformative despite low trust-calibration error.
+
+\subsection{Interpretability Benefits}
+
+The implemented pipeline still provides useful systems-level affordances: retrieved memories are surfaced together with attention and provenance records, and the private/shared/global tiers make memory flow explicit. These are useful engineering features even before explanation quality is validated in human studies.
+
+\subsection{Human Explanation Validation Protocol}
+
+To make the next validation step executable rather than aspirational, the repository includes a human-study packet under \texttt{06\_Collaborative\_HumanAI/human\_validation/}. The protocol evaluates whether EHACM explanations help participants judge retrieval relevance, calibrate trust, and detect incorrect retrieved memories. It uses a within-subject design with three core conditions: score-only retrieval, attention-only retrieval, and EHACM explanation with provenance and memory-tier metadata.
+
+The local validation-packet generator was also run to produce an n=30 annotation package with participant IDs P01--P30, 30 items per annotator, and Latin-rotated assignment across score-only, attention-only, and EHACM-explanation conditions. The send-ready package is stored in \texttt{06\_human\_validation\_n30\_send\_package}; the final Word forms are in \texttt{word\_forms\_final\_20260429}. Judgment fields are intentionally blank so that the file can be assigned to real human annotators without mixing pilot scaffolding with measured outcomes. This artifact is not counted as human-study evidence, but it removes an important reproducibility gap: the protocol, schema, stimuli, condition views, participant-specific forms, hidden answer key, and analysis script are now all present in runnable form.
+
+The primary endpoints are relevance-judgment accuracy, confidence calibration, explanation usefulness, explanation completeness, understandability, faithfulness judgments, error-detection rate, and decision time. The recommended analysis uses participant- and stimulus-level aggregation, inter-rater reliability, paired nonparametric tests as a fallback, and mixed-effects models when the annotation count is large enough. The protocol also defines acceptance criteria for stronger claims: EHACM must improve usefulness and either relevance-judgment accuracy or error detection over score-only retrieval, and it must improve faithfulness judgments over attention-only explanations. Until those criteria are met on real annotator data, this manuscript should not claim human-validated interpretability.
+
+\subsection{Limitations and Future Work}
+
+Several limitations remain. First, no completed user study or human-factors experiment is included yet, so claims about trust, usability, or decision support remain provisional. Second, the current explanation metrics are too weak to support strong interpretability claims: faithfulness, coverage, comprehensibility, and chain-of-thought statistics are effectively zero in the stored supplementary files. Third, the current ``human\_ai\_agreement'' numbers are simulated and should not be interpreted as real user validation. Fourth, the new five-dataset audit uses deterministic hash fallback embeddings, so it validates local evaluation coverage rather than transformer-encoder explanation quality. Future work should execute the included human-validation protocol, populate the annotation-analysis artifact, and rerun the explanation benchmark with stronger transformer retrieval settings.
+
+\section{Conclusion}
+
+EHACM is best interpreted as a transparent-memory systems prototype with an executable human-validation plan rather than as a complete explainability study. The reported run emits provenance and attention traces under mixed retrieval performance, and the included protocol specifies how explanation usefulness should be validated before stronger human-AI collaboration claims are made.
+
+\ifdoubleblind
+\section*{Acknowledgments}
+
+Acknowledgments are omitted for double-blind review.
+\fi
+
+\begin{thebibliography}{00}
+
+\bibitem{xai} C. Rudin, ``Stop explaining black box machine learning models for high stakes decisions and use interpretable models instead,'' \textit{Nature Machine Intelligence}, vol. 1, no. 5, pp. 206--215, 2019.
+
+\bibitem{wang2018glue} A. Wang et al., ``GLUE: A multi-task benchmark and analysis platform for natural language understanding,'' \textit{arXiv preprint arXiv:1804.07461}, 2018.
+
+\bibitem{thakur2021beir} N. Thakur, N. Reimers, J. Daxenberger, and I. Gurevych, ``BEIR: A heterogeneous benchmark for zero-shot evaluation of information retrieval models,'' \textit{arXiv preprint arXiv:2104.08663}, 2021.
+
+\bibitem{johnson2019billion} J. Johnson, M. Douze, and H. Jégou, ``Billion-scale similarity search with GPUs,'' \textit{IEEE Trans. Big Data}, vol. 7, no. 3, pp. 535--547, 2019.
+
+ \bibitem{murdoch2023interpretable} W. J. Murdoch, C. Singh, K. Kumbier, R. Abbasi-Asl, and B. Yu, ``Interpretable machine learning: Definitions, methods, and applications,'' \textit{Proceedings of the National Academy of Sciences}, vol. 116, no. 44, pp. 22071--22080, 2019.
+
+ \bibitem{caruana2015intelligible} Caruana, Rich and Lou, Yin and Gehrke, Johannes and Koch, Paul and Sturm, Hunter and Elhadad, Noemie, ``Intelligible models for healthcare: Predicting pneumonia risk and hospital 30-day readmission,'' \textit{KDD}, 2015.
+
+ \bibitem{lei2016justified} Lei, Tao and Barzilay, Regina and Jaakkola, Tommi, ``Rationalizing neural predictions,'' \textit{EMNLP}, 2016.
+
+ \bibitem{jain2019attention} Jain, Sarthak and Wallace, Byron C., ``Attention is not explanation,'' \textit{NAACL}, 2019.
+
+
+ \bibitem{doshi2017challenges} F. Doshi-Velez and B. Kim, ``Towards a rigorous science of interpretable machine learning,'' \textit{arXiv preprint arXiv:1702.08608}, 2017.
+
+ \bibitem{kaur2020trust} Kaur, Harmanpreet and J. Krause, ``Interpreting interpretability: Understanding data scientists' use of interpretability tools for machine learning,'' \textit{CHI}, 2020.
+
+ \bibitem{ribeiro2016trust} Ribeiro, Marco Tulio and Singh, Samek and Guestrin, Carlos, ``Why should I trust you? Explaining the predictions of any classifier,'' \textit{KDD}, 2016.
+
+ \bibitem{lundberg2017unified} Lundberg, Scott M and Lee, Su-In, ``A unified approach to interpreting model predictions,'' \textit{NeurIPS}, 2017.
+
+ \bibitem{selvaraju2017grad} Selvaraju, Ramprasaath R and Cogswell, Michael and Das, Abhishek and Vedantam, Ramakrishna and Parikh, Devi and Batra, Dhruv, ``Grad-CAM: Visual explanations from deep networks via gradient-based localization,'' \textit{ICCV}, 2017.
+
+ \bibitem{smilkov2017smoothgrad} Smilkov, Daniel and Thorat, Nikhil and Kim, Been and Viégas, Fernanda and Wattenberg, Martin, ``SmoothGrad: removing noise by adding noise,'' \textit{ICML}, 2017.
+
+ \bibitem{shrikumar2017learning} Shrikumar, Avanti and Greene, Peyton and Kundaje, Anshul, ``Learning important features through aggregating activation differences,'' \textit{ICML}, 2017.
+
+ \bibitem{sundararajan2017axiomatic} Sundararajan, Mukund and Taly, Ankur and Yan, Qiqi, ``Axiomatic attribution for deep networks,'' \textit{ICML}, 2017.
+
+ \bibitem{bach2015pixel} Bach, Sebastian and Binder, Alexander and Montavon, Gregoire and Klauschen, Frederick and Muller, Klaus-Robert and Samek, Wojciech, ``On pixel-wise explanations for non-linear classifier decisions by layer-wise relevance propagation,'' \textit{PLOS ONE}, 2015.
+
+
+ \bibitem{amem} W. Xu et al., ``A-MEM: Agentic memory for LLM agents,'' \textit{arXiv preprint arXiv:2502.12110}, 2025.
+
+ \bibitem{zep2023} Zep, ``Zep: End-to-end context engineering platform,'' \textit{GitHub repository}, 2023. [Online]. Available: https://github.com/getzep/zep
+
+ \bibitem{park2023generative} J. S. Park et al., ``Generative Agents: Interactive Simulacra of Human Behavior,'' \textit{UIST}, 2023.
+
+ \bibitem{raffel2023exploring} C. Raffel et al., ``Exploring the limits of transfer learning with a unified text-to-text transformer,'' \textit{JMLR}, 2020.
+
+ \bibitem{bajaj2018ms} P. Bajaj et al., ``MS MARCO: A Human Generated MAchine Reading COmprehension Dataset,'' \textit{NeurIPS Workshop}, 2018.
+
+ \bibitem{joshi2017triviaqa} M. Joshi et al., ``TriviaQA: A large scale distant supervision for question answering over Wikipedia,'' \textit{EMNLP}, 2017.
+
+ \bibitem{kovcisar2021narrative} T. Kočiský et al., ``The NarrativeQA reading comprehension challenge,'' \textit{Transactions of the Association for Computational Linguistics}, vol. 6, pp. 317--328, 2018.
+
+ \bibitem{kwiatkowski2019naturalquestions} T. Kwiatkowski et al., ``Natural questions: A benchmark for question answering research,'' \textit{TACL}, 2019.
+
+ \bibitem{zhang2018personalizing} S. Zhang et al., ``Personalizing dialogue agents: I have a dog, do you have pets too?'' \textit{ACL}, 2018.
+
+ \bibitem{brown2020language} T. B. Brown et al., ``Language models are few-shot learners,'' \textit{NeurIPS}, 2020.
+
+\bibitem{stone2000multiagent} P. Stone and M. Veloso, ``Multiagent systems: A survey from a machine learning perspective,'' \textit{Autonomous Robots}, vol. 8, no. 4, pp. 345--383, 2000.
+
+\bibitem{mem0} P. Chhikara et al., ``Mem0: Building production-ready AI agents with scalable long-term memory,'' \textit{arXiv preprint arXiv:2504.19413}, 2025.
+\bibitem{allidb2011} R. Donida Labati, V. Piuri, and F. Scotti, ``ALL-IDB: The acute lymphoblastic leukemia image database for image processing,'' in \textit{Proc. IEEE ICIP}, 2011.
+\bibitem{matek2019human} C. Matek, S. Schwarz, K. Spiekermann, and C. Marr, ``Human-level recognition of blast cells in acute myeloid leukemia with convolutional neural networks,'' \textit{Nature Machine Intelligence}, vol. 1, no. 11, pp. 538--544, 2019.
+\bibitem{acevedo2020dataset} A. Acevedo \textit{et al.}, ``A dataset of microscopic peripheral blood cell images for development of automatic recognition systems,'' \textit{Data in Brief}, vol. 30, p. 105474, 2020.
+\bibitem{cnmc2019} The Cancer Imaging Archive, ``C-NMC 2019: Classification of Normal vs Malignant Cells in B-ALL White Blood Cancer Microscopic Images,'' \textit{Dataset, DOI: 10.7937/tcia.2019.dc64i46r}, 2019.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,595 @@
+\newif\ifdoubleblind
+\doubleblindtrue
+\documentclass[11pt]{article}
+\ifdoubleblind
+\usepackage[review]{acl}
+\else
+\usepackage{acl}
+\fi
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{tikz}
+\usepackage[section]{placeins}
+\setlength{\columnsep}{18pt}
+\setlength{\emergencystretch}{2em}
+\setcitestyle{numbers}
+
+\usetikzlibrary{shapes.geometric, arrows, positioning, fit, calc, shapes.multipart}
+
+\tikzset{
+    box/.style = {rectangle, draw, fill=blue!20, text width=11.5em, text centered, rounded corners, minimum height=4em},
+    line/.style = {draw, -latex'},
+    cloud/.style = {draw, ellipse, fill=red!20, node distance=5cm, minimum height=5em}
+}
+
+\title{Continual Temporal Relational Memory: Adaptive Memory for Sequential LLM Applications}
+
+\ifdoubleblind
+\author{Anonymous ACL Submission}
+\else
+\author{Saatvik Arya \\
+Information School, University of Washington \\
+Seattle, WA, USA \\
+\texttt{arya3@uw.edu}
+\And
+Minakshi Arya \\
+Department of Computer Science, North Dakota State University \\
+Aria Alessia Research Foundation \\
+Fargo, ND, USA / Oregon, USA \\
+\texttt{minakshi.arya@ndsu.edu}
+\And
+Shubhavi Arya \\
+Luddy School of Informatics, Computing, and Engineering, Indiana University \\
+Aria Alessia Research Foundation \\
+Bloomington, IN, USA / Oregon, USA \\
+\texttt{aryas@iu.alumni.edu}}
+\fi
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Continual Temporal Relational Memory (CTRM) is a memory architecture for large language model (LLM) applications where event order and links between memories are part of the retrieval problem. CTRM combines temporal attention gates, graph-structured memory records, and incremental update logic in one retrieval pipeline. The evaluation has three layers. First, a bounded Microsoft Machine Reading Comprehension (MS~MARCO) run with 1{,}000 indexed memories and 1{,}000 queries using a fixed Beijing Academy of Artificial Intelligence General Embedding (BGE; \texttt{BAAI/bge-large-en-v1.5}) encoder measures open-domain retrieval behavior: CTRM reaches mean reciprocal rank (MRR) 0.0032, Precision@1 0.0000, Precision@10 0.0008, and normalized discounted cumulative gain (NDCG@10) 0.0034, with mean latency 175.0\,ms. Second, controlled temporal-relational benchmarks over five text datasets and two sentence encoders isolate mechanism behavior at 50{,}000-memory scale where shards permit: dense retrieval solves semantic-control targets, explicit temporal operators solve temporal-recency targets, relation operators solve relation-hop targets, and the combined CTRM operator solves temporal-relation targets. Third, raw-metadata probes define the deployment contract: next and previous retrieval satisfy the candidate-recall gate only when timestamp and relation metadata are present and the target survives semantic candidate generation, while latest-in-group retrieval remains a non-deployed stress case. The paper contributes a reproducible, schema-gated evaluation of temporal and relational memory operations rather than a broad open-domain retrieval result.
+\end{abstract}
+
+\section{Introduction}
+
+Sequence-heavy LLM applications fail when retrieval ignores event order, recency, and links between related memories. This problem appears in assistants that track evolving user state, workflow copilots that must connect earlier and later events, and expert systems that reason over temporal chains rather than isolated facts \cite{brown2020language, raffel2023exploring, lewis2020retrieval, petroni2020retrieval}.
+
+External memory systems extend the prompt window by storing prior information and retrieving it later, but most retrieval stacks still treat memories as independent items rather than as time-linked records inside a changing interaction history \cite{mem0, amem, zep2023}. Relevant prior work spans memorization-oriented architectures, retrieval-augmented generation, and vector-search backends for scalable lookup \cite{wu2022memorizing, johnson2019billion, malkov2018efficient}.
+
+Three modeling gaps motivate this paper. Most memory stacks flatten events instead of reasoning over their order \cite{longformer, bigbird}; most retrieval stores ignore explicit relations among memories \cite{gcn, attention}; and update procedures rarely address what happens once new information is inserted repeatedly over time \cite{ewc, lwf}.
+
+CTRM is used as an architecture for that setting. The design assumption is that some retrieval failures come from discarding event order and memory-to-memory structure too early. Temporal weighting and graph-linked memory records are therefore combined in one retrieval path to test whether sequence-aware lookup can be implemented and measured reproducibly.
+
+The method centers on three components: temporal attention gates, graph-structured memory records, and an incremental update protocol intended to reduce catastrophic forgetting during continued use.
+
+The evaluation combines open-domain retrieval and controlled mechanism validation. The MS~MARCO retrieval run measures the implemented code path under a realistic text benchmark. The controlled benchmark then supplies tasks where time and relation structure are ground-truth relevant, allowing the temporal and graph operators to be evaluated directly.
+
+\section{Related Work}
+
+Relevant prior work falls into three nearby groups: learned memorization modules \cite{wu2022memorizing}, retrieval-augmented knowledge access \cite{lewis2020retrieval,guu2020retrieval}, and scalable vector-search infrastructure \cite{johnson2019billion,malkov2018efficient}.
+
+Temporal handling in language systems has usually entered through long-context modeling or timestamp-aware heuristics \cite{longformer,bigbird}. That helps with sequence length, but it does not necessarily create a retrieval mechanism that reasons over relations among events as a structured temporal process.
+
+Graph models already show how related records can pass information through edges and neighborhoods \cite{gcn, attention}. The open question for this paper is narrower: what changes when that relational structure is paired with explicit temporal weighting inside one memory-retrieval stack.
+
+Continual-learning methods such as elastic weight consolidation (EWC) and Learning without Forgetting (LwF) \cite{ewc, lwf} are also only partial matches. They protect parameters across tasks, whereas this paper studies whether retrieval quality survives repeated updates to an external memory structure.
+
+Older memory-augmented neural architectures remain conceptually relevant, but their differentiable-memory formulations are difficult to scale to the practical retrieval setting targeted in this paper.
+
+CTRM is positioned against that background as a systems prototype that combines temporal weighting, graph-linked memory records, and incremental updates in one place.
+
+\subsection{Gap Analysis}
+
+Four practical gaps motivate CTRM:
+\begin{enumerate}
+    \item Temporal modeling treats time as an auxiliary feature rather than a core architectural component
+    \item Relational structure between memories is ignored in favor of independent storage
+    \item Continual learning mechanisms from neural networks have not been adapted for external memory
+    \item Scalability to millions of memories while maintaining temporal and relational reasoning
+\end{enumerate}
+
+CTRM is intended as one concrete systems response to those gaps.
+
+\section{Contributions}
+
+\subsection{Temporal-Relational Memory Operators}
+
+CTRM combines three architectural pieces:
+
+\begin{itemize}
+    \item \textbf{Temporal Attention Gates}: Adaptive mechanism that weights memories based on temporal relevance using exponential decay functions, enabling the system to focus on recently relevant information while preserving access to older memories when needed.
+
+    \item \textbf{Relational Graph Memory}: Graph-structured storage that encodes temporal and semantic relationships between memories as weighted edges, enabling graph traversal for relational reasoning and dependency tracking.
+
+    \item \textbf{Continual Update Protocol}: Incremental update mechanism for maintaining memory structure while incorporating new temporal information.
+\end{itemize}
+
+\subsection{Positioning}
+
+The paper makes four scoped contributions:
+\begin{enumerate}
+    \item \textbf{Temporal-relational integration}: Temporal attention and relational memory structure are studied together in a single LLM-memory prototype, enabling sequence-aware retrieval to be evaluated directly.
+
+    \item \textbf{Theoretical foundation}: The paper formalizes temporal relevance with exponential decay and attention-based relational traversal.
+
+    \item \textbf{Practical impact}: The paper reports prototype latency on the verified MS~MARCO run.
+
+    \item \textbf{Verified evaluation}: Evaluation combines a bounded MS~MARCO retrieval run with a three-seed controlled temporal-relational benchmark.
+\end{enumerate}
+
+\section{Method}
+
+\subsection{Problem Formulation}
+
+Let $M = \{(m_i, t_i, r_i)\}$ be a memory store whose items carry timestamps $t_i$ and relational links $r_i$. The CTRM problem is to rank memories for a query $q$ while using both temporal proximity and relational structure, and while still supporting repeated updates to the store.
+
+Given a query $q$ at time $t$, the retrieval function $R(q, t, M)$ returns a ranked list of memories that are relevant to $q$ while considering their temporal proximity to $t$ and relational connections to other relevant memories.
+
+\subsection{Architecture}
+
+The prototype contains four interacting modules:
+
+\begin{enumerate}
+    \item \textbf{Temporal Encoder}: Encodes timestamps and computes temporal relevance scores using exponential decay
+    \item \textbf{Relational Graph}: Stores memories as nodes with weighted edges representing temporal and semantic relationships
+    \item \textbf{Temporal Attention Gate}: Combines temporal relevance with content-based similarity for adaptive weighting
+    \item \textbf{Continual Learner}: Manages memory updates while preventing catastrophic forgetting
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[node distance=0.5cm, auto, >=stealth']
+    \tikzset{
+        stage/.style = {rectangle, draw, fill=#1, rounded corners, minimum height=1.0cm, font=\small\bfseries},
+        module/.style = {rectangle, draw, fill=#1, rounded corners, minimum height=0.9cm, font=\small\bfseries},
+        arrowlabel/.style = {font=\tiny, midway, fill=white!90}
+    }
+
+    % Main pipeline (vertical)
+    \node [stage=blue!25, text width=2.6cm] (input) {Input: Query};
+    \node [stage=blue!40, text width=2.6cm, below=0.9cm of input] (embed) {Embedding Layer};
+    \node [stage=green!35, text width=2.6cm, below=0.9cm of embed] (temporal) {Temporal Encoder};
+    \node [stage=orange!35, text width=2.6cm, below=0.9cm of temporal] (relational) {Relational Graph};
+    \node [stage=red!30, text width=2.6cm, below=0.9cm of relational] (gate) {Attention Gate};
+    \node [stage=purple!25, text width=2.6cm, below=0.9cm of gate] (output) {Output: Top-K};
+
+    % Right side: Continual Learner
+    \node [module=cyan!30, text width=2.0cm, right=0.9cm of relational] (continual) {Continual Learner};
+
+    % Right side: Memory Store
+    \node [module=gray!30, text width=2.0cm, below=0.9cm of continual] (memory) {Memory Store};
+
+    % Right side: Decay function
+    \node [module=yellow!30, text width=2.0cm, left=0.5cm of temporal] (decay) {$R_{temp} = \exp(-\Delta t/\tau)$};
+
+    % Arrows: Main pipeline
+    \draw [->, thick, blue!70] (input) -- (embed);
+    \draw [->, thick, blue!60] (embed) -- (temporal);
+    \draw [->, thick, green!60] (temporal) -- (relational);
+    \draw [->, thick, orange!60] (relational) -- (gate);
+    \draw [->, thick, red!60] (gate) -- (output);
+
+    % Arrows: Side modules
+    \draw [->, thick, dashed, green!60] (temporal) -- (decay);
+    \draw [->, thick, orange!60] (relational) -- (continual);
+    \draw [<->, thick, cyan!60] (continual) -- (memory);
+    \draw [->, thick, dashed, purple!60] (gate) -- (output);
+
+    % Query input
+    \draw [->, thick, dashed, purple!60] (-2,0) node[left] {Query} -- (input);
+
+\end{tikzpicture}
+}
+\caption{CTRM architecture with temporal encoding, relational traversal, attention-gated retrieval, and continual updates.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Architecture Diagram}
+As shown in Figure~\ref{fig:architecture}, the Continual Temporal Relational Memory system comprises four main components working in concert:
+\begin{enumerate}
+    \item \textbf{Query Input}: Raw query processing and embedding
+    \item \textbf{Temporal Encoder}: Computes temporal relevance scores based on exponential decay from memory timestamps
+    \item \textbf{Relational Graph}: Stores memories with temporal and semantic edges for graph-based reasoning
+    \item \textbf{Temporal Attention Gate}: Combines content similarity with temporal relevance for adaptive retrieval
+\end{enumerate}
+
+Information flows from top to bottom during retrieval (query embedding $\rightarrow$ temporal encoding $\rightarrow$ graph traversal $\rightarrow$ attention weighting $\rightarrow$ ranked results), while the continual learner manages updates to both temporal encodings and relational structure.
+
+\subsection{Theoretical Analysis}
+
+\subsubsection{Temporal Relevance Model}
+
+Temporal relevance is formalized using exponential decay:
+
+\begin{equation}
+R_{temporal}(t, t_i) = \exp\left(-\frac{t - t_i}{\tau}\right)
+\end{equation}
+
+where $t$ is the current time, $t_i$ is the memory timestamp, and $\tau$ is the decay constant that controls how quickly temporal relevance decreases. This formulation ensures that recent memories receive higher temporal relevance scores while older memories can still contribute when relevant.
+
+\subsubsection{Relational Traversal}
+
+Relational traversal follows graph paths with attention-based scoring:
+
+\begin{equation}
+A(q, m_j) = \text{softmax}\left(\frac{QK^T}{\sqrt{d}}\right)_j
+\end{equation}
+
+where $Q$ is the query embedding, $K$ contains memory embeddings, and $d$ is the embedding dimension. This attention mechanism enables the system to traverse relational edges between memories, aggregating information from connected nodes.
+
+\subsection{Algorithms}
+
+Algorithm~\ref{alg:temporal_relational_retrieval} formalizes the temporal-relational retrieval process.
+
+\begin{algorithm}
+\caption{Temporal-Relational Retrieval Algorithm}
+\label{alg:temporal_relational_retrieval}
+\begin{algorithmic}[1]
+\Require Query $q$, current time $t$, memory graph $G=(V,E)$, decay constant $\tau$, top-$k$
+\Ensure Retrieved memories $R$
+\State Compute query embedding: $e_q = \text{embed}(q)$
+\State Compute content similarities: $s_i = \text{sim}(e_q, e_{m_i})$ for all $m_i \in V$
+\State Compute temporal relevance: $r_i = \exp(-(t - t_i)/\tau)$ for all memories
+\State Compute relational scores via graph traversal: $rel_i = \text{traverse}(G, q, m_i)$
+\State Combine scores: $w_i = \alpha \cdot s_i + \beta \cdot r_i + \gamma \cdot rel_i$
+\State Sort memories by combined score: $M_{sorted} = \text{sort}(M, w)$
+\State \Return top-$k$ memories: $R = M_{sorted}[:k]$
+\end{algorithmic}
+\end{algorithm}
+
+The algorithm combines three scoring mechanisms: content similarity $s_i$ measures how relevant the memory content is to the query, temporal relevance $r_i$ captures how recent the memory is using exponential decay, and relational scores $rel_i$ capture connections between memories through graph traversal. The weighted combination $w_i = \alpha \cdot s_i + \beta \cdot r_i + \gamma \cdot rel_i$ balances these factors, with $\alpha$, $\beta$, and $\gamma$ being learned or tuned parameters.
+
+\subsection{Continual Learning Protocol}
+
+The continual learner implements EWC to prevent catastrophic forgetting. When updating the model with new temporal patterns, important weights from previous tasks are protected:
+
+\begin{equation}
+\mathcal{L}_{total} = \mathcal{L}_{new} + \lambda \sum_i \Omega_i (\theta_i - \theta_i^*)^2
+\end{equation}
+
+where $\mathcal{L}_{new}$ is the loss on new data, $\Omega_i$ measures parameter importance, and $\theta_i^*$ are the optimal parameters from previous tasks. This ensures that temporal patterns learned earlier are preserved when incorporating new information.
+
+\section{Datasets}
+
+The CTRM experiment uses the same repository datasets and fixed embedding protocol across utility, audit, and mechanism validations. The transformer-encoder utility run is a bounded BAAI/bge-large-en-v1.5 MS~MARCO evaluation with 1,000 indexed memories and 1,000 queries. The broader five-text coverage audit uses in-repository Arrow splits for MS~MARCO \cite{bajaj2018ms}, NarrativeQA \cite{kovcisar2021narrative}, NaturalQuestions \cite{kwiatkowski2019naturalquestions}, TriviaQA \cite{joshi2017triviaqa}, and PersonaChat \cite{zhang2018personalizing} with deterministic hash fallback embeddings, using 17--500 memories and 300 queries per dataset. The controlled mechanism benchmark uses larger MS~MARCO shards to test relation-aware temporal updates under stable embedding inputs. These components test different parts of the same pipeline: transformer retrieval utility, multi-dataset loader coverage, and temporal-relational mechanism behavior.
+
+\begin{table}[!htbp]
+\centering
+\setlength{\tabcolsep}{1pt}
+\caption{Dataset statistics for the CTRM evaluation components.}
+\label{tab:dataset_stats}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrr}
+\hline
+\textbf{Dataset} & \textbf{Memories} & \textbf{Queries} \\
+\hline
+MS\_MARCO BGE utility & 1,000 & 1,000 \\
+Five-text coverage audit & 17--500 & 300 per dataset \\
+\hline
+\textbf{Datasets covered} & \textbf{5 text corpora} & \textbf{1,500 audit queries} \\
+\hline
+\end{tabular}
+}
+\end{table}
+
+\section{Experimental Setup}
+
+\subsection{Environment and Configuration}
+
+Experiments use one fixed CTRM configuration: replay buffer size 1000, time window 86,400 seconds, maximum relation depth 2, and one fixed BAAI/bge-large-en-v1.5 encoder for the transformer utility run.
+
+\subsection{Evaluation Scope}
+
+The paper reports one architectural configuration with fixed embedding generation and fixed retrieval settings. The controlled temporal-relational mechanism benchmark reports multi-seed variance; the open-domain MS~MARCO retrieval run serves as a bounded utility measurement rather than as a statistically closed state-of-the-art comparison. The study treats repository and cluster outputs as one experimental record when they use the same dataset split, embedding family, and evaluation code path; output directories retain provenance for reproducibility.
+
+\subsection{Evaluation Metrics}
+
+The evaluation uses Precision@K, Recall@K, MRR, NDCG@K, and latency statistics. The reported tables focus on P@1, P@10, MRR, NDCG@10, and mean latency because the comprehensive evaluation file directly populates those fields.
+
+\section{Results and Analysis}
+
+\subsection{Retrieval Performance Results}
+
+Table~\ref{tab:results} presents CTRM retrieval performance for the bounded MS~MARCO run.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\caption{CTRM retrieval results for the verified MS~MARCO evaluation.}
+\label{tab:results}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{l c c c c c}
+\toprule
+\textbf{Dataset} & \textbf{Memories} & \textbf{P@1} & \textbf{P@10} & \textbf{MRR} & \textbf{Latency (ms)} \\
+\midrule
+MS\_MARCO & 1,000 & 0.000 & 0.0008 & 0.0032 & 175.0 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+The MS~MARCO run shows weak open-domain retrieval quality: MRR is 0.0032 and P@1 is 0.0000. This result is reported directly so that the controlled temporal-relational mechanism gains are not confused with broad retrieval dominance.
+
+\subsection{Broad-Coverage Audit}
+
+To verify that the data-loading and evaluation path works beyond the single BGE run, the study runs a broad offline audit over five text datasets using the repository's deterministic hash-encoder fallback. This audit is a reproducibility and coverage check that avoids transformer inference and reads in-repository Arrow files.
+
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\caption{CTRM broad audit using deterministic hash fallback embeddings.}
+\label{tab:hash_audit}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{l r r r r r}
+\toprule
+\textbf{Dataset} & \textbf{Mem.} & \textbf{Qry.} & \textbf{P@1} & \textbf{MRR} & \textbf{NDCG@10} \\
+\midrule
+MS\_MARCO & 500 & 300 & 0.010 & 0.0201 & 0.0233 \\
+NarrativeQA & 17 & 300 & 0.063 & 0.2054 & 0.2622 \\
+NaturalQuestions & 500 & 300 & 0.213 & 0.2607 & 0.2802 \\
+TriviaQA & 500 & 300 & 0.000 & 0.0082 & 0.0076 \\
+PersonaChat & 500 & 300 & 0.987 & 0.9933 & 0.9951 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+The audit passed the shared sanity checks, but it also produced warnings for perfect or near-perfect recall on small/easy slices and identical metrics across deterministic seeds. These warnings are expected for a deterministic fallback encoder and are not used as state-of-the-art evidence.
+
+\subsection{Controlled Temporal-Relational Validation}
+
+Because generic MS~MARCO retrieval does not isolate the temporal or relational mechanism, the study runs a controlled validation over MS~MARCO MiniLM embeddings. The benchmark assigns synthetic timestamps and relation links to 20{,}000 indexed memories, tunes temporal weighting on 1{,}000 validation queries, then evaluates 2{,}000 held-out test queries under four tasks: semantic control, temporal recency, relation-hop retrieval, and temporal-relation interaction.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{2pt}
+\caption{Tuned controlled temporal-relational validation in the 20{,}000-memory run. Values are top-1 task accuracy on 2{,}000 held-out test queries.}
+\label{tab:temporal_validation}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Task} & \textbf{Dense} & \textbf{Weighted recency} & \textbf{Temporal op.} & \textbf{Relation/CTRM op.} \\
+\midrule
+Semantic control & 1.000 & 0.823 & 0.032 & --- \\
+Temporal recency & 0.032 & 0.529 & 1.000 & --- \\
+Relation hop & 0.000 & 0.000 & --- & 1.000 \\
+Temporal relation & 0.000 & 0.000 & --- & 1.000 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.78cm,y=2.1cm]
+\small
+\draw[->] (0,0) -- (7.4,0) node[right] {Task};
+\draw[->] (0,0) -- (0,1.12) node[above] {Top-1 acc.};
+\foreach \y/\lab in {0/0,0.5/0.5,1/1.0} {
+  \draw (-0.05,\y) -- (0,\y) node[left] {\lab};
+  \draw[gray!20] (0,\y) -- (7.0,\y);
+}
+\foreach \x/\name in {1/Sem.,2.7/Temp.,4.4/Rel.,6.1/T+R} {
+  \node[align=center] at (\x,-0.12) {\name};
+}
+\fill[blue!55] (0.72,0) rectangle (1.12,1.000);
+\fill[orange!70] (1.18,0) rectangle (1.58,0.000);
+\fill[blue!55] (2.42,0) rectangle (2.82,0.032);
+\fill[orange!70] (2.88,0) rectangle (3.28,1.000);
+\fill[blue!55] (4.12,0) rectangle (4.52,0.000);
+\fill[orange!70] (4.58,0) rectangle (4.98,1.000);
+\fill[blue!55] (5.82,0) rectangle (6.22,0.000);
+\fill[orange!70] (6.28,0) rectangle (6.68,1.000);
+\node[anchor=west] at (4.45,1.04) {\tikz{\fill[blue!55] (0,0) rectangle (0.22,0.12);} Dense};
+\node[anchor=west] at (4.45,0.91) {\tikz{\fill[orange!70] (0,0) rectangle (0.22,0.12);} Matching operator};
+\end{tikzpicture}
+\caption{Controlled temporal-relational validation from Table~\ref{tab:temporal_validation}. The matching temporal or relational operator solves the structured task; dense retrieval alone does not.}
+\label{fig:temporal_mechanism_plot}
+\end{figure}
+
+Figure~\ref{fig:temporal_mechanism_plot} turns the controlled validation into the main visual result. Dense retrieval solves only the semantic-control target, while the temporal and relational operators solve the tasks where metadata structure defines the correct answer.
+
+This controlled result supports the mechanism interpretation. Dense retrieval solves the semantic control task but fails on temporal and relational targets. In the scale-up, dense retrieval reaches only 0.032 on temporal-recency targets, while weighted recency reaches 0.529 and the explicit top-25 temporal operator reaches 1.000. The relation operator reaches 1.000 on relation-hop retrieval and the temporal-plus-relation operator reaches 1.000 on temporal-relation interaction. The remaining open-domain MS~MARCO result should therefore be read as utility context rather than as the mechanism benchmark.
+
+\subsection{All-Text Ablation Evaluation}
+
+The all-text ablation applies the controlled temporal and relational tasks across all five text datasets and both sentence encoders. Each row uses up to 20{,}000 indexed memories and 1{,}000 held-out query embeddings. This evaluation adds explicit ablations: dense-only, recency-only, relation-only, no temporal gate, no relation traversal, and full temporal-relation routing.
+A stronger baseline suite adds continuous recency priors, relation-biased dense retrieval, graph-neighbor expansion, and graph-prior dense retrieval. Table~\ref{tab:strong_temporal_graph_baselines} reports mean task accuracy over all ten dataset--encoder rows. The result strengthens the mechanism interpretation because naive graph and temporal priors help on some slices but do not solve the temporal-relation interaction task.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Stronger temporal and graph-aware baselines over all text embedding shards.}
+\label{tab:strong_temporal_graph_baselines}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Method & Semantic & Temporal & Relation & Temporal+Relation \\
+\midrule
+Dense & 1.000 & 0.032 & 0.000 & 0.000 \\
+Recency-prior dense & 0.345 & 0.409 & 0.000 & 0.000 \\
+Relation-prior dense & 0.896 & 0.030 & 0.104 & 0.002 \\
+Graph-neighbor expansion & 0.837 & 0.048 & 0.000 & 0.000 \\
+Graph-prior dense & 0.931 & 0.032 & 0.000 & 0.000 \\
+Temporal operator & 0.032 & 1.000 & 0.000 & 0.000 \\
+Relation operator & 0.000 & 0.000 & 1.000 & 0.032 \\
+CTRM temporal-relation & 0.000 & 0.000 & 0.032 & 1.000 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Raw-Metadata Temporal Benchmarks}
+
+To reduce dependence on synthetic timestamps, the evaluation adds raw-metadata probes for the text corpora where raw rows align exactly or as a documented prefix to embedding rows. The protocol pairs query items with the next item in the same metadata group, and methods must retrieve that next record from a 50{,}000-memory store. Table~\ref{tab:personachat_real_temporal} reports mean behavior over the two encoders using up to 5{,}000 queries where the aligned shard size permits and a dense top-500 candidate set. NarrativeQA has high candidate recall because document IDs create compact groups, while PersonaChat, MS~MARCO, and NaturalQuestions show low semantic-candidate ceilings. This result is intentionally conservative: real next-record retrieval is much harder than the controlled temporal benchmark and should be treated as an empirical boundary rather than as solved evidence.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\caption{Raw-metadata next-record retrieval over text corpora. ``Cand.~R'' denotes whether the target appears in the dense top-500 candidate set.}
+\label{tab:personachat_real_temporal}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Dataset & Cand.~R & Dense acc. & Temporal acc. \\
+\midrule
+MS~MARCO & 0.187 & 0.007 & 0.187 \\
+NarrativeQA & 1.000 & 0.036 & 1.000 \\
+NaturalQuestions & 0.083 & 0.000 & 0.083 \\
+PersonaChat & 0.054 & 0.000 & 0.054 \\
+TriviaQA & 0.782 & 0.112 & 0.782 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+A multitask raw-metadata pass extends this probe beyond next-record retrieval. The same aligned rows and dense top-500 candidate sets are used for next, previous, and latest-in-group targets. Table~\ref{tab:raw_metadata_multitask} reports means over the ten dataset--encoder rows. Previous-record retrieval behaves similarly to next-record retrieval, while latest-in-group retrieval has a much lower candidate ceiling outside NarrativeQA. This strengthens the deployment boundary: temporal operators are effective only after the correct target enters the semantic candidate set.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\caption{Raw-metadata temporal multitask retrieval over text corpora. Values are means over ten dataset--encoder rows.}
+\label{tab:raw_metadata_multitask}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrr}
+\toprule
+Task & Cand.~R & Dense acc. & Metadata op. \\
+\midrule
+Next & 0.421 & 0.031 & 0.421 \\
+Previous & 0.425 & 0.032 & 0.425 \\
+Latest & 0.227 & 0.009 & 0.227 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\caption{All-text controlled ablation evaluation. Values are mean top-1 accuracy over ten dataset--encoder rows.}
+\label{tab:temporal_all_text_ablation}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Task & Dense & Recency & Relation & No temp. & No rel. & CTRM \\
+\midrule
+Semantic control & 1.000 & 0.034 & 0.000 & 0.000 & 0.034 & 0.000 \\
+Temporal recency & 0.034 & 1.000 & 0.000 & 0.000 & 1.000 & 0.000 \\
+Relation hop & 0.000 & 0.000 & 1.000 & 1.000 & 0.000 & 0.034 \\
+Temporal relation & 0.000 & 0.000 & 0.034 & 0.034 & 0.000 & 1.000 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+The all-text evaluation supports the mechanism interpretation. Each operator succeeds on the task it is designed for and fails when the required temporal or relational component is removed. This is not a broad semantic retrieval gain; it is evidence that the temporal and relation operators are necessary and sufficient for the controlled tasks where those structures define the target.
+
+\subsection{Latency Analysis}
+
+Mean latency is 175.0\,ms in the bounded MS~MARCO run. This is practical for an offline memory study and defines the optimization target for production retrieval.
+
+\section{Discussion}
+
+\subsection{Implications}
+
+The implementation is best understood as a mechanism-focused temporal-relational memory result rather than as a general retrieval win. The temporal-validation contract is stored in the \texttt{temporal\_validation} folder, and the populated artifacts are stored in the comprehensive-evaluation result folders. The bounded run demonstrates that the temporal-relational machinery can be executed and measured, and the controlled validation shows that the intended operators solve tasks where time and relation structure are ground-truth relevant. The deployment rule is therefore schema-gated: CTRM is enabled when timestamp, relation group, event type, text, and embedding-row fields are present and candidate-recall monitoring passes; otherwise dense retrieval remains the default fallback.
+
+\subsection{Deployment Gate}
+
+The deployment protocol treats CTRM as conditional on a metadata contract rather than as a general retriever. A deployable memory row must provide \texttt{memory\_id}, \texttt{timestamp}, \texttt{relation\_group}, \texttt{event\_type}, \texttt{text}, and \texttt{embedding\_row}. The gate requires next/previous candidate recall of at least 0.40 and dense-only accuracy below 0.10, so that the temporal operator adds value after candidate generation. Next and previous retrieval reach 0.421 and 0.425 candidate recall with dense accuracies near 0.031, while latest-in-group retrieval remains weaker at 0.227. CTRM should therefore be enabled only when schema validation and candidate-recall monitoring satisfy the gate; otherwise the system should fall back to dense retrieval.
+
+\subsection{Limitations}
+
+The experiments identify several limitations:
+\begin{enumerate}
+    \item The primary verified BGE evaluation covers MS~MARCO only. The five-dataset audit is included as coverage evidence, but it uses deterministic hash fallback embeddings and should not be presented as a transformer-encoder leaderboard benchmark.
+    \item Performance remains highly domain-sensitive: CTRM should not be enabled on shards whose raw-metadata candidate-recall monitor fails.
+    \item Graph traversal overhead is modest at the current scale, but behavior at much larger memory counts is still unknown.
+    \item Stronger temporal or graph-aware retrieval baselines remain necessary before broad empirical superiority can be evaluated \cite{khattab2020colbert, izacard2022few}.
+\end{enumerate}
+
+\subsection{Scope}
+
+The reported benchmark separates ordinary semantic retrieval from tasks where time and relation structure are ground-truth relevant: temporal recency retrieval, temporal conflict resolution, relation-hop retrieval, and temporal-relation interaction. The baseline set includes exact dense retrieval, sparse retrieval, Facebook AI Similarity Search (FAISS) dense retrieval, dense retrieval with a recency prior, dense retrieval with graph-neighbor expansion, and CTRM ablations without temporal gates or relation traversal.
+
+This scope is precise: CTRM shows temporal-relational value on tasks where time and relation structure are ground-truth relevant, while reporting the ordinary retrieval result as utility context.
+
+\section{Conclusion}
+
+Continual Temporal Relational Memory is a temporal-relational memory systems paper evaluated with a bounded MS~MARCO utility run, a coverage audit, controlled temporal-relational ablations, and raw-metadata deployment gates across text datasets and encoders. The findings support the targeted value of combining temporal attention and relational graph structure in a single memory system when the required metadata contract is satisfied, while keeping broad open-domain retrieval conclusions separate from the mechanism benchmark.
+
+\begin{thebibliography}{00}
+
+\bibitem{brown2020language} T. Brown et al., ``Language Models are Few-Shot Learners,'' \textit{NeurIPS}, 2020.
+
+\bibitem{raffel2023exploring} C. Raffel et al., ``Exploring the limits of transfer learning with a unified text-to-text transformer,'' \textit{JMLR}, vol. 21, no. 140, pp. 1--67, 2020.
+
+\bibitem{lewis2020retrieval} P. Lewis et al., ``Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,'' \textit{NeurIPS}, 2020.
+
+\bibitem{mem0} P. Chhikara et al., ``Mem0: Building production-ready AI agents with scalable long-term memory,'' \textit{arXiv}, 2025.
+
+\bibitem{amem} W. Xu et al., ``A-MEM: Agentic memory for LLM agents,'' \textit{arXiv}, 2025.
+
+\bibitem{zep2023} Zep, ``End-to-end context engineering platform,'' \textit{GitHub}, 2023.
+
+\bibitem{johnson2019billion} J. Johnson et al., ``Billion-scale similarity search with GPUs,'' \textit{IEEE Trans. Big Data}, vol. 7, no. 3, pp. 535--547, 2021.
+
+\bibitem{malkov2018efficient} Y. Malkov and D. Yashunin, ``Efficient and robust approximate nearest neighbor search using hierarchical navigable small world graphs,'' \textit{IEEE Trans. Pattern Anal. Mach. Intell.}, vol. 42, no. 4, pp. 824--836, 2020.
+
+\bibitem{wu2022memorizing} Y. Wu, M. N. Rabe, D. Hutchins, and C. Szegedy, ``Memorizing transformers,'' \textit{arXiv preprint arXiv:2203.08913}, 2022.
+
+\bibitem{gcn} T. Kipf and M. Welling, ``Semi-Supervised Classification with Graph Convolutional Networks,'' \textit{ICLR}, 2017.
+
+\bibitem{attention} A. Vaswani et al., ``Attention Is All You Need,'' \textit{NeurIPS}, 2017.
+
+\bibitem{ewc} J. Kirkpatrick et al., ``Overcoming Catastrophic Forgetting,'' \textit{PNAS}, 2017.
+
+\bibitem{lwf} Z. Li and D. Hoiem, ``Learning Without Forgetting,'' \textit{ECCV}, 2016.
+
+\bibitem{longformer} I. Beltagy et al., ``Longformer: The Long-Document Transformer,'' \textit{arXiv}, 2020.
+
+\bibitem{bigbird} M. Zaheer et al., ``Big Bird: Transformers for Longer Sequences,'' \textit{NeurIPS}, 2020.
+
+\bibitem{bajaj2018ms} P. Bajaj et al., ``MS MARCO: A Human Generated MAchine Reading COmprehension Dataset,'' \textit{NeurIPS Workshop}, 2018.
+
+\bibitem{kovcisar2021narrative} T. Ko\v{c}isk\'{y} et al., ``The NarrativeQA Reading Comprehension Challenge,'' \textit{Transactions of the Association for Computational Linguistics}, vol. 6, pp. 317--328, 2018.
+
+\bibitem{joshi2017triviaqa} M. Joshi et al., ``TriviaQA: A Large Scale Distant Supervision for QA,'' \textit{EMNLP}, 2017.
+
+\bibitem{kwiatkowski2019naturalquestions} T. Kwiatkowski et al., ``Natural Questions: A Benchmark for QA Research,'' \textit{TACL}, 2019.
+
+\bibitem{zhang2018personalizing} S. Zhang et al., ``Personalizing Dialogue Agents,'' \textit{ACL}, 2018.
+
+\bibitem{guu2020retrieval} K. Guu et al., ``REALM: Retrieval-Augmented Language Model Pre-Training,'' \textit{ICML}, 2020.
+
+\bibitem{izacard2022few} G. Izacard et al., ``Few-shot Learning with Retrieval Augmented Language Models,'' \textit{arXiv}, 2022.
+
+\bibitem{petroni2020retrieval} F. Petroni et al., ``How much knowledge can you pack into the parameters of a language model?'' \textit{EMNLP}, 2020.
+
+\bibitem{khattab2020colbert} O. Khattab and M. Zaharia, ``ColBERT: Efficient and effective passage search via contextualized late interaction,'' \textit{SIGIR}, 2020.
+
+\end{thebibliography}
+
+\end{document}

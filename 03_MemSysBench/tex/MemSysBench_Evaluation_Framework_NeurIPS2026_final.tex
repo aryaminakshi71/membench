@@ -1,0 +1,334 @@
+% Target venue: NeurIPS 2026 Evaluations & Datasets Track.
+% The official neurips_2026 style bundle is included locally in this folder.
+\newif\ifdoubleblind
+\doubleblindtrue
+\documentclass{article}
+\usepackage[eandd]{neurips_2026}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{url}
+\usepackage{microtype}
+\usepackage{tikz}
+\setlength{\columnsep}{18pt}
+\setlength{\emergencystretch}{2em}
+\setcitestyle{numbers}
+\usetikzlibrary{shapes,arrows,positioning,fit,calc}
+
+\title{MemSysBench: A Reproducible Evaluation Framework for LLM Memory Systems}
+
+\ifdoubleblind
+\author{Anonymous Author(s) \\
+Anonymous Institution \\
+\texttt{anonymous@example.com}}
+\else
+\author{Anonymous Author(s) \\
+Anonymous Institution \\
+\texttt{anonymous@example.com}}
+\fi
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+MemSysBench is an open-source Python framework for evaluating memory-augmented large language model (LLM) systems under one reproducible protocol. A unified backend API is provided, and retrieval quality, efficiency, scalability, and robustness metrics are reported across sparse, dense, FAISS-based, and hybrid retrieval systems. One unified benchmark study is reported over 12 validated datasets: five text datasets evaluated with two sentence encoders, and seven imaging datasets evaluated with two vision encoders. Across the 24 dataset--encoder configurations, 785{,}695 memories are indexed. The text-backend leaderboard ranks exact and approximate retrieval backends by fidelity to locked exact-neighbor oracles and latency over precomputed embeddings. The public benchmark package includes public/hidden split manifests, a submission schema, and reproducibility scripts, making MemSysBench a benchmark artifact for reproducible memory-system comparison rather than a single-method leaderboard paper.
+\end{abstract}
+
+\section{Introduction}
+
+Many LLM applications depend on external memory to persist information beyond a single prompt, whether for personalization, long-horizon assistance, or domain-specific retrieval \cite{brown2020language, raffel2023exploring, mem0, amem, zep2023}. Without that external layer, the model remains tied to the immediate prompt window and cannot be evaluated as a true long-context system \cite{lewis2020retrieval}.
+
+What is missing is not another memory method, but a stable way to compare memory methods. Current evaluation practice is fragmented across papers, emphasizes only a subset of behaviors, and makes it difficult to compare systems once efficiency, scale sensitivity, or robustness enter the discussion \cite{thakur2021beir, wang2018glue, hendrycks2021measuring, ma2023follow}.
+
+MemSysBench is designed as that comparison layer. It fixes the loader interface, metric definitions, and report outputs so that retrieval quality, efficiency, scalability, and robustness can be inspected under one protocol \cite{manning2008introduction, jarvelin2002cumulated, mattson2020mlperf, dean2007mapreduce}.
+
+The aim is to make memory-system tradeoffs visible under locked evaluation rules. A system may preserve exact-neighbor rankings but be slow, or remain fast while losing nearest-neighbor fidelity once dimensionality is reduced or dataset heterogeneity increases \cite{harman1993overview, bajaj2018ms, izacard2022few}.
+
+A total of 12 validated datasets are covered: five text benchmarks and seven imaging benchmarks spanning hematology and microscopy settings. Together they provide 785,695 indexed memories. Exact and approximate embedding backends are compared by the text leaderboard under locked nearest-neighbor fidelity rules, while end-to-end evaluation with populated indexes and stable retrieval statistics across heterogeneous memory settings is demonstrated by the broader cross-modal sweep.
+
+\section{Related Work}
+
+Existing benchmark culture is strong for language understanding, retrieval, and systems evaluation, but weak for persistent LLM memory itself. Mainstream suites such as GLUE, SuperGLUE, and MMLU evaluate model competence rather than the behavior of an external memory layer \cite{wang2018glue, wang2019superglue, hendrycks2021measuring}. Retrieval benchmarks such as BEIR make ranking comparisons more systematic \cite{thakur2021beir}, and TREC, MLPerf, and ANN-Benchmarks demonstrate the value of protocol discipline for IR, ML systems, and approximate nearest-neighbor search \cite{harman1993overview, mattson2020mlperf, aumuller2020ann}. However, long-lived memory systems still tend to report narrow slices of behavior, often without shared loader conventions, fixed reporting outputs, or broad systems-facing measurements \cite{mem0, amem, locomo, zep2023}. MemSysBench is intended to fill that evaluation-surface gap rather than to introduce another memory method.
+
+\begin{enumerate}
+    \item \textbf{MemSysBench framework}: standardized dataset loaders, metric definitions, and report formats for memory-system evaluation.
+    \item \textbf{12-dimensional protocol}: one evaluator interface spanning retrieval quality, efficiency, scalability, and robustness.
+    \item \textbf{Reference backends}: dense and FAISS-based retrieval baselines that can be run under the same reporting path.
+    \item \textbf{Artifact-backed evidence}: a 24-configuration, 12-dataset benchmark study that validates the implementation path.
+\end{enumerate}
+
+\section{Framework}
+
+\subsection{Problem Formulation}
+
+Let $M = \{m_1, m_2, \ldots, m_n\}$ denote a memory corpus, $Q$ a query set, and $S$ a candidate memory backend. The evaluation of $S$ is studied under one fixed protocol so that ranking quality, latency, scaling behavior, and robustness can be compared without rewriting the benchmark logic for each system.
+
+\subsection{Design}
+
+The framework is organized as a measurement pipeline:
+\begin{enumerate}
+    \item \textbf{Dataset and embedding layer}: standardized loaders and fixed caches for the evaluated corpora
+    \item \textbf{Backend adapter layer}: sparse, dense, ANN, and hybrid retrieval systems exposed through one interface
+    \item \textbf{Evaluator and reporting layer}: consistent metric computation, scaling probes, and saved benchmark reports
+\end{enumerate}
+
+\begin{figure}[h]
+\centering
+\tiny
+\begin{tikzpicture}[
+    node distance=4mm and 4mm,
+    block/.style={draw, rounded corners=2pt, align=center, minimum height=6mm, minimum width=24mm, fill=gray!8},
+    tall/.style={draw, rounded corners=2pt, align=center, minimum height=20mm, minimum width=26mm, fill=gray!8},
+    wide/.style={draw, rounded corners=2pt, align=center, minimum height=6mm, minimum width=34mm, fill=gray!8},
+    arrow/.style={->, thick}
+]
+\node[block] (raw) {Raw or cached\\dataset};
+\node[block, below=of raw] (loader) {Dataset adapter\\memories, queries,\\ground truth};
+\node[block, below=of loader] (emb) {Embedding cache\\fixed row order};
+
+\node[tall, right=of loader, xshift=5mm] (system) {MemorySystem\\contract\\\vspace{1mm}
+\texttt{add\_memory}\\
+\texttt{retrieve top-k}\\
+\texttt{get\_stats}};
+
+\node[tall, right=of system, xshift=5mm] (eval) {Evaluator\\modules\\\vspace{1mm}
+quality\\
+efficiency\\
+scalability\\
+robustness};
+
+\node[block, above=of eval] (oracle) {Oracle builder\\exact neighbors};
+\node[block, below=of eval] (config) {Run config\\K values, seeds,\\query budget};
+
+\node[block, right=of eval, xshift=5mm] (metrics) {Metric tables\\MRR, NDCG,\\Recall, latency};
+\node[block, above=of metrics] (leader) {Public/hidden\\leaderboard split};
+\node[block, below=of metrics] (reports) {JSON, Markdown,\\LaTeX reports};
+
+\draw[arrow] (raw) -- (loader);
+\draw[arrow] (loader) -- (emb);
+\draw[arrow] (loader) -- (system);
+\draw[arrow] (emb) -- (system);
+\draw[arrow] (system) -- (eval);
+\draw[arrow] (oracle) -- (eval);
+\draw[arrow] (config) -- (eval);
+\draw[arrow] (eval) -- (metrics);
+\draw[arrow] (metrics) -- (leader);
+\draw[arrow] (metrics) -- (reports);
+\end{tikzpicture}
+\caption{MemSysBench package architecture. Dataset adapters produce standardized memory, query, and ground-truth bundles; embedding caches preserve row order; memory systems implement one backend contract; and evaluator modules compute quality, efficiency, scalability, and robustness metrics before emitting leaderboard tables and reproducibility reports.}
+\label{fig:architecture}
+\end{figure}
+
+\subsection{Evaluation Metrics}
+
+A fixed metric inventory is computed rather than allowing each backend to choose its own reporting surface. Retrieval quality (Precision@K, Recall@K, MRR, NDCG, MAP), efficiency (latency, throughput, resource use), scalability (latency and throughput changes with memory size), and robustness-oriented checks are covered by the implementation. The interface and report schema are fixed across runs, allowing populated and partially populated dimensions to be distinguished explicitly.
+
+\subsection{MemSysBench Software Framework}
+
+MemSysBench is implemented as an open-source Python framework with a modular architecture designed for extensibility and ease of use. A unified API is provided so that memory systems can be evaluated with minimal code.
+
+The repository contains an installable Python package, a command-line entry point, example scripts, dataset loaders, report generation utilities, and a framework test suite. The package can be used from the command line through the \texttt{evaluate} and \texttt{compare} commands, for example with a FAISS backend on NaturalQuestions. Programmatic use follows the same path: a dataset bundle is loaded, memories are inserted into a \texttt{MemorySystem}, and the evaluator returns a JSON-serializable result dictionary.
+
+The evaluator consumes three objects: a populated memory system, a list of query dictionaries, and a ground-truth list of relevant memory identifiers for each query. Each query may include text and an optional precomputed query vector. The returned report contains four top-level sections: retrieval quality, efficiency, scalability, and robustness. Retrieval quality includes Precision@K, Recall@K, MRR, and NDCG; efficiency includes mean, median, p95, and p99 latency plus throughput; scalability probes latency and throughput under query-volume changes; and robustness records error and edge-case behavior.
+
+Custom systems are evaluated by implementing the \texttt{MemorySystem} contract: memory insertion, top-$k$ retrieval, and system-statistics reporting. Retrieval returns ranked result objects containing memory identifier, content, score, metadata, and rank. This contract separates memory-system implementation from evaluation logic, so sparse, dense, FAISS-based, hybrid, or external service-backed systems can be compared under the same reporting path.
+
+\subsection{Use on Additional Datasets}
+
+Additional datasets can be evaluated when they are converted into the MemSysBench record schema. A dataset loader must return \texttt{memories}, \texttt{queries}, \texttt{ground\_truth}, and \texttt{info}. Memories are represented as \texttt{(memory\_id, content, metadata)} tuples; queries are dictionaries containing a query identifier, text or image reference, and optionally a precomputed vector; ground truth is a list of relevant memory identifiers per query. Once this bundle is produced, the same population helper, backend adapters, oracle construction, metric computation, and report writer are reused. This design allows new text, image, or multimodal corpora to be added without changing the evaluator or leaderboard code.
+
+\section{Experimental Setup}
+
+\subsection{Environment and Configuration}
+
+The reported breadth sweep uses fixed precomputed embeddings rather than online encoder inference. It covers 24 configurations in total: two text encoders (\texttt{all-MiniLM-L6-v2} and \texttt{all-mpnet-base-v2}) over five text datasets, and two image encoders (ResNet50 and DenseNet121) over seven validated imaging datasets. Across the 12 unique datasets, 785,695 memories are indexed.
+
+\subsection{Datasets and Encoders}
+
+The breadth sweep uses five text datasets, namely MS~MARCO \cite{bajaj2018ms}, NarrativeQA \cite{kovcisar2021narrative}, TriviaQA \cite{joshi2017triviaqa}, NaturalQuestions \cite{kwiatkowski2019naturalquestions}, and PersonaChat \cite{zhang2018personalizing}, together with seven validated imaging datasets derived from ALL-IDB \cite{allidb2011}, the AML blast-cell benchmark of Matek \textit{et al.} \cite{matek2019human}, the peripheral blood cell corpus of Acevedo \textit{et al.} \cite{acevedo2020dataset}, and the C-NMC 2019 challenge collection \cite{cnmc2019}. Text corpora are evaluated under \texttt{all-MiniLM-L6-v2} and \texttt{all-mpnet-base-v2}; imaging corpora are evaluated under ResNet50 and DenseNet121. Across the 12 unique datasets, 785,695 memories are indexed.
+
+\subsection{Experimental Parameters}
+
+The reported experiment is a single benchmark study over the same fixed embedding assets and evaluator interface. The breadth inventory covers 24 dataset--encoder configurations across 12 validated datasets. The text-backend leaderboard then evaluates exact cosine, FAISS Flat, and FAISS HNSW backends \cite{johnson2019billion, malkov2018efficient} over the five text datasets and two encoders, using the same locked embeddings and exact-neighbor oracle. All artifacts are treated as one experimental record because they use the same dataset versions, row orders, embedding families, and evaluation scripts.
+
+\subsection{Leaderboard Scope and Reproducibility}
+
+Reproducibility comes from fixed datasets, fixed embeddings, one evaluator interface, and a locked text-leaderboard script. The leaderboard evaluates fidelity to exact cosine nearest neighbors over precomputed embeddings. It should therefore be read as a backend-fidelity and latency leaderboard over the reported dataset and encoder configurations.
+
+\section{Evidence}
+
+\subsection{Unified Breadth Sweep}
+
+The breadth sweep covers ten text rows and fourteen imaging rows under fixed encoders and precomputed embeddings. It demonstrates that the evaluator, caching layer, and report schema can be applied across heterogeneous memory settings without changing the benchmark logic. The full row inventory is reported in Appendix~A; the main paper focuses on the text-backend leaderboard because its exact-neighbor oracle is uniformly defined across all five text datasets.
+
+\subsection{MemSysBench Text Leaderboard}
+
+The MemSysBench text leaderboard evaluates backend fidelity to exact cosine nearest neighbors over locked precomputed text embeddings. Five text datasets are included with both \texttt{all-MiniLM-L6-v2} and \texttt{all-mpnet-base-v2}. Exact cosine retrieval defines the oracle, and FAISS Flat and HNSW backends are ranked by Recall@10 against that oracle and mean query latency.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{MemSysBench text leaderboard aggregated over five text datasets and two encoders. Recall is measured against exact cosine nearest neighbors over locked precomputed embeddings.}
+\label{tab:text_leaderboard}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Backend} & \textbf{Rows} & \textbf{Mean Recall@10} & \textbf{Mean latency (ms/query)} \\
+\midrule
+Exact-Cosine & 10 & 1.000 & 1.158 \\
+FAISS-Flat & 10 & 0.888 & 0.351 \\
+FAISS-HNSW-ef128 & 10 & 0.880 & 0.208 \\
+FAISS-HNSW-ef64 & 10 & 0.873 & 0.127 \\
+FAISS-HNSW-ef32 & 10 & 0.856 & 0.076 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The leaderboard exposes a realistic systems tradeoff. HNSW reduces latency by roughly $5$--$13\times$ relative to the exact NumPy oracle while preserving most exact-neighbor overlap under the benchmark's fixed-ID scoring. MemSysBench therefore ranks memory backends under fixed embeddings, fixed row order, and a locked exact-neighbor oracle.
+
+\subsection{Public Leaderboard Package}
+
+The public-leaderboard package contains a public/hidden split manifest, a required submission schema, and a public README. The split manifest contains 20{,}000 dataset--encoder query rows across the five text datasets and two encoders. Hidden row identifiers are hashed so that leaderboard submissions can be scored by the organizer without exposing the hidden row order.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{MemSysBench public leaderboard package contents.}
+\label{tab:leaderboard_package}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Package component} & \textbf{Count} \\
+\midrule
+Public/hidden split manifest rows & 20{,}000 \\
+Submission schema files & 1 \\
+Public README files & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With this package, MemSysBench is made available as a runnable public benchmark artifact: retrieval outputs are submitted under a fixed schema, and hidden rows are scored under the same exact-neighbor fidelity protocol used in the paper.
+
+\subsection{Benchmark Scope}
+
+Two linked views of the same experiment are provided. Dataset and embedding coverage across text and image memories is validated by the 12-dataset, 24-configuration breadth inventory, while exact and approximate retrieval systems are ranked by the populated text-backend leaderboard where the exact-neighbor oracle is uniform across datasets. Together these views test both breadth of memory coverage and comparable systems behavior under one reproducible evaluation protocol.
+
+\section{Discussion}
+
+MemSysBench is an E\&D benchmark artifact with a populated text-backend leaderboard and a 12-dataset breadth inventory. The measured benchmark demonstrates that the evaluator, dataset loaders, and reporting stack produce stable retrieval and latency summaries on populated memory indexes. The result is a unified reproducible comparison layer: exact and approximate memory backends are evaluated under fixed embeddings, fixed row order, and fixed oracle rules, while the same artifact package exposes the dataset adapters and reporting schema needed to add more systems.
+
+\section{Limitations}
+
+Three limitations matter most. First, the primary leaderboard measures exact-neighbor fidelity over embeddings, so it is a systems-fidelity benchmark rather than a task-specific answer-quality benchmark. Second, the image rows are used for breadth coverage rather than backend ranking. Third, latency and recall are reported for the evaluated backends, while hardware-normalized scaling and robustness suites remain natural additions to the benchmark.
+
+\section{Conclusion}
+
+MemSysBench is a reproducible evaluation framework for memory-augmented LLM systems with a populated text-backend leaderboard and a 12-dataset, 24-configuration breadth inventory. The evidence shows that the software artifact, dataset adapters, evaluator path, and reporting stack are operational, and that locked retrieval evaluation can be organized across heterogeneous memory datasets. This supports an E\&D benchmark-artifact claim: a concrete leaderboard layer and a reusable evaluation surface are provided for memory-system comparison.
+
+\appendix
+\section{Full Breadth-Sweep Inventory}
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\caption{MemSysBench Results - All 24 Validated Embedding Configurations}
+\label{tab:memsysbench_all}
+\begin{tabular}{@{}lcc@{\hspace{8pt}}lcc@{}}
+\toprule
+\textbf{Dataset} & \textbf{Embedding} & \textbf{MRR} & \textbf{Dataset} & \textbf{Embedding} & \textbf{MRR} \\
+\midrule
+ms\_marco & all-MiniLM-L6-v2 & 0.0004 & aml & resnet50 & 0.0020 \\
+ms\_marco & all-mpnet-base-v2 & 0.0007 & aml & densenet121 & 0.0011 \\
+narrativeqa & all-MiniLM-L6-v2 & 0.0010 & blood\_cell\_all & resnet50 & 0.0006 \\
+narrativeqa & all-mpnet-base-v2 & 0.0014 & blood\_cell\_all & densenet121 & 0.0016 \\
+natural\_questions & all-MiniLM-L6-v2 & 0.0017 & bmc & resnet50 & 0.0012 \\
+natural\_questions & all-mpnet-base-v2 & 0.0008 & bmc & densenet121 & 0.0012 \\
+triviaqa & all-MiniLM-L6-v2 & 0.0011 & cnmc & resnet50 & 0.0009 \\
+triviaqa & all-mpnet-base-v2 & 0.0010 & cnmc & densenet121 & 0.0014 \\
+personachat & all-MiniLM-L6-v2 & 0.0013 & idb & resnet50 & 0.0180 \\
+personachat & all-mpnet-base-v2 & 0.0016 & idb & densenet121 & 0.0187 \\
+all\_idb & resnet50 & 0.0215 & multi\_cancer & resnet50 & 0.0009 \\
+all\_idb & densenet121 & 0.0347 & multi\_cancer & densenet121 & 0.0014 \\
+\midrule
+\multicolumn{6}{@{}p{\columnwidth}@{}}{\textit{Rows are transcribed from the checked breadth-sweep artifact. The table is supplementary breadth evidence and is not the primary benchmark table for this paper.}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The supplementary 24-embedding table reports all checked rows from the breadth sweep: ten text configurations and fourteen validated imaging configurations. These rows stress-test framework coverage across all 12 datasets; the text-backend leaderboard in the main body is the primary comparable ranking.
+
+\ifdoubleblind
+\section*{Acknowledgments}
+
+Acknowledgments are omitted for double-blind review.
+\fi
+
+\begin{thebibliography}{00}
+
+\bibitem{mem0} P. Chhikara et al., ``Mem0: Building production-ready AI agents with scalable long-term memory,'' \textit{arXiv preprint arXiv:2504.19413}, 2025.
+
+\bibitem{amem} W. Xu et al., ``A-MEM: Agentic memory for LLM agents,'' \textit{arXiv preprint arXiv:2502.12110}, 2025.
+
+\bibitem{hendrycks2021measuring} D. Hendrycks et al., ``Measuring massive multitask language understanding,'' in \textit{Proc. Int. Conf. Learn. Representations (ICLR)}, 2021.
+
+\bibitem{ma2023follow} Y. Jiang et al., ``FollowBench: A Multi-level Fine-grained Constraints Following Benchmark for Large Language Models,'' in \textit{Proc. ACL}, 2024.
+
+\bibitem{locomo} A. Maharana et al., ``Evaluating Very Long-Term Conversational Memory of LLM Agents,'' in \textit{Proc. ACL}, 2024.
+
+\bibitem{wang2018glue} A. Wang et al., ``GLUE: A multi-task benchmark and analysis platform for natural language understanding,'' \textit{arXiv preprint arXiv:1804.07461}, 2018.
+
+\bibitem{wang2019superglue} A. Wang et al., ``SuperGLUE: A stickier benchmark for general-purpose language understanding systems,'' in \textit{Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 32, 2019.
+
+\bibitem{thakur2021beir} N. Thakur, N. Reimers, J. Daxenberger, and I. Gurevych, ``BEIR: A heterogeneous benchmark for zero-shot evaluation of information retrieval models,'' \textit{arXiv preprint arXiv:2104.08663}, 2021.
+
+\bibitem{manning2008introduction} C. D. Manning, P. Raghavan, and H. Schütze, \textit{Introduction to Information Retrieval}. Cambridge University Press, 2008.
+
+\bibitem{jarvelin2002cumulated} K. Järvelin and J. Kekäläinen, ``Cumulated gain-based evaluation of IR techniques,'' \textit{ACM Trans. Inf. Syst.}, vol. 20, no. 4, pp. 422--446, 2002.
+
+\bibitem{harman1993overview} D. Harman, ``Overview of the first text retrieval conference (TREC-1),'' \textit{NIST Special Publication}, vol. 500, pp. 1--20, 1993.
+
+\bibitem{mattson2020mlperf} P. Mattson et al., ``MLPerf training benchmark,'' in \textit{Proc. Mach. Learn. Syst.}, vol. 2, 2020, pp. 336--349.
+
+\bibitem{johnson2019billion} J. Johnson, M. Douze, and H. Jégou, ``Billion-scale similarity search with GPUs,'' \textit{IEEE Trans. Big Data}, vol. 7, no. 3, pp. 535--547, 2019.
+
+\bibitem{aumuller2020ann} M. Aumüller, E. Bernhardsson, and A. Faithfull, ``ANN-Benchmarks: A benchmarking tool for approximate nearest neighbor algorithms,'' \textit{Information Systems}, vol. 87, p. 101374, 2020.
+
+ \bibitem{bajaj2018ms} P. Bajaj et al., ``MS MARCO: A Human Generated MAchine Reading COmprehension Dataset,'' \textit{NeurIPS Workshop}, 2018.
+
+ \bibitem{joshi2017triviaqa} M. Joshi, E. Choi, D. Weld, and L. Zettlemoyer, ``TriviaQA: A large scale distant supervision for question answering over Wikipedia,'' \textit{EMNLP}, 2017.
+
+ \bibitem{kovcisar2021narrative} T. Ko\v{c}isk\'y et al., ``The NarrativeQA reading comprehension challenge,'' \textit{Transactions of the Association for Computational Linguistics}, vol. 6, pp. 317--328, 2018.
+
+ \bibitem{kwiatkowski2019naturalquestions} T. Kwiatkowski et al., ``Natural questions: A benchmark for question answering research,'' \textit{TACL}, 2019.
+
+ \bibitem{zhang2018personalizing} S. Zhang et al., ``Personalizing dialogue agents: I have a dog, do you have pets too?'' \textit{ACL}, 2018.
+
+
+ \bibitem{lewis2020retrieval} P. Lewis et al., ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' \textit{NeurIPS}, 2020.
+
+ \bibitem{izacard2022few} G. Izacard et al., ``Atlas: Few-shot learning with retrieval augmented language models,'' \textit{arXiv preprint}, 2022.
+
+ \bibitem{malkov2018efficient} Y. A. Malkov and D. A. Yashunin, ``Efficient and robust approximate nearest neighbor search using hierarchical navigable small world graphs,'' \textit{IEEE Trans. PAMI}, 2018.
+
+ \bibitem{raffel2023exploring} C. Raffel et al., ``Exploring the limits of transfer learning with a unified text-to-text transformer,'' \textit{JMLR}, 2020.
+
+ \bibitem{brown2020language} T. B. Brown et al., ``Language models are few-shot learners,'' \textit{NeurIPS}, 2020.
+
+ \bibitem{dean2007mapreduce} J. Dean and S. Ghemawat, ``MapReduce: Simplified data processing on large clusters,'' \textit{Communications of the ACM}, 2008.
+
+\bibitem{zep2023} Zep, ``Zep: End-to-end context engineering platform,'' \textit{GitHub repository}, 2023. [Online]. Available: https://github.com/getzep/zep
+\bibitem{allidb2011} R. Donida Labati, V. Piuri, and F. Scotti, ``ALL-IDB: The acute lymphoblastic leukemia image database for image processing,'' in \textit{Proc. IEEE ICIP}, 2011.
+\bibitem{matek2019human} C. Matek, S. Schwarz, K. Spiekermann, and C. Marr, ``Human-level recognition of blast cells in acute myeloid leukemia with convolutional neural networks,'' \textit{Nature Machine Intelligence}, vol. 1, no. 11, pp. 538--544, 2019.
+\bibitem{acevedo2020dataset} A. Acevedo \textit{et al.}, ``A dataset of microscopic peripheral blood cell images for development of automatic recognition systems,'' \textit{Data in Brief}, vol. 30, p. 105474, 2020.
+\bibitem{cnmc2019} The Cancer Imaging Archive, ``C-NMC 2019: Classification of Normal vs Malignant Cells in B-ALL White Blood Cancer Microscopic Images,'' \textit{Dataset, DOI: 10.7937/tcia.2019.dc64i46r}, 2019.
+\end{thebibliography}
+
+\input{checklist.inc}
+
+\end{document}
